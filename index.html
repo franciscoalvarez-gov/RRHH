@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RRHH · Novedades del personal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   CONFIGURACIÓN: pegá acá los datos de tu proyecto de Supabase
+   (Project Settings → API Keys / Data API). La clave publicable es pública
+   por diseño: la seguridad la dan los permisos de la base (RLS).
+   ===================================================================== */
+window.RRHH_CONFIG = {
+  supabaseUrl: 'https://yzyutbpzbckdtlczwdhx.supabase.co',
+  supabaseKey: 'sb_publishable_mKUMgxh8jP8INeRNo7OQkQ_bA7k03Fn',
+  organismo:   'Organismo de Control Disciplinario'
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#eef1f4; --panel:#fff; --ink:#17202b; --ink2:#4a5565; --ink3:#7b8594;
+  --line:#d9dee5; --line2:#e9edf1; --accent:#1f4e8c; --accent2:#173c6c; --accentSoft:#e6eef8;
+  --side:#15325a; --sideInk:#c9d6e8; --danger:#b3261e; --dangerSoft:#fbe9e7;
+  --warn:#7a5300; --warnSoft:#fff3d1; --ok:#1e7a4c; --okSoft:#e3f3ea;
+  --weekend:#f3f5f8; --feriado:#fdf0dc;
+  --r:6px; --r2:10px;
+  font-family:"Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color:var(--ink); font-size:15px; line-height:1.45;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg)}
+body{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.hide{display:none!important}
+
+/* ---------- shell ---------- */
+#app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+#side{background:var(--side);color:var(--sideInk);display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+#side .brand{padding:4px 10px 16px;border-bottom:1px solid #ffffff1f;margin-bottom:12px}
+#side .brand b{display:block;color:#fff;font-size:17px;letter-spacing:.01em}
+#side .brand span{font-size:12.5px;opacity:.75}
+#side .anio{display:flex;align-items:center;gap:8px;padding:0 10px 14px;font-size:13px}
+#side .anio select{background:#ffffff14;border:1px solid #ffffff30;color:#fff;border-radius:var(--r);padding:4px 8px}
+#side .anio select option{color:var(--ink)}
+#side nav{display:flex;flex-direction:column;gap:2px}
+#side nav .grp{font-size:12px;opacity:.6;padding:14px 10px 4px}
+#side nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);color:var(--sideInk);text-decoration:none;font-size:14.5px}
+#side nav a:hover{background:#ffffff12;color:#fff}
+#side nav a.on{background:#fff;color:var(--side);font-weight:600}
+#side nav a svg{width:18px;height:18px;flex:none;opacity:.9}
+#side .yo{margin-top:auto;padding:14px 10px 0;border-top:1px solid #ffffff1f;font-size:13px}
+#side .yo b{color:#fff;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis}
+#side .yo .acc{display:flex;gap:12px;margin-top:8px}
+#side .yo button{background:none;border:0;color:var(--sideInk);text-decoration:underline;padding:0;cursor:pointer;font-size:13px}
+#main{min-width:0;padding:26px 32px 60px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.top h1{font-size:26px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+.top p{margin:4px 0 0;color:var(--ink2);max-width:70ch}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#menuBtn{display:none}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  #side{position:fixed;inset:0 auto 0 0;width:260px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  #side.open{transform:none;box-shadow:0 0 0 100vmax #0006}
+  #main{padding:16px 14px 60px}
+  #menuBtn{display:inline-flex}
+}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);padding:7px 14px;border-radius:var(--r);cursor:pointer;font-weight:500;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:#b9c2ce;background:#f8fafc}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent2)}
+.btn.big{padding:11px 22px;font-size:16px;font-weight:600}
+.btn.dan{color:var(--danger);border-color:#e7b8b3}
+.btn.dan.pri{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn.sm{padding:4px 10px;font-size:13.5px}
+.btn.link{border:0;background:none;padding:2px 4px;color:var(--accent);text-decoration:underline}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn svg{width:16px;height:16px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],input[type=search],select,textarea{
+  border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:7px 10px;min-height:36px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:2px solid var(--accentSoft)}
+textarea{min-height:64px;resize:vertical}
+label.f{display:block;font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+.hint{font-size:13px;color:var(--ink3);margin-top:4px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1 1 160px}
+.chk{display:inline-flex;gap:8px;align-items:center;cursor:pointer;font-size:14px}
+.chk input{width:16px;height:16px;accent-color:var(--accent)}
+
+/* ---------- surfaces ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);padding:20px}
+.card h2{font-size:17px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:1100px){.grid2{grid-template-columns:1fr}}
+.empty{padding:36px 20px;text-align:center;color:var(--ink2)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);overflow:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{position:sticky;top:0;background:#f6f8fa;text-align:left;font-weight:600;color:var(--ink2);font-size:13px;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+table.t th.sort{cursor:pointer;user-select:none}
+table.t th.sort:hover{color:var(--ink)}
+table.t td{padding:8px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t tr.anul td{color:var(--ink3);text-decoration:line-through;text-decoration-color:#0003}
+table.t tr.anul td.keep{text-decoration:none}
+table.t td.num,table.t th.num{text-align:right}
+table.t tbody tr:hover td{background:#fafbfc}
+.muted{color:var(--ink3)}
+.small{font-size:13px}
+.nowrap{white-space:nowrap}
+
+/* ---------- tipo pills (los "sellos") ---------- */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 9px 2px 3px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);white-space:nowrap}
+.pill i{font-style:normal;background:var(--c);color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;min-width:26px;text-align:center}
+.tipos-pick{display:flex;flex-wrap:wrap;gap:8px}
+.tipos-pick label{position:relative;cursor:pointer}
+.tipos-pick input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.tipos-pick span{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:var(--r);padding:7px 12px 7px 8px;background:#fff;font-size:14px}
+.tipos-pick span i{font-style:normal;font-weight:700;font-size:12px;color:#fff;background:var(--c);border-radius:4px;padding:2px 6px;min-width:34px;text-align:center}
+.tipos-pick input:checked+span{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);box-shadow:inset 0 0 0 1px var(--c)}
+.tipos-pick input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- avisos ---------- */
+.msg{border-radius:var(--r);padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.msg+.msg{margin-top:8px}
+.msg.warn{background:var(--warnSoft);color:var(--warn)}
+.msg.err{background:var(--dangerSoft);color:var(--danger)}
+.msg.ok{background:var(--okSoft);color:var(--ok)}
+.msg.info{background:var(--accentSoft);color:var(--accent2)}
+.banner{margin:-6px 0 18px}
+.preview{border-left:3px solid var(--accent);background:#f7f9fc;padding:12px 14px;border-radius:0 var(--r) var(--r) 0;font-size:15px}
+.preview b{font-weight:600}
+
+/* ---------- combobox ---------- */
+.combo{position:relative}
+.combo ul{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:0;padding:4px;list-style:none;max-height:290px;overflow:auto;z-index:20;box-shadow:0 8px 24px #15325a1f}
+.combo li{padding:7px 10px;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.combo li small{color:var(--ink3)}
+.combo li.act,.combo li:hover{background:var(--accentSoft)}
+
+/* ---------- calendario mensual ---------- */
+.cal-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);overflow:auto;max-height:calc(100vh - 210px)}
+table.cal{border-collapse:separate;border-spacing:0;font-size:12.5px}
+table.cal th,table.cal td{border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:0;height:30px;min-width:30px;text-align:center}
+table.cal thead th{position:sticky;top:0;background:#f6f8fa;z-index:2;font-weight:600;color:var(--ink2);height:40px;line-height:1.1}
+table.cal thead th small{display:block;font-weight:400;font-size:10.5px;color:var(--ink3)}
+table.cal th.ag,table.cal td.ag{position:sticky;left:0;background:#fff;z-index:1;text-align:left;padding:0 12px;min-width:220px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line)}
+table.cal thead th.ag{z-index:3;background:#f6f8fa}
+table.cal td.ag a{color:var(--ink);text-decoration:none}
+table.cal td.ag a:hover{text-decoration:underline}
+table.cal .we{background:var(--weekend)}
+table.cal .fe{background:var(--feriado)}
+table.cal th.hoy{color:#fff;background:var(--accent)}
+table.cal th.hoy small{color:#fff}
+table.cal td.d{cursor:pointer;position:relative}
+table.cal td.d:hover{outline:2px solid var(--accent);outline-offset:-2px}
+table.cal td.d.on{color:#fff;font-weight:700;font-size:11px}
+table.cal td.d.anu{background-image:repeating-linear-gradient(135deg,#0000 0 4px,#0000000f 4px 6px)}
+table.cal td.tot{padding:0 10px;text-align:left;white-space:nowrap;color:var(--ink2);min-width:160px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.legend button{border:0;background:none;padding:0;cursor:pointer;opacity:1}
+.legend button.off{opacity:.35}
+
+/* ---------- ficha: año en 12 meses ---------- */
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.mes{background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:10px 10px 8px}
+.mes h3{margin:0 0 6px;font-size:13.5px;font-weight:600;display:flex;justify-content:space-between}
+.mes h3 small{font-weight:400;color:var(--ink3)}
+.mes .dias{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:11px;text-align:center}
+.mes .dias b{font-weight:500;color:var(--ink3);font-size:10px}
+.mes .dias span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:3px;color:var(--ink2)}
+.mes .dias span.we{color:#b3bac5}
+.mes .dias span.fe{background:var(--feriado)}
+.mes .dias span.on{background:var(--c);color:#fff;font-weight:700;cursor:pointer}
+.mes .dias span.new{outline:2px dashed var(--accent);outline-offset:-1px;color:var(--accent);font-weight:700}
+.mes .dias span.on.new{outline-color:#fff;outline-offset:-3px}
+.mes .dias span.hoy{box-shadow:inset 0 0 0 1.5px var(--ink)}
+
+/* ---------- indicadores ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;background:#fff;border-top:3px solid var(--c,var(--accent))}
+.kpi .n{font-size:24px;font-weight:700;line-height:1.1;margin:2px 0}
+.kpi .l{font-size:13px;color:var(--ink2)}
+.kpi .s{font-size:12.5px;color:var(--ink3)}
+.bar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden;margin-top:6px}
+.bar>div{height:100%;background:var(--c,var(--accent))}
+.bar.over>div{background:var(--danger)}
+.saldo-pos{color:var(--ok);font-weight:700}
+.saldo-neg{color:var(--danger);font-weight:700}
+.saldo-cero{color:var(--ink3)}
+
+/* ---------- diálogo, toast ---------- */
+dialog{border:0;border-radius:12px;padding:0;max-width:min(760px,96vw);width:100%;box-shadow:0 20px 60px #0f203a40}
+dialog::backdrop{background:#0f203a66}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+dialog .dh h2{margin:0;font-size:18px}
+dialog .db{padding:18px 20px;max-height:72vh;overflow:auto}
+dialog .df{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line);background:#f8fafc;border-radius:0 0 12px 12px}
+.x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--ink3);padding:4px 8px}
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:100}
+.toast{background:var(--ink);color:#fff;padding:11px 14px;border-radius:var(--r);display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px #0004;max-width:420px;font-size:14px;animation:tin .18s ease-out}
+.toast.err{background:var(--danger)}
+.toast button{background:none;border:0;color:#9cc2ff;text-decoration:underline;cursor:pointer;padding:0}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+.menu{position:relative;display:inline-block}
+
+/* ---------- login ---------- */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--side)}
+#login .box{background:#fff;border-radius:14px;padding:30px;width:min(400px,100%)}
+#login h1{margin:0 0 2px;font-size:24px}
+#login p{margin:0 0 20px;color:var(--ink2)}
+#login form>div{margin-bottom:14px}
+.spinner{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:40px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.diff{font-size:13px}
+.diff div{margin:1px 0}
+.diff s{color:var(--danger);text-decoration-color:#b3261e66}
+.diff ins{color:var(--ok);text-decoration:none}
+.steps{margin:0;padding-left:20px}
+.steps li{margin:4px 0}
+</style>
+</head>
+<body>
+<div id="login" class="hide"></div>
+<div id="app" class="hide">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+<div id="boot"><div class="spinner"></div></div>
+<dialog id="dlg"></dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Utilidades
+   ===================================================================== */
+const CFG = window.RRHH_CONFIG;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('rrhh.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('rrhh.' + k, JSON.stringify(v)); } catch {} }
+};
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DSEM = ['dom','lun','mar','mié','jue','vie','sáb'];
+const DINI = ['D','L','M','M','J','V','S'];
+
+// Fechas: siempre texto ISO AAAA-MM-DD, cálculos en UTC
+const D = {
+  parse(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); },
+  iso(dt) { return dt.toISOString().slice(0, 10); },
+  hoy() { const t = new Date(); return D.iso(new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()))); },
+  add(iso, n) { const d = D.parse(iso); d.setUTCDate(d.getUTCDate() + n); return D.iso(d); },
+  dow(iso) { return D.parse(iso).getUTCDay(); },
+  fmt(iso, conAnio = true) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return conAnio ? `${d}/${m}/${y}` : `${d}/${m}`; },
+  largo(iso, conAnio = true) { return `${DSEM[D.dow(iso)]} ${D.fmt(iso, conAnio)}`; },
+  diasMes(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }, // m: 1..12
+  rango(a, b) { const out = []; for (let d = a; d <= b; d = D.add(d, 1)) out.push(d); return out; },
+  stamp(ts) { if (!ts) return ''; const d = new Date(ts); return d.toLocaleDateString('es-AR') + ' ' + d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'}); }
+};
+const nf = new Intl.NumberFormat('es-AR', {maximumFractionDigits: 2});
+const fmtN = n => nf.format(Math.round((+n || 0) * 100) / 100);
+const fmtH = n => n == null ? '' : fmtN(n) + ' h';
+const hmin = n => { if (n == null || isNaN(n)) return ''; const neg = n < 0; n = Math.abs(n); const h = Math.floor(n + 1e-9), m = Math.round((n - h) * 60); return (neg ? '−' : '') + (m ? `${h} h ${m} min` : `${h} h`); };
+function parseHoras(s) {
+  s = String(s ?? '').trim().replace(/\s/g, '');
+  if (!s) return null;
+  const neg = /^[-−]/.test(s); s = s.replace(/^[-−+]/, '');
+  let v;
+  if (/^\d+:\d{1,2}$/.test(s)) { const [h, m] = s.split(':').map(Number); if (m >= 60) return NaN; v = h + m / 60; }
+  else if (/^\d+([.,]\d+)?$/.test(s)) v = parseFloat(s.replace(',', '.'));
+  else return NaN;
+  v = Math.round(v * 100) / 100;
+  return neg ? -v : v;
+}
+
+const ICON = {
+  cargar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  lista: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+  saldo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.3-5 3.5 2.4 3 5 3.5 5 1.4 5 3.6-2.2 3.4-5 3.4-5-1.2-5-3"/></svg>',
+  anual: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',
+  personas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-1.5-5-4-5.7"/></svg>',
+  ajustes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
+  descarga: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+  reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg>'
+};
+
+/* =====================================================================
+   Estado y acceso a datos
+   ===================================================================== */
+const S = {
+  sb: null, session: null, me: null, booted: false,
+  tipos: [], T: {}, agentes: [], A: {}, feriados: new Map(), novedades: [], cerrados: new Map(), copias: [],
+  anio: store.get('anio', new Date().getFullYear()), cargadoEl: 0
+};
+const puedeCargar = () => ['admin', 'carga'].includes(S.me?.rol);
+const esAdmin = () => S.me?.rol === 'admin';
+const anioCerrado = y => S.cerrados.has(+y);
+
+function traducirError(e) {
+  const m = String(e?.message || e || '');
+  if (/row-level security|permission denied|42501/.test(m)) return 'Tu usuario no tiene permiso para hacer esto.';
+  if (/mismo_anio/.test(m)) return 'El período no puede pasar de un año a otro: cargalo en dos partes (hasta el 31/12 y desde el 01/01).';
+  if (/hasta_no_antes_de_desde/.test(m)) return 'La fecha «hasta» no puede ser anterior a «desde».';
+  if (/anulada_con_motivo/.test(m)) return 'Para anular hace falta escribir el motivo.';
+  if (/agentes_cod_key/.test(m)) return 'Ya existe un agente con ese código.';
+  if (/tipos_pkey/.test(m)) return 'Ya existe un tipo con ese código.';
+  if (/feriados_pkey/.test(m)) return 'Esa fecha ya está cargada como feriado.';
+  if (/Failed to fetch|NetworkError|Load failed/.test(m)) return 'No hay conexión con el servidor. Revisá internet y probá de nuevo.';
+  if (/JWT expired|invalid JWT/i.test(m)) return 'La sesión venció. Volvé a entrar.';
+  return m.replace(/^ERROR:\s*/, '');
+}
+async function q(promise) {
+  const { data, error } = await promise;
+  if (error) throw new Error(traducirError(error));
+  return data;
+}
+async function traerTodo(tabla, orden) {
+  const out = [];
+  for (let i = 0; ; i += 1000) {
+    const rows = await q(S.sb.from(tabla).select('*').order(orden, {ascending: true}).range(i, i + 999));
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+async function cargarDatos() {
+  const [tipos, agentes, feriados, novedades, cerrados, copias] = await Promise.all([
+    traerTodo('tipos', 'orden'), traerTodo('agentes', 'apellido_nombre'), traerTodo('feriados', 'fecha'),
+    traerTodo('novedades', 'id'), traerTodo('anios_cerrados', 'anio'), traerTodo('copias', 'id')
+  ]);
+  S.tipos = tipos; S.T = Object.fromEntries(tipos.map(t => [t.codigo, t]));
+  S.agentes = agentes; S.A = Object.fromEntries(agentes.map(a => [a.id, a]));
+  S.feriados = new Map(feriados.map(f => [f.fecha, f.nombre]));
+  S.novedades = novedades.map(n => ({...n, horas: n.horas == null ? null : +n.horas}));
+  S.cerrados = new Map(cerrados.map(c => [c.anio, c]));
+  S.copias = copias;
+  S.cargadoEl = Date.now();
+  invalidar();
+}
+
+/* ---------- cálculos ---------- */
+const esHabil = iso => { const w = D.dow(iso); return w !== 0 && w !== 6 && !S.feriados.has(iso); };
+function diasContados(n) {
+  const t = S.T[n.tipo];
+  const all = D.rango(n.desde, n.hasta);
+  return t?.solo_habiles ? all.filter(esHabil) : all;
+}
+function efectoSaldo(n) {
+  const t = S.T[n.tipo]; if (!t || n.horas == null) return 0;
+  return t.efecto === 'suma' ? n.horas : t.efecto === 'resta' ? -n.horas : t.efecto === 'ajuste' ? n.horas : 0;
+}
+let _cache = {};
+function invalidar() { _cache = {}; }
+// Totales del año por agente: { saldo, por: {EP:{horas,dias,cant}} }
+function totales(anio) {
+  if (_cache['tot' + anio]) return _cache['tot' + anio];
+  const m = new Map();
+  for (const n of S.novedades) {
+    if (n.anulada || n.anio !== +anio) continue;
+    let r = m.get(n.agente_id); if (!r) m.set(n.agente_id, r = {saldo: 0, por: {}});
+    const p = r.por[n.tipo] || (r.por[n.tipo] = {horas: 0, dias: 0, cant: 0});
+    p.horas += n.horas || 0; p.dias += diasContados(n).length; p.cant++;
+    r.saldo += efectoSaldo(n);
+  }
+  return _cache['tot' + anio] = m;
+}
+const usadoTope = (t, p) => p ? (t.unidad === 'horas' ? p.horas : p.dias) : 0;
+// Mapa por día: agente_id -> iso -> [ {n, horasDia} ]
+function porDia(anio) {
+  if (_cache['dia' + anio]) return _cache['dia' + anio];
+  const m = new Map();
+  for (const n of S.novedades) {
+    if (n.anio !== +anio) continue;
+    const dias = diasContados(n);
+    const hd = n.horas != null && dias.length ? n.horas / dias.length : null;
+    let a = m.get(n.agente_id); if (!a) m.set(n.agente_id, a = new Map());
+    for (const d of dias) { (a.get(d) || a.set(d, []).get(d)).push({n, hd}); }
+  }
+  return _cache['dia' + anio] = m;
+}
+const agNombre = id => S.A[id]?.apellido_nombre || '¿agente ' + id + '?';
+const pill = (cod, conNombre = true) => { const t = S.T[cod]; return `<span class="pill" style="--c:${esc(t?.color || '#888')}"><i>${esc(cod)}</i>${conNombre ? esc(t?.nombre || cod) : ''}</span>`; };
+const saldoCls = v => Math.abs(v) < 0.005 ? 'saldo-cero' : v > 0 ? 'saldo-pos' : 'saldo-neg';
+const fmtSaldo = v => (v > 0.005 ? '+' : '') + fmtH(v).replace('-', '−');
+function periodoTxt(n) {
+  return n.desde === n.hasta ? D.largo(n.desde) : `${D.largo(n.desde, D.parse(n.desde).getUTCFullYear() !== D.parse(n.hasta).getUTCFullYear())} al ${D.largo(n.hasta)}`;
+}
+function cantidadTxt(n) {
+  const t = S.T[n.tipo]; const k = diasContados(n).length;
+  const dias = `${k} ${t?.solo_habiles ? (k === 1 ? 'día hábil' : 'días hábiles') : (k === 1 ? 'día' : 'días')}`;
+  return n.horas != null ? `${dias}, ${fmtH(n.horas)}` : dias;
+}
+
+/* =====================================================================
+   Interfaz general
+   ===================================================================== */
+function toast(txt, opts = {}) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (opts.err ? ' err' : '');
+  el.innerHTML = `<span>${esc(txt)}</span>` + (opts.accion ? `<button>${esc(opts.accion)}</button>` : '');
+  if (opts.accion) el.querySelector('button').onclick = () => { el.remove(); opts.onAccion(); };
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), opts.ms || (opts.err ? 9000 : 6000));
+}
+function dialogo({titulo, cuerpo, botones = '', ancho}) {
+  const d = $('#dlg');
+  d.style.maxWidth = ancho || '';
+  d.innerHTML = `<div class="dh"><h2>${esc(titulo)}</h2><button class="x" data-cerrar aria-label="Cerrar">×</button></div>
+    <div class="db">${cuerpo}</div>${botones ? `<div class="df">${botones}</div>` : ''}`;
+  d.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => d.close());
+  if (!d.open) d.showModal();
+  return d;
+}
+function confirmar(titulo, texto, {si = 'Confirmar', peligro = false} = {}) {
+  return new Promise(res => {
+    const d = dialogo({titulo, cuerpo: `<p style="margin:0">${texto}</p>`,
+      botones: `<button class="btn" data-cerrar>Cancelar</button><button class="btn pri ${peligro ? 'dan' : ''}" id="dlgSi">${esc(si)}</button>`, ancho: '480px'});
+    let ok = false;
+    $('#dlgSi', d).onclick = () => { ok = true; d.close(); };
+    d.addEventListener('close', () => res(ok), {once: true});
+  });
+}
+async function conBoton(btn, fn) {
+  const txt = btn?.innerHTML; if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+  try { return await fn(); }
+  catch (e) { toast(traducirError(e), {err: true}); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = txt; } }
+}
+
+function descargarXLSX(nombre, hojas) {
+  const wb = XLSX.utils.book_new();
+  for (const [n, filas] of hojas) {
+    const ws = XLSX.utils.json_to_sheet(filas.length ? filas : [{'(sin datos)': ''}]);
+    const keys = Object.keys(filas[0] || {'(sin datos)': ''});
+    ws['!cols'] = keys.map(k => ({wch: Math.min(48, Math.max(k.length, ...filas.slice(0, 300).map(f => String(f[k] ?? '').length)) + 2)}));
+    XLSX.utils.book_append_sheet(wb, ws, n.slice(0, 31));
+  }
+  XLSX.writeFile(wb, nombre);
+}
+
+/* ---------- navegación ---------- */
+const VISTAS = [
+  {id: 'cargar', t: 'Cargar novedad', i: 'cargar', si: puedeCargar},
+  {id: 'novedades', t: 'Novedades', i: 'lista'},
+  {id: 'calendario', t: 'Calendario', i: 'cal'},
+  {id: 'saldos', t: 'Saldos y topes', i: 'saldo'},
+  {id: 'anual', t: 'Resumen anual', i: 'anual'},
+  {id: 'agentes', t: 'Agentes', i: 'personas'},
+  {grp: 'Administración', si: esAdmin},
+  {id: 'admin/importar', t: 'Importar datos', si: esAdmin},
+  {id: 'admin/copias', t: 'Copias de seguridad', si: esAdmin},
+  {id: 'admin/tipos', t: 'Tipos de novedad', si: esAdmin},
+  {id: 'admin/feriados', t: 'Feriados', si: esAdmin},
+  {id: 'admin/operadores', t: 'Operadores', si: esAdmin},
+  {id: 'admin/registro', t: 'Registro de cambios', si: esAdmin},
+  {id: 'admin/cierre', t: 'Cierre de año', si: esAdmin}
+];
+function ruta() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = h.split('?');
+  return {path: path || (puedeCargar() ? 'cargar' : 'calendario'), params: new URLSearchParams(qs || '')};
+}
+const ir = (path, params) => { location.hash = '#/' + path + (params ? '?' + new URLSearchParams(params) : ''); };
+
+function aniosDisponibles() {
+  const s = new Set([new Date().getFullYear(), S.anio]);
+  S.novedades.forEach(n => s.add(n.anio));
+  return [...s].sort((a, b) => b - a);
+}
+function pintarSide() {
+  const r = ruta().path;
+  const yo = S.me;
+  $('#side').innerHTML = `
+    <div class="brand"><b>RRHH</b><span>${esc(CFG.organismo || 'Novedades del personal')}</span></div>
+    <div class="anio"><label for="selAnio">Año</label>
+      <select id="selAnio">${aniosDisponibles().map(y => `<option ${y === +S.anio ? 'selected' : ''}>${y}</option>`).join('')}</select>
+      ${anioCerrado(S.anio) ? '<span title="Año cerrado: solo lectura">cerrado</span>' : ''}</div>
+    <nav>${VISTAS.filter(v => !v.si || v.si()).map(v => v.grp
+      ? `<div class="grp">${esc(v.grp)}</div>`
+      : `<a href="#/${v.id}" class="${r === v.id || (v.id === 'agentes' && r.startsWith('agente/')) ? 'on' : ''}">${v.i ? ICON[v.i] : ''}${esc(v.t)}</a>`).join('')}</nav>
+    <div class="yo"><b title="${esc(yo.email)}">${esc(yo.nombre || yo.email)}</b>
+      <span>${{admin: 'Administrador', carga: 'Carga', consulta: 'Solo consulta'}[yo.rol]}</span>
+      <div class="acc"><button id="btnPass">Cambiar contraseña</button><button id="btnSalir">Salir</button></div></div>`;
+  $('#selAnio').onchange = e => { S.anio = +e.target.value; store.set('anio', S.anio); pintar(); };
+  $('#btnSalir').onclick = async () => { await S.sb.auth.signOut(); location.hash = ''; };
+  $('#btnPass').onclick = cambiarPassword;
+  $$('#side nav a').forEach(a => a.onclick = () => $('#side').classList.remove('open'));
+}
+function encabezado(titulo, sub = '', tools = '') {
+  return `<div class="top"><div><button class="btn sm" id="menuBtn" aria-label="Menú">${ICON.menu}</button>
+    <h1>${titulo}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="tools">${tools}</div></div>`;
+}
+function bannerCopia() {
+  if (!esAdmin()) return '';
+  const ult = S.copias.length ? new Date(S.copias[S.copias.length - 1].hecha_el) : null;
+  const dias = ult ? Math.floor((Date.now() - ult) / 864e5) : null;
+  if (dias != null && dias < 7) return '';
+  return `<div class="msg warn banner"><div>${dias == null ? 'Todavía no se descargó ninguna copia de seguridad.' : `Hace ${dias} días que no se descarga una copia de seguridad.`}
+    El plan gratuito de Supabase no guarda copias automáticas. <a href="#/admin/copias">Descargar copia ahora</a></div></div>`;
+}
+function pintar() {
+  if (!S.me) return;
+  pintarSide();
+  const {path, params} = ruta();
+  const main = $('#main');
+  const [base, sub] = path.split('/');
+  let html;
+  try {
+    if (base === 'cargar' && puedeCargar()) html = vistaCargar(params);
+    else if (base === 'novedades') html = vistaNovedades(params);
+    else if (base === 'calendario') html = vistaCalendario(params);
+    else if (base === 'saldos') html = vistaSaldos(params);
+    else if (base === 'anual') html = vistaAnual(params);
+    else if (base === 'agentes') html = vistaAgentes(params);
+    else if (base === 'agente') html = vistaFicha(+sub);
+    else if (base === 'admin' && esAdmin()) html = ADMIN[sub]?.(params);
+    if (html == null) { ir(puedeCargar() ? 'cargar' : 'calendario'); return; }
+  } catch (e) { console.error(e); html = `<div class="msg err">Error al mostrar esta pantalla: ${esc(e.message)}</div>`; }
+  main.innerHTML = (typeof html === 'string' ? html : html.html);
+  const mb = $('#menuBtn'); if (mb) mb.onclick = () => $('#side').classList.toggle('open');
+  if (html.mount) html.mount(main);
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', pintar);
+document.addEventListener('click', e => { const sd = $('#side'); if (sd?.classList.contains('open') && !e.target.closest('#side,#menuBtn')) sd.classList.remove('open'); });
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && S.me && Date.now() - S.cargadoEl > 60000 && !$('#dlg').open) {
+    try { await cargarDatos(); if (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) pintar(); } catch {}
+  }
+});
+async function recargar() {
+  try { await cargarDatos(); pintar(); toast('Datos actualizados'); } catch (e) { toast(traducirError(e), {err: true}); }
+}
+
+/* =====================================================================
+   Formulario de novedad (se usa en «Cargar» y en «Editar»)
+   ===================================================================== */
+function formNovedad(F, {enDialogo = false} = {}) {
+  const tiposAct = S.tipos.filter(t => t.activo || t.codigo === F.tipo);
+  return `
+  <div class="fn">
+    <div style="margin-bottom:16px">
+      <label class="f" for="fnAg">Agente</label>
+      <div class="combo"><input type="text" id="fnAg" autocomplete="off" placeholder="Escribí apellido, nombre, código o legajo"
+         value="${esc(F.agente_id ? agNombre(F.agente_id) : '')}" role="combobox" aria-expanded="false" aria-controls="fnAgList"><ul id="fnAgList" class="hide" role="listbox"></ul></div>
+    </div>
+    <div style="margin-bottom:16px">
+      <label class="f">Tipo de novedad</label>
+      <div class="tipos-pick" role="radiogroup">${tiposAct.map(t => `
+        <label style="--c:${esc(t.color)}"><input type="radio" name="fnTipo" value="${esc(t.codigo)}" ${F.tipo === t.codigo ? 'checked' : ''}><span><i>${esc(t.codigo)}</i>${esc(t.nombre)}</span></label>`).join('')}
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:6px">
+      <div><label class="f" for="fnDesde">Desde</label><input type="date" id="fnDesde" value="${esc(F.desde || '')}"></div>
+      <div><label class="f" for="fnHasta">Hasta</label><input type="date" id="fnHasta" value="${esc(F.hasta || '')}"></div>
+      <div id="fnHorasBox"><label class="f" for="fnHoras">Horas</label><input type="text" id="fnHoras" inputmode="decimal" placeholder="Ej.: 6, 4,5 o 4:30" value="${esc(F.horasTxt ?? (F.horas ?? ''))}"><div class="hint" id="fnHorasHint"></div></div>
+    </div>
+    <div class="hint" id="fnDiasHint" style="margin-bottom:14px"></div>
+    <div style="margin-bottom:16px"><label class="f" for="fnObs">Observación <span class="muted" style="font-weight:400">(opcional)</span></label>
+      <textarea id="fnObs" rows="2" placeholder="Ej.: certificado médico N.º…">${esc(F.observacion || '')}</textarea></div>
+    <div id="fnAvisos" style="margin-bottom:14px"></div>
+    <div id="fnPreview" class="preview" style="margin-bottom:16px"></div>
+    ${enDialogo ? '' : `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn pri big" id="fnGuardar">Guardar novedad</button>
+      <button class="btn" id="fnLimpiar">Limpiar</button></div>`}
+  </div>`;
+}
+
+function montarFormNovedad(root, F, {onCambio, onGuardado} = {}) {
+  const inp = $('#fnAg', root), list = $('#fnAgList', root);
+  let opciones = [], act = 0;
+  const lista = () => {
+    const qv = norm(inp.value);
+    const base = S.agentes.filter(a => a.activo || a.id === F.agente_id);
+    opciones = (qv ? base.filter(a => norm(a.apellido_nombre + ' ' + a.cod + ' ' + (a.legajo || '')).includes(qv)) : base).slice(0, 60);
+    act = 0;
+    list.innerHTML = opciones.length ? opciones.map((a, i) => `<li role="option" data-i="${i}" class="${i === act ? 'act' : ''}">${esc(a.apellido_nombre)}<small>${esc(a.cod)}${a.legajo ? ' · leg. ' + esc(a.legajo) : ''}</small></li>`).join('')
+      : `<li class="muted">No hay agentes con «${esc(inp.value)}»</li>`;
+    list.classList.remove('hide'); inp.setAttribute('aria-expanded', 'true');
+  };
+  const elegir = a => { if (!a) return; F.agente_id = a.id; inp.value = a.apellido_nombre; cerrar(); actualizar(); $('input[name=fnTipo]:checked', root) ? $('#fnDesde', root).focus() : $('input[name=fnTipo]', root)?.focus(); };
+  const cerrar = () => { list.classList.add('hide'); inp.setAttribute('aria-expanded', 'false'); };
+  inp.addEventListener('focus', () => { inp.select(); lista(); });
+  inp.addEventListener('input', () => { F.agente_id = null; lista(); actualizar(); });
+  inp.addEventListener('keydown', e => {
+    if (list.classList.contains('hide') && e.key === 'ArrowDown') { lista(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); act = Math.max(0, Math.min(opciones.length - 1, act + (e.key === 'ArrowDown' ? 1 : -1)));
+      $$('li', list).forEach((li, i) => li.classList.toggle('act', i === act)); $$('li', list)[act]?.scrollIntoView({block: 'nearest'});
+    } else if (e.key === 'Enter') { e.preventDefault(); elegir(opciones[act]); }
+    else if (e.key === 'Escape') cerrar();
+  });
+  inp.addEventListener('blur', () => setTimeout(() => { cerrar(); if (F.agente_id) inp.value = agNombre(F.agente_id); }, 150));
+  list.addEventListener('mousedown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); elegir(opciones[+li.dataset.i]); } });
+
+  $$('input[name=fnTipo]', root).forEach(r => r.addEventListener('change', () => { F.tipo = r.value; if (!F.horasManual) F.horasTxt = ''; actualizar(); }));
+  $('#fnDesde', root).addEventListener('change', e => {
+    const v = e.target.value; const habiaHasta = F.hasta && F.hasta !== F.desde;
+    F.desde = v; if (!habiaHasta || !F.hasta || F.hasta < v) { F.hasta = v; $('#fnHasta', root).value = v; }
+    actualizar();
+  });
+  $('#fnHasta', root).addEventListener('change', e => { F.hasta = e.target.value; actualizar(); });
+  $('#fnHoras', root).addEventListener('input', e => { F.horasTxt = e.target.value; F.horasManual = e.target.value.trim() !== ''; actualizar(false); });
+  $('#fnObs', root).addEventListener('input', e => { F.observacion = e.target.value; actualizar(false); });
+
+  function actualizar(sugerir = true) {
+    const t = S.T[F.tipo];
+    $('#fnHorasBox', root).classList.toggle('hide', !!t && !t.lleva_horas);
+    const val = validarNovedad(F);
+    if (sugerir && t?.lleva_horas && t.horas_por_dia && !F.horasManual && val.dias != null) {
+      F.horasTxt = val.dias ? String(val.dias * t.horas_por_dia).replace('.', ',') : '';
+      $('#fnHoras', root).value = F.horasTxt;
+      return actualizar(false);
+    }
+    const h = parseHoras(F.horasTxt);
+    $('#fnHorasHint', root).textContent = t?.lleva_horas ? (h != null && !isNaN(h) ? '= ' + hmin(h) + (t.horas_por_dia && !F.horasManual ? ` (sugerido: ${fmtN(t.horas_por_dia)} h por día)` : '') : (t.efecto === 'ajuste' ? 'Puede ser negativo, ej.: -2,5' : '')) : '';
+    $('#fnDiasHint', root).textContent = val.dias != null && t ? `${val.dias} ${t.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${t.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos ni feriados)` : ''}` : '';
+    $('#fnAvisos', root).innerHTML = val.errores.map(x => `<div class="msg err">${x}</div>`).join('') + val.avisos.map(x => `<div class="msg warn">${x}</div>`).join('');
+    $('#fnPreview', root).innerHTML = (val.resumen ? `Se va a guardar: ${val.resumen}` : '<span class="muted">Completá agente, tipo y fechas para ver el resumen.</span>')
+      + (val.pendientes.length && !val.errores.length ? `<div class="small muted" style="margin-top:4px">${val.pendientes.join(' ')}</div>` : '');
+    const g = $('#fnGuardar', root) || $('#dlgGuardar'); if (g) g.disabled = !val.ok;
+    onCambio?.(val);
+    return val;
+  }
+  async function guardar(btn) {
+    const val = actualizar(false);
+    if (!val.ok) return;
+    if (val.avisos.length && !(await confirmar('¿Guardar igual?', val.avisos.join('<br><br>'), {si: 'Guardar igual'}))) return;
+    await conBoton(btn, async () => {
+      const fila = {agente_id: F.agente_id, tipo: F.tipo, desde: F.desde, hasta: F.hasta,
+        horas: S.T[F.tipo].lleva_horas ? val.horas : null, observacion: (F.observacion || '').trim() || null};
+      let guardada;
+      if (F.editId) {
+        const r = await q(S.sb.from('novedades').update(fila).eq('id', F.editId).select());
+        if (!r.length) throw new Error('No se pudo guardar: sin permiso o la novedad ya no existe.');
+        guardada = r[0];
+        Object.assign(S.novedades.find(n => n.id === F.editId), guardada, {horas: guardada.horas == null ? null : +guardada.horas});
+      } else {
+        guardada = (await q(S.sb.from('novedades').insert(fila).select()))[0];
+        guardada.horas = guardada.horas == null ? null : +guardada.horas;
+        S.novedades.push(guardada);
+      }
+      invalidar();
+      onGuardado?.(guardada);
+    });
+  }
+  const g = $('#fnGuardar', root); if (g) g.onclick = () => guardar(g);
+  const l = $('#fnLimpiar', root); if (l) l.onclick = () => { ir('cargar', {}); pintar(); };
+  actualizar(false);
+  if (!F.agente_id) setTimeout(() => inp.focus(), 30);
+  return {guardar, actualizar};
+}
+
+function validarNovedad(F) {
+  const errores = [], avisos = [], pendientes = [];
+  const t = S.T[F.tipo], a = S.A[F.agente_id];
+  let dias = null, diasCorridos = null, horas = null;
+  if (F.desde && F.hasta) {
+    if (F.hasta < F.desde) errores.push('La fecha «hasta» es anterior a «desde».');
+    else {
+      const yd = +F.desde.slice(0, 4), yh = +F.hasta.slice(0, 4), yo = new Date().getFullYear();
+      if (yd !== yh) errores.push(`El período pasa de ${yd} a ${yh}. Cargalo en dos novedades: una hasta el 31/12/${yd} y otra desde el 01/01/${yh}.`);
+      if (Math.abs(yd - yo) > 1) errores.push(`El año ${yd} está fuera del rango permitido (${yo - 1} a ${yo + 1}). Revisá la fecha.`);
+      if (anioCerrado(yd)) errores.push(`El año ${yd} está cerrado: no acepta cargas ni cambios.`);
+      if (F.editId) { const o = S.novedades.find(n => n.id === F.editId); if (o && anioCerrado(o.anio)) errores.push(`Esta novedad es de ${o.anio}, que está cerrado.`); }
+      if (t && !errores.length) {
+        const n = {tipo: F.tipo, desde: F.desde, hasta: F.hasta};
+        diasCorridos = D.rango(F.desde, F.hasta).length;
+        dias = diasContados(n).length;
+        if (diasCorridos > 400) errores.push('El período es demasiado largo. Revisá las fechas.');
+        if (t.solo_habiles && dias === 0) errores.push('El período no tiene días hábiles (solo fines de semana o feriados).');
+      }
+    }
+  }
+  if (t?.lleva_horas) {
+    horas = parseHoras(F.horasTxt ?? F.horas);
+    if (horas == null) pendientes.push('Falta completar las horas.');
+    else if (isNaN(horas)) errores.push('Las horas no se entienden. Escribí por ejemplo 6, 4,5 o 4:30.');
+    else if (horas < 0 && t.efecto !== 'ajuste') errores.push('Las horas no pueden ser negativas (solo en «' + esc(S.T.AJ?.nombre || 'ajuste') + '»).');
+    else if (horas === 0) errores.push('Las horas no pueden ser cero.');
+    else if (Math.abs(horas) > 2000) errores.push('La cantidad de horas parece demasiado grande.');
+  }
+  // avisos (no bloquean)
+  if (a && t && F.desde && F.hasta && !errores.length) {
+    const anio = +F.desde.slice(0, 4);
+    if (!a.activo) avisos.push('Este agente está marcado como inactivo.');
+    const nuevo = {tipo: F.tipo, desde: F.desde, hasta: F.hasta};
+    const misDias = new Set(diasContados(nuevo));
+    if (t.efecto === 'ninguno') {
+      const choques = S.novedades.filter(n => !n.anulada && n.agente_id === a.id && n.id !== F.editId && S.T[n.tipo]?.efecto === 'ninguno' && n.desde <= F.hasta && n.hasta >= F.desde && diasContados(n).some(d => misDias.has(d)));
+      for (const c of choques.slice(0, 3)) avisos.push(`Se superpone con ${esc(S.T[c.tipo]?.nombre || c.tipo)} del ${periodoTxt(c)}.`);
+    }
+    if (t.tope_anual != null) {
+      const p = totales(anio).get(a.id)?.por[t.codigo];
+      let usado = usadoTope(t, p);
+      if (F.editId) { const o = S.novedades.find(n => n.id === F.editId); if (o && !o.anulada && o.tipo === t.codigo && o.anio === anio) usado -= t.unidad === 'horas' ? (o.horas || 0) : diasContados(o).length; }
+      const suma = t.unidad === 'horas' ? (horas || 0) : dias;
+      const u = t.unidad === 'horas' ? ' h' : ' días';
+      if (usado + suma > +t.tope_anual) avisos.push(`Supera el tope anual de ${esc(t.nombre)}: con esta carga quedaría en ${fmtN(usado + suma)}${u} de ${fmtN(t.tope_anual)}${u}.`);
+    }
+  }
+  let resumen = '';
+  if (a && t && F.desde && F.hasta && F.hasta >= F.desde) {
+    resumen = `<b>${esc(t.nombre)}</b> para <b>${esc(a.apellido_nombre)}</b>, ${F.desde === F.hasta ? 'el ' + D.largo(F.desde) : `del ${D.largo(F.desde, false)} al ${D.largo(F.hasta)}`}`
+      + (dias != null ? ` (${dias} ${t.solo_habiles ? (dias === 1 ? 'día hábil' : 'días hábiles') : (dias === 1 ? 'día' : 'días')})` : '')
+      + (t.lleva_horas && horas != null && !isNaN(horas) ? `, <b>${esc(hmin(horas))}</b>` : '') + '.';
+  }
+  const ok = !errores.length && !!a && !!t && !!F.desde && !!F.hasta && (!t.lleva_horas || (horas != null && !isNaN(horas)));
+  if (!a) pendientes.unshift('Falta elegir el agente.');
+  else if (!t) pendientes.unshift('Falta elegir el tipo de novedad.');
+  return {ok, errores, avisos, pendientes, dias, diasCorridos, horas, resumen};
+}
+
+/* ---------- acciones sobre una novedad ---------- */
+function editarNovedad(id) {
+  const n = S.novedades.find(x => x.id === id); if (!n) return;
+  const F = {editId: n.id, agente_id: n.agente_id, tipo: n.tipo, desde: n.desde, hasta: n.hasta, horas: n.horas,
+    horasTxt: n.horas == null ? '' : String(n.horas).replace('.', ','), horasManual: true, observacion: n.observacion || ''};
+  const d = dialogo({titulo: 'Editar novedad', cuerpo: formNovedad(F, {enDialogo: true}) + infoCarga(n),
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="dlgGuardar">Guardar cambios</button>'});
+  const ctl = montarFormNovedad(d, F, {onGuardado: () => { d.close(); toast('Cambios guardados'); pintar(); }});
+  $('#dlgGuardar', d).onclick = e => ctl.guardar(e.currentTarget);
+}
+function infoCarga(n) {
+  return `<p class="small muted" style="margin:0">Cargada por ${esc(n.cargado_por_email || '—')} el ${esc(D.stamp(n.cargado_el))}${n.modificado_el ? `. Última modificación: ${esc(n.modificado_por_email)} el ${esc(D.stamp(n.modificado_el))}` : ''}${n.origen !== 'app' ? `. Origen: ${n.origen === 'importacion' ? 'importada de la planilla' : 'arrastre de cierre de año'}` : ''}.</p>`;
+}
+function anularNovedad(id) {
+  const n = S.novedades.find(x => x.id === id); if (!n) return;
+  const d = dialogo({titulo: 'Anular novedad', ancho: '560px', cuerpo: `
+    <p style="margin-top:0">${pill(n.tipo)} ${esc(agNombre(n.agente_id))}, ${esc(periodoTxt(n))} (${esc(cantidadTxt(n))}).</p>
+    <p class="small muted">La novedad deja de contar en saldos, topes y calendario, pero no se borra: queda tachada en la lista y se puede restaurar.</p>
+    <label class="f" for="motivo">Motivo de la anulación</label><textarea id="motivo" placeholder="Ej.: cargada por error, era otro agente"></textarea>`,
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri dan" id="dlgAnular" disabled>Anular</button>'});
+  const m = $('#motivo', d), b = $('#dlgAnular', d);
+  m.oninput = () => b.disabled = !m.value.trim(); m.focus();
+  b.onclick = () => conBoton(b, async () => {
+    const r = await q(S.sb.from('novedades').update({anulada: true, motivo_anulacion: m.value.trim()}).eq('id', id).select());
+    if (!r.length) throw new Error('No se pudo anular: sin permiso.');
+    Object.assign(n, r[0], {horas: r[0].horas == null ? null : +r[0].horas}); invalidar();
+    d.close(); toast('Novedad anulada', {accion: 'Restaurar', onAccion: () => restaurarNovedad(id)}); pintar();
+  });
+}
+async function restaurarNovedad(id) {
+  const n = S.novedades.find(x => x.id === id); if (!n) return;
+  try {
+    const r = await q(S.sb.from('novedades').update({anulada: false}).eq('id', id).select());
+    if (!r.length) throw new Error('No se pudo restaurar: sin permiso.');
+    Object.assign(n, r[0], {horas: r[0].horas == null ? null : +r[0].horas}); invalidar();
+    toast('Novedad restaurada'); pintar();
+  } catch (e) { toast(traducirError(e), {err: true}); }
+}
+function accionesNovedad(n) {
+  if (!puedeCargar() || anioCerrado(n.anio)) return '';
+  return n.anulada
+    ? `<button class="btn sm" data-restaurar="${n.id}">Restaurar</button>`
+    : `<button class="btn sm" data-editar="${n.id}">Editar</button> <button class="btn sm dan" data-anular="${n.id}">Anular</button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-editar],[data-anular],[data-restaurar],[data-ver-dia]');
+  if (!b) return;
+  if (b.dataset.editar) editarNovedad(+b.dataset.editar);
+  else if (b.dataset.anular) anularNovedad(+b.dataset.anular);
+  else if (b.dataset.restaurar) restaurarNovedad(+b.dataset.restaurar);
+});
+
+/* =====================================================================
+   Vista: Cargar
+   ===================================================================== */
+function vistaCargar(params) {
+  const hoy = D.hoy();
+  const F = {agente_id: +params.get('agente') || null, tipo: params.get('tipo') || null,
+    desde: params.get('desde') || hoy, hasta: params.get('hasta') || params.get('desde') || hoy, horasTxt: '', horasManual: false, observacion: ''};
+  if (F.agente_id && !S.A[F.agente_id]) F.agente_id = null;
+  const mias = S.novedades.filter(n => n.origen === 'app').sort((a, b) => b.id - a.id).slice(0, 8);
+  return {
+    html: encabezado('Cargar novedad', 'Una fila por novedad: el agente, qué tipo es y desde cuándo hasta cuándo. Los saldos, topes y el calendario se calculan solos.') + bannerCopia() + `
+    <div class="grid2">
+      <div class="card">${formNovedad(F)}</div>
+      <div id="ctx"></div>
+    </div>
+    <div style="margin-top:24px"><h2 style="font-size:17px;margin:0 0 10px">Últimas cargas</h2>
+      ${mias.length ? tablaNovedades(mias, {compacta: true}) : '<div class="card empty"><b>Todavía no hay cargas</b>Lo que guardes aparece acá.</div>'}</div>`,
+    mount(root) {
+      const ctx = $('#ctx', root);
+      montarFormNovedad(root, F, {
+        onCambio: () => { ctx.innerHTML = contextoAgente(F); },
+        onGuardado: g => {
+          toast(`Guardada: ${S.T[g.tipo].nombre} para ${agNombre(g.agente_id)}`, {accion: 'Anular', onAccion: () => anularNovedad(g.id)});
+          ir('cargar', {agente: g.agente_id}); pintar();
+        }
+      });
+    }
+  };
+}
+function contextoAgente(F) {
+  const a = S.A[F.agente_id];
+  if (!a) return `<div class="card empty"><b>Elegí un agente</b>Acá vas a ver sus saldos del año y el calendario del mes, con el período nuevo marcado.</div>`;
+  const anio = +(F.desde || D.hoy()).slice(0, 4);
+  const tot = totales(anio).get(a.id) || {saldo: 0, por: {}};
+  const kp = S.tipos.filter(t => t.activo && (t.tope_anual != null || t.efecto === 'ninguno')).map(t => kpiTipo(t, tot.por[t.codigo])).join('');
+  const nuevoDias = F.tipo && F.desde && F.hasta && F.hasta >= F.desde && F.hasta.slice(0, 4) === F.desde.slice(0, 4) ? new Set(diasContados({tipo: F.tipo, desde: F.desde, hasta: F.hasta})) : new Set();
+  const ym = (F.desde || D.hoy()).slice(0, 7);
+  const meses = [ym]; if (F.hasta && F.hasta.slice(0, 7) !== ym && F.hasta.slice(0, 4) === ym.slice(0, 4)) meses.push(F.hasta.slice(0, 7));
+  return `<div class="card">
+    <h2 style="display:flex;justify-content:space-between;gap:10px">${esc(a.apellido_nombre)} <a class="small" href="#/agente/${a.id}" style="font-weight:400">Ver ficha</a></h2>
+    <div class="kpis" style="margin-bottom:16px">
+      <div class="kpi"><div class="l">Saldo de horas a compensar ${anio}</div><div class="n ${saldoCls(tot.saldo)}">${fmtSaldo(tot.saldo)}</div><div class="s">${esc(hmin(tot.saldo))}</div></div>
+      ${kp}</div>
+    <div class="year" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${meses.map(m => mesMini(a.id, +m.slice(0, 4), +m.slice(5, 7), nuevoDias, F.tipo)).join('')}</div>
+    <p class="small muted" style="margin:8px 0 0">El borde punteado marca los días de la carga nueva.</p>
+  </div>`;
+}
+function kpiTipo(t, p) {
+  const v = usadoTope(t, p), u = t.unidad === 'horas' ? ' h' : (v === 1 ? ' día' : ' días');
+  const tope = t.tope_anual != null ? +t.tope_anual : null;
+  return `<div class="kpi" style="--c:${esc(t.color)}"><div class="l">${esc(t.nombre)}</div>
+    <div class="n">${fmtN(v)}<span style="font-size:14px;font-weight:500">${u}</span></div>
+    ${tope != null ? `<div class="s">de ${fmtN(tope)}${t.unidad === 'horas' ? ' h' : ''}, quedan ${fmtN(Math.max(0, tope - v))}</div><div class="bar ${v > tope ? 'over' : ''}"><div style="width:${Math.min(100, tope ? v / tope * 100 : 0)}%"></div></div>` : `<div class="s">${p?.cant || 0} ${p?.cant === 1 ? 'carga' : 'cargas'}</div>`}</div>`;
+}
+function mesMini(agId, y, m, marcados = new Set(), tipoNuevo = null) {
+  const pd = porDia(y).get(agId) || new Map();
+  const n = D.diasMes(y, m), primero = `${y}-${String(m).padStart(2, '0')}-01`;
+  const off = (D.dow(primero) + 6) % 7; // semana empieza lunes
+  const hoy = D.hoy();
+  let cells = ['L','M','M','J','V','S','D'].map(x => `<b>${x}</b>`).join('') + '<span></span>'.repeat(off);
+  let cuenta = 0;
+  for (let d = 1; d <= n; d++) {
+    const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const evs = (pd.get(iso) || []).filter(x => !x.n.anulada);
+    const w = D.dow(iso), cls = [];
+    if (w === 0 || w === 6) cls.push('we');
+    if (S.feriados.has(iso)) cls.push('fe');
+    if (marcados.has(iso)) cls.push('new');
+    if (iso === hoy) cls.push('hoy');
+    let style = '', title = S.feriados.get(iso) || '';
+    if (evs.length) {
+      cuenta++; cls.push('on');
+      style = `--c:${evs.length > 1 ? `linear-gradient(135deg,${evs.map((e, i) => `${S.T[e.n.tipo]?.color} ${i / evs.length * 100}% ${(i + 1) / evs.length * 100}%`).join(',')})` : S.T[evs[0].n.tipo]?.color}`;
+      title = evs.map(e => `${S.T[e.n.tipo]?.nombre}${e.hd != null ? ' ' + fmtH(e.hd) : ''}`).join(' + ');
+    } else if (marcados.has(iso) && tipoNuevo) style = `--c:${S.T[tipoNuevo]?.color}`;
+    cells += `<span class="${cls.join(' ')}" style="${style}" title="${esc(D.largo(iso) + (title ? ': ' + title : ''))}" ${evs.length ? `data-dia="${iso}" data-ag="${agId}"` : ''}>${d}</span>`;
+  }
+  return `<div class="mes"><h3>${MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1)} ${y}<small>${cuenta ? cuenta + (cuenta === 1 ? ' día' : ' días') : ''}</small></h3><div class="dias">${cells}</div></div>`;
+}
+// click en un día con novedades (ficha y contexto)
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-dia][data-ag]'); if (!s) return;
+  verDia(+s.dataset.ag, s.dataset.dia);
+});
+function verDia(agId, iso) {
+  const evs = (porDia(+iso.slice(0, 4)).get(agId)?.get(iso) || []);
+  const filas = evs.map(e => e.n);
+  const d = dialogo({titulo: `${agNombre(agId)}, ${D.largo(iso)}`, ancho: '720px',
+    cuerpo: (S.feriados.has(iso) ? `<div class="msg info" style="margin-bottom:12px">Feriado: ${esc(S.feriados.get(iso))}</div>` : '') +
+      (filas.length ? tablaNovedades(filas, {sinAgente: true}) : '<p class="muted">Sin novedades este día.</p>'),
+    botones: (puedeCargar() && !anioCerrado(+iso.slice(0, 4)) ? `<a class="btn pri" href="#/cargar?agente=${agId}&desde=${iso}" id="dlgCargar">Cargar novedad este día</a>` : '') + '<button class="btn" data-cerrar>Cerrar</button>'});
+  const c = $('#dlgCargar', d); if (c) c.onclick = () => d.close();
+}
+
+/* =====================================================================
+   Vista: Novedades (lista)
+   ===================================================================== */
+function tablaNovedades(filas, {compacta = false, sinAgente = false} = {}) {
+  return `<div class="tbl-wrap"><table class="t"><thead><tr>
+    ${sinAgente ? '' : '<th>Agente</th>'}<th>Tipo</th><th>Período</th><th class="num">Cantidad</th>${compacta ? '' : '<th>Observación</th>'}<th>Cargó</th><th></th></tr></thead><tbody>
+    ${filas.map(n => `<tr class="${n.anulada ? 'anul' : ''}">
+      ${sinAgente ? '' : `<td><a href="#/agente/${n.agente_id}">${esc(agNombre(n.agente_id))}</a></td>`}
+      <td class="keep">${pill(n.tipo)}</td>
+      <td class="nowrap">${esc(periodoTxt(n))}</td>
+      <td class="num nowrap">${esc(cantidadTxt(n))}</td>
+      ${compacta ? '' : `<td>${esc(n.observacion || '')}${n.anulada ? `<div class="small keep" style="color:var(--danger);text-decoration:none">Anulada: ${esc(n.motivo_anulacion)} (${esc(n.anulada_por || '')}, ${esc(D.stamp(n.anulada_el))})</div>` : ''}</td>`}
+      <td class="small muted nowrap" title="${esc(n.cargado_por_email || '')}">${esc((n.cargado_por_email || '').split('@')[0])}<br>${esc(D.stamp(n.cargado_el))}</td>
+      <td class="keep nowrap">${accionesNovedad(n)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function vistaNovedades(params) {
+  const st = {txt: params.get('q') || '', tipo: params.get('tipo') || '', mes: params.get('mes') || '', anuladas: params.get('anuladas') === '1'};
+  const base = S.novedades.filter(n => n.anio === +S.anio);
+  return {
+    html: encabezado(`Novedades ${S.anio}`, 'Todas las cargas del año. Lo anulado no se borra: aparece tachado si activás «Ver anuladas».',
+      `<button class="btn" id="expNov">${ICON.descarga}Descargar Excel</button><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
+      <div class="card" style="padding:14px;margin-bottom:14px"><div class="row" style="align-items:flex-end">
+        <div style="flex:2 1 240px"><label class="f" for="fTxt">Buscar</label><input type="search" id="fTxt" placeholder="Agente, código, observación…" value="${esc(st.txt)}"></div>
+        <div><label class="f" for="fTipo">Tipo</label><select id="fTipo"><option value="">Todos</option>${S.tipos.map(t => `<option value="${esc(t.codigo)}" ${st.tipo === t.codigo ? 'selected' : ''}>${esc(t.codigo)}: ${esc(t.nombre)}</option>`).join('')}</select></div>
+        <div><label class="f" for="fMes">Mes</label><select id="fMes"><option value="">Todo el año</option>${MESES.map((m, i) => `<option value="${i + 1}" ${+st.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+        <div style="flex:0 0 auto;padding-bottom:8px"><label class="chk"><input type="checkbox" id="fAnu" ${st.anuladas ? 'checked' : ''}>Ver anuladas (${base.filter(n => n.anulada).length})</label></div>
+      </div></div><div id="lista"></div>`,
+    mount(root) {
+      const filtrar = () => {
+        const qv = norm(st.txt);
+        let f = base.filter(n => (st.anuladas || !n.anulada) && (!st.tipo || n.tipo === st.tipo)
+          && (!st.mes || (+n.desde.slice(5, 7) <= +st.mes && +n.hasta.slice(5, 7) >= +st.mes))
+          && (!qv || norm(agNombre(n.agente_id) + ' ' + (S.A[n.agente_id]?.cod || '') + ' ' + (n.observacion || '')).includes(qv)));
+        f.sort((a, b) => b.desde.localeCompare(a.desde) || b.id - a.id);
+        $('#lista', root).innerHTML = f.length ? `<p class="small muted" style="margin:0 0 8px">${f.length} ${f.length === 1 ? 'novedad' : 'novedades'}</p>` + tablaNovedades(f)
+          : `<div class="card empty"><b>No hay novedades con estos filtros</b>${puedeCargar() ? '<a href="#/cargar">Cargar una novedad</a>' : ''}</div>`;
+        history.replaceState(null, '', '#/novedades?' + new URLSearchParams(Object.entries({q: st.txt, tipo: st.tipo, mes: st.mes, anuladas: st.anuladas ? '1' : ''}).filter(([, v]) => v)));
+        return f;
+      };
+      $('#fTxt', root).oninput = e => { st.txt = e.target.value; filtrar(); };
+      $('#fTipo', root).onchange = e => { st.tipo = e.target.value; filtrar(); };
+      $('#fMes', root).onchange = e => { st.mes = e.target.value; filtrar(); };
+      $('#fAnu', root).onchange = e => { st.anuladas = e.target.checked; filtrar(); };
+      $('#rec', root).onclick = recargar;
+      $('#expNov', root).onclick = () => descargarXLSX(`Novedades ${S.anio}.xlsx`, [['Novedades', filtrar().map(filaExport)]]);
+      filtrar();
+    }
+  };
+}
+function filaExport(n) {
+  const a = S.A[n.agente_id] || {};
+  return {ID: n.id, CodAgente: a.cod, Agente: a.apellido_nombre, Legajo: a.legajo || '', Tipo: n.tipo, 'Nombre del tipo': S.T[n.tipo]?.nombre,
+    Desde: D.fmt(n.desde), Hasta: D.fmt(n.hasta), 'Días': diasContados(n).length, Horas: n.horas ?? '', 'Observación': n.observacion || '',
+    Anulada: n.anulada ? 'Sí' : 'No', 'Motivo anulación': n.motivo_anulacion || '', 'Anulada por': n.anulada_por || '', 'Anulada el': D.stamp(n.anulada_el),
+    'Cargado por': n.cargado_por_email || '', 'Cargado el': D.stamp(n.cargado_el), 'Modificado por': n.modificado_por_email || '', 'Modificado el': D.stamp(n.modificado_el), Origen: n.origen};
+}
+
+/* =====================================================================
+   Vista: Calendario mensual (la grilla de colores)
+   ===================================================================== */
+function vistaCalendario(params) {
+  const hoy = D.hoy();
+  let mes = +params.get('mes') || (+hoy.slice(0, 4) === +S.anio ? +hoy.slice(5, 7) : 1);
+  const y = +S.anio;
+  const ocultos = new Set((params.get('ocultar') || '').split(',').filter(Boolean));
+  const txt = params.get('q') || '';
+  const pd = porDia(y);
+  const nd = D.diasMes(y, mes);
+  const dias = Array.from({length: nd}, (_, i) => `${y}-${String(mes).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`);
+  const agentes = S.agentes.filter(a => a.activo || pd.has(a.id));
+  const head = dias.map(d => { const w = D.dow(d); return `<th class="${w === 0 || w === 6 ? 'we' : ''} ${S.feriados.has(d) ? 'fe' : ''} ${d === hoy ? 'hoy' : ''}" title="${esc(S.feriados.get(d) || '')}">${+d.slice(8)}<small>${DINI[w]}</small></th>`; }).join('');
+  const filas = agentes.map(a => {
+    const ad = pd.get(a.id) || new Map();
+    const sum = {};
+    const tds = dias.map(d => {
+      const w = D.dow(d);
+      const evs = (ad.get(d) || []).filter(e => !e.n.anulada && !ocultos.has(e.n.tipo));
+      const anu = (ad.get(d) || []).some(e => e.n.anulada);
+      evs.forEach(e => { const s = sum[e.n.tipo] || (sum[e.n.tipo] = {h: 0, d: 0}); s.d++; s.h += e.hd || 0; });
+      const cls = ['d', w === 0 || w === 6 ? 'we' : '', S.feriados.has(d) ? 'fe' : '', evs.length ? 'on' : '', !evs.length && anu ? 'anu' : ''].join(' ');
+      let style = '', txtc = '', tit = `${a.apellido_nombre}, ${D.largo(d)}`;
+      if (evs.length) {
+        const cols = evs.map(e => S.T[e.n.tipo]?.color);
+        style = `background:${cols.length > 1 ? `linear-gradient(135deg,${cols.map((c, i) => `${c} ${i / cols.length * 100}% ${(i + 1) / cols.length * 100}%`).join(',')})` : cols[0]}`;
+        const e0 = evs[0]; txtc = evs.length > 1 ? evs.length : (S.T[e0.n.tipo]?.efecto !== 'ninguno' && e0.hd != null ? fmtN(e0.hd) : e0.n.tipo);
+        tit += ': ' + evs.map(e => S.T[e.n.tipo]?.nombre + (e.hd != null ? ' ' + fmtH(e.hd) : '')).join(' + ');
+      } else if (S.feriados.has(d)) tit += ': ' + S.feriados.get(d);
+      return `<td class="${cls}" style="${style}" data-ag="${a.id}" data-d="${d}" title="${esc(tit)}">${txtc}</td>`;
+    }).join('');
+    const tot = Object.entries(sum).map(([k, s]) => `<span class="pill" style="--c:${esc(S.T[k]?.color)}"><i>${esc(k)}</i>${S.T[k]?.lleva_horas ? fmtH(s.h) : s.d + ' d'}</span>`).join(' ');
+    return {a, html: `<tr data-nom="${esc(norm(a.apellido_nombre + ' ' + a.cod))}"><td class="ag"><a href="#/agente/${a.id}" title="${esc(a.apellido_nombre)}">${esc(a.apellido_nombre)}</a></td>${tds}<td class="tot">${tot}</td></tr>`};
+  });
+  const nav = (m) => { const p = new URLSearchParams(params); p.set('mes', m); return '#/calendario?' + p; };
+  return {
+    html: encabezado(`Calendario ${MESES[mes - 1]} ${y}`, 'Cada fila es un agente y cada columna un día. Tocá una celda para ver el detalle o cargar una novedad ese día.',
+      `<a class="btn" href="${mes > 1 ? nav(mes - 1) : '#/calendario?mes=1'}" ${mes === 1 ? 'aria-disabled="true"' : ''}>Mes anterior</a>
+       <select id="cMes" style="width:auto">${MESES.map((m, i) => `<option value="${i + 1}" ${i + 1 === mes ? 'selected' : ''}>${m}</option>`).join('')}</select>
+       <a class="btn" href="${mes < 12 ? nav(mes + 1) : nav(12)}">Mes siguiente</a>`) + `
+      <div class="row" style="align-items:center;margin-bottom:12px;gap:16px">
+        <div style="flex:0 1 300px"><input type="search" id="cTxt" placeholder="Filtrar agentes…" value="${esc(txt)}"></div>
+        <div class="legend" style="flex:1 1 auto">${S.tipos.map(t => `<button data-tg="${esc(t.codigo)}" class="${ocultos.has(t.codigo) ? 'off' : ''}" title="Mostrar u ocultar ${esc(t.nombre)}">${pill(t.codigo)}</button>`).join('')}
+          <span class="small muted">Gris claro: fin de semana. Ocre: feriado.</span></div>
+      </div>
+      ${agentes.length ? `<div class="cal-wrap"><table class="cal"><thead><tr><th class="ag">Agente</th>${head}<th class="tot">Total del mes</th></tr></thead><tbody>${filas.map(f => f.html).join('')}</tbody></table></div>`
+        : `<div class="card empty"><b>No hay agentes cargados</b><a href="#/agentes">Agregar agentes</a> o <a href="#/admin/importar">importar la planilla</a>.</div>`}`,
+    mount(root) {
+      $('#cMes', root).onchange = e => { location.hash = nav(+e.target.value); };
+      const ft = () => { const qv = norm($('#cTxt', root).value); $$('tbody tr', root).forEach(tr => tr.classList.toggle('hide', !!qv && !tr.dataset.nom.includes(qv))); };
+      $('#cTxt', root).oninput = ft; ft();
+      $$('[data-tg]', root).forEach(b => b.onclick = () => {
+        ocultos.has(b.dataset.tg) ? ocultos.delete(b.dataset.tg) : ocultos.add(b.dataset.tg);
+        const p = new URLSearchParams(params); p.set('mes', mes); p.set('ocultar', [...ocultos].join(',')); p.set('q', $('#cTxt', root).value);
+        location.hash = '#/calendario?' + p;
+      });
+      $('table.cal tbody', root)?.addEventListener('click', e => {
+        const td = e.target.closest('td.d'); if (!td) return;
+        const has = (pd.get(+td.dataset.ag)?.get(td.dataset.d) || []).length;
+        if (has) verDia(+td.dataset.ag, td.dataset.d);
+        else if (puedeCargar() && !anioCerrado(y)) ir('cargar', {agente: td.dataset.ag, desde: td.dataset.d});
+      });
+    }
+  };
+}
+
+/* =====================================================================
+   Vista: Saldos y topes
+   ===================================================================== */
+function filasSaldos(anio) {
+  const tot = totales(anio);
+  const conTope = S.tipos.filter(t => t.tope_anual != null || t.efecto === 'ninguno');
+  return S.agentes.filter(a => a.activo || tot.has(a.id)).map(a => {
+    const r = tot.get(a.id) || {saldo: 0, por: {}};
+    return {a, saldo: r.saldo, por: r.por, vals: Object.fromEntries(conTope.map(t => [t.codigo, usadoTope(t, r.por[t.codigo])]))};
+  });
+}
+function vistaSaldos(params) {
+  const anio = +S.anio;
+  const conTope = S.tipos.filter(t => t.tope_anual != null || t.efecto === 'ninguno');
+  let orden = params.get('orden') || 'nombre', dir = params.get('dir') === 'desc' ? -1 : 1;
+  const filas = filasSaldos(anio);
+  const totalSaldo = filas.reduce((s, f) => s + f.saldo, 0);
+  const excedidos = filas.filter(f => conTope.some(t => t.tope_anual != null && f.vals[t.codigo] > +t.tope_anual)).length;
+  return {
+    html: encabezado(`Saldos y topes ${anio}`, `El saldo de horas a compensar es horas positivas menos compensadas, más ajustes. Los topes arrancan de cero cada 1 de enero.${anioCerrado(anio) ? ' Año cerrado.' : ''}`,
+      `<button class="btn" id="expS">${ICON.descarga}Descargar Excel</button>`) + `
+      <div class="kpis" style="margin-bottom:16px;max-width:760px">
+        <div class="kpi"><div class="l">Agentes</div><div class="n">${filas.length}</div></div>
+        <div class="kpi"><div class="l">Suma de saldos de horas</div><div class="n ${saldoCls(totalSaldo)}">${fmtSaldo(totalSaldo)}</div></div>
+        <div class="kpi" style="--c:var(--danger)"><div class="l">Con algún tope superado</div><div class="n">${excedidos}</div></div>
+      </div>
+      <div class="row" style="margin-bottom:12px"><div style="flex:0 1 320px"><input type="search" id="sTxt" placeholder="Filtrar agentes…"></div></div>
+      <div class="tbl-wrap"><table class="t" id="tS"><thead><tr>
+        <th class="sort" data-o="nombre">Agente</th>
+        <th class="sort num" data-o="saldo">Saldo de horas</th>
+        ${conTope.map(t => `<th class="sort num" data-o="${esc(t.codigo)}" title="${esc(t.nombre)}">${pill(t.codigo, false)} ${t.tope_anual != null ? `<span class="muted small">tope ${fmtN(t.tope_anual)}</span>` : ''}</th>`).join('')}
+      </tr></thead><tbody></tbody></table></div>`,
+    mount(root) {
+      const body = $('#tS tbody', root);
+      const dibujar = () => {
+        const qv = norm($('#sTxt', root).value);
+        const f = filas.filter(x => !qv || norm(x.a.apellido_nombre + ' ' + x.a.cod).includes(qv));
+        f.sort((x, y) => dir * (orden === 'nombre' ? x.a.apellido_nombre.localeCompare(y.a.apellido_nombre) : orden === 'saldo' ? x.saldo - y.saldo : x.vals[orden] - y.vals[orden]));
+        body.innerHTML = f.map(x => `<tr><td><a href="#/agente/${x.a.id}">${esc(x.a.apellido_nombre)}</a>${x.a.activo ? '' : ' <span class="small muted">(inactivo)</span>'}</td>
+          <td class="num ${saldoCls(x.saldo)}">${fmtSaldo(x.saldo)}</td>
+          ${conTope.map(t => { const v = x.vals[t.codigo], tope = t.tope_anual != null ? +t.tope_anual : null, over = tope != null && v > tope;
+            return `<td class="num" style="--c:${esc(t.color)};min-width:110px">${v ? fmtN(v) + (t.unidad === 'horas' ? ' h' : ' d') : '<span class="muted">0</span>'}${tope != null && v ? `<div class="bar ${over ? 'over' : ''}"><div style="width:${Math.min(100, v / tope * 100)}%"></div></div>` : ''}${over ? '<div class="small" style="color:var(--danger)">superado</div>' : ''}</td>`; }).join('')}</tr>`).join('')
+          || `<tr><td colspan="9" class="empty">Sin agentes.</td></tr>`;
+        $$('th.sort', root).forEach(th => th.setAttribute('aria-sort', th.dataset.o === orden ? (dir > 0 ? 'ascending' : 'descending') : 'none'));
+      };
+      $$('th.sort', root).forEach(th => th.onclick = () => { dir = th.dataset.o === orden ? -dir : (th.dataset.o === 'nombre' ? 1 : -1); orden = th.dataset.o; dibujar(); });
+      $('#sTxt', root).oninput = dibujar;
+      $('#expS', root).onclick = () => descargarXLSX(`Saldos ${anio}.xlsx`, [['Saldos', filas.map(x => ({CodAgente: x.a.cod, Agente: x.a.apellido_nombre, Legajo: x.a.legajo || '',
+        'Saldo de horas a compensar': +x.saldo.toFixed(2), ...Object.fromEntries(conTope.flatMap(t => [[`${t.codigo} usado (${t.unidad === 'horas' ? 'h' : 'días'})`, +(+x.vals[t.codigo]).toFixed(2)], ...(t.tope_anual != null ? [[`${t.codigo} tope`, +t.tope_anual]] : [])]))}))]]);
+      dibujar();
+    }
+  };
+}
+
+/* =====================================================================
+   Vista: Resumen anual (agentes × meses)
+   ===================================================================== */
+function vistaAnual(params) {
+  const anio = +S.anio;
+  const tipo = params.get('tipo') || 'saldo';
+  const t = S.T[tipo];
+  const pd = porDia(anio);
+  const agentes = S.agentes.filter(a => a.activo || pd.has(a.id));
+  const val = (agId, m) => {
+    let v = 0; const ad = pd.get(agId); if (!ad) return 0;
+    for (const [d, evs] of ad) {
+      if (+d.slice(5, 7) !== m) continue;
+      for (const e of evs) {
+        if (e.n.anulada) continue;
+        if (tipo === 'saldo') v += S.T[e.n.tipo]?.efecto !== 'ninguno' ? (e.hd || 0) * (S.T[e.n.tipo].efecto === 'resta' ? -1 : 1) : 0;
+        else if (e.n.tipo === tipo) v += t.lleva_horas ? (e.hd || 0) : 1;
+      }
+    }
+    return v;
+  };
+  const M = agentes.map(a => ({a, m: Array.from({length: 12}, (_, i) => val(a.id, i + 1))}));
+  const max = Math.max(1e-9, ...M.flatMap(r => r.m.map(Math.abs)));
+  const color = tipo === 'saldo' ? null : t?.color;
+  const cell = v => {
+    if (Math.abs(v) < 0.005) return '<td class="num muted">·</td>';
+    const c = color || (v > 0 ? '#1e7a4c' : '#b3261e');
+    const pct = Math.round(12 + Math.abs(v) / max * 55);
+    return `<td class="num" style="background:color-mix(in srgb,${c} ${pct}%,#fff);${pct > 45 ? 'color:#fff;font-weight:600' : ''}">${tipo === 'saldo' ? (v > 0 ? '+' : '−') + fmtN(Math.abs(v)) : fmtN(v)}</td>`;
+  };
+  const unidad = tipo === 'saldo' ? 'horas (movimiento del mes)' : t?.lleva_horas ? 'horas' : 'días';
+  return {
+    html: encabezado(`Resumen anual ${anio}`, `Cantidad por agente y por mes, en ${unidad}. Más intenso = más cantidad.`,
+      `<select id="aTipo" style="width:auto"><option value="saldo" ${tipo === 'saldo' ? 'selected' : ''}>Movimiento del banco de horas</option>${S.tipos.map(x => `<option value="${esc(x.codigo)}" ${tipo === x.codigo ? 'selected' : ''}>${esc(x.codigo)}: ${esc(x.nombre)}</option>`).join('')}</select>
+       <button class="btn" id="expA">${ICON.descarga}Descargar Excel</button>`) + `
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>Agente</th>${MESES.map(m => `<th class="num">${m.slice(0, 3)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
+      ${M.map(r => { const tot = r.m.reduce((s, v) => s + v, 0); return `<tr><td class="nowrap"><a href="#/agente/${r.a.id}">${esc(r.a.apellido_nombre)}</a></td>${r.m.map(cell).join('')}<td class="num" style="font-weight:700">${Math.abs(tot) < 0.005 ? '<span class="muted">0</span>' : (tipo === 'saldo' && tot > 0 ? '+' : '') + fmtN(tot)}</td></tr>`; }).join('')}
+      <tr><td style="font-weight:700">Total</td>${Array.from({length: 12}, (_, i) => `<td class="num" style="font-weight:700">${fmtN(M.reduce((s, r) => s + r.m[i], 0))}</td>`).join('')}<td class="num" style="font-weight:700">${fmtN(M.reduce((s, r) => s + r.m.reduce((a, b) => a + b, 0), 0))}</td></tr>
+      </tbody></table></div>
+      ${tipo === 'saldo' ? '<p class="small muted">Los ajustes (AJ) y el arrastre del año anterior cuentan en el mes de su fecha. El saldo final de cada agente está en <a href="#/saldos">Saldos y topes</a>.</p>' : ''}`,
+    mount(root) {
+      $('#aTipo', root).onchange = e => ir('anual', {tipo: e.target.value});
+      $('#expA', root).onclick = () => descargarXLSX(`Resumen anual ${anio} ${tipo}.xlsx`, [[tipo, M.map(r => ({Agente: r.a.apellido_nombre, CodAgente: r.a.cod, ...Object.fromEntries(MESES.map((m, i) => [m, +r.m[i].toFixed(2)])), Total: +r.m.reduce((a, b) => a + b, 0).toFixed(2)}))]]);
+    }
+  };
+}
+
+/* =====================================================================
+   Vista: Ficha de agente
+   ===================================================================== */
+function vistaFicha(id) {
+  const a = S.A[id];
+  if (!a) return encabezado('Agente no encontrado') + '<div class="card empty"><b>No existe ese agente</b><a href="#/agentes">Ver la lista de agentes</a></div>';
+  const anio = +S.anio;
+  const tot = totales(anio).get(id) || {saldo: 0, por: {}};
+  const novs = S.novedades.filter(n => n.agente_id === id && n.anio === anio).sort((x, y) => y.desde.localeCompare(x.desde));
+  const anteriores = [...new Set(S.novedades.filter(n => n.agente_id === id && n.anio !== anio).map(n => n.anio))].sort((x, y) => y - x);
+  return {
+    html: encabezado(esc(a.apellido_nombre), `Código ${esc(a.cod)}${a.legajo ? ', legajo ' + esc(a.legajo) : ''}${a.activo ? '' : '. Inactivo'}. Año ${anio}${anioCerrado(anio) ? ' (cerrado)' : ''}.`,
+      (puedeCargar() && !anioCerrado(anio) ? `<a class="btn pri" href="#/cargar?agente=${id}">${ICON.cargar}Cargar novedad</a>` : '') +
+      `<button class="btn" id="expF">${ICON.descarga}Descargar Excel</button>`) + `
+      <div class="kpis" style="margin-bottom:22px">
+        <div class="kpi"><div class="l">Saldo de horas a compensar</div><div class="n ${saldoCls(tot.saldo)}">${fmtSaldo(tot.saldo)}</div><div class="s">${esc(hmin(tot.saldo))}</div></div>
+        ${S.tipos.filter(t => t.activo || tot.por[t.codigo]).map(t => kpiTipo(t, tot.por[t.codigo])).join('')}
+      </div>
+      <div class="year" style="margin-bottom:24px">${Array.from({length: 12}, (_, i) => mesMini(id, anio, i + 1)).join('')}</div>
+      <h2 style="font-size:17px;margin:0 0 10px">Novedades de ${anio}</h2>
+      ${novs.length ? tablaNovedades(novs, {sinAgente: true}) : '<div class="card empty"><b>Sin novedades este año</b></div>'}
+      ${anteriores.length ? `<p class="small muted">También tiene novedades en ${anteriores.join(', ')}: cambiá el año en el menú de la izquierda.</p>` : ''}`,
+    mount(root) {
+      $('#expF', root).onclick = () => descargarXLSX(`${a.apellido_nombre} ${anio}.xlsx`, [['Novedades', novs.map(filaExport)]]);
+    }
+  };
+}
+
+/* =====================================================================
+   Vista: Agentes
+   ===================================================================== */
+function vistaAgentes(params) {
+  const tot = totales(+S.anio);
+  return {
+    html: encabezado('Agentes', 'El personal al que se le cargan novedades. Un agente no se borra: si deja el organismo, se marca como inactivo y conserva su historial.',
+      puedeCargar() ? `<button class="btn pri" id="nuevoAg">${ICON.cargar}Agregar agente</button>` : '') + `
+      <div class="row" style="margin-bottom:12px;align-items:center"><div style="flex:0 1 320px"><input type="search" id="gTxt" placeholder="Buscar por nombre, código o legajo…"></div>
+        <label class="chk" style="flex:0 0 auto"><input type="checkbox" id="gIna">Mostrar inactivos (${S.agentes.filter(a => !a.activo).length})</label></div>
+      <div id="gLista"></div>`,
+    mount(root) {
+      const dib = () => {
+        const qv = norm($('#gTxt', root).value), ina = $('#gIna', root).checked;
+        const f = S.agentes.filter(a => (ina || a.activo) && (!qv || norm(a.apellido_nombre + ' ' + a.cod + ' ' + (a.legajo || '')).includes(qv)));
+        $('#gLista', root).innerHTML = f.length ? `<div class="tbl-wrap"><table class="t"><thead><tr><th>Apellido y nombre</th><th>Código</th><th>Legajo</th><th>Estado</th><th class="num">Saldo ${S.anio}</th><th></th></tr></thead><tbody>
+          ${f.map(a => { const s = tot.get(a.id)?.saldo || 0; return `<tr><td><a href="#/agente/${a.id}">${esc(a.apellido_nombre)}</a></td><td>${esc(a.cod)}</td><td>${esc(a.legajo || '')}</td>
+            <td>${a.activo ? 'Activo' : '<span class="muted">Inactivo</span>'}</td><td class="num ${saldoCls(s)}">${fmtSaldo(s)}</td>
+            <td class="nowrap">${puedeCargar() ? `<button class="btn sm" data-ed="${a.id}">Editar</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
+          : `<div class="card empty"><b>No hay agentes${qv ? ' con esa búsqueda' : ''}</b>${esAdmin() && !S.agentes.length ? 'Podés <a href="#/admin/importar">importar la planilla</a> para traer los 57 agentes de una vez.' : ''}</div>`;
+        $$('[data-ed]', root).forEach(b => b.onclick = () => editarAgente(+b.dataset.ed));
+      };
+      $('#gTxt', root).oninput = dib; $('#gIna', root).onchange = dib;
+      const n = $('#nuevoAg', root); if (n) n.onclick = () => editarAgente(null);
+      dib();
+    }
+  };
+}
+function editarAgente(id) {
+  const a = id ? S.A[id] : {cod: '', apellido_nombre: '', legajo: '', activo: true};
+  const d = dialogo({titulo: id ? 'Editar agente' : 'Agregar agente', ancho: '520px', cuerpo: `
+    <div style="margin-bottom:12px"><label class="f" for="agNom">Apellido y nombre</label><input type="text" id="agNom" value="${esc(a.apellido_nombre)}" placeholder="PEREZ JUAN CARLOS"></div>
+    <div class="row" style="margin-bottom:12px"><div><label class="f" for="agCod">Código</label><input type="text" id="agCod" value="${esc(a.cod)}"><div class="hint">Único. Es el que se usa al importar.</div></div>
+      <div><label class="f" for="agLeg">Legajo</label><input type="text" id="agLeg" value="${esc(a.legajo || '')}"></div></div>
+    <label class="chk"><input type="checkbox" id="agAct" ${a.activo ? 'checked' : ''}>Activo (aparece para cargar novedades)</label>`,
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="agOk">Guardar</button>'});
+  if (!id) { const sig = 'A' + String(S.agentes.length + 1).padStart(3, '0'); $('#agCod', d).value = S.agentes.some(x => x.cod === sig) ? '' : sig; }
+  $('#agNom', d).focus();
+  $('#agOk', d).onclick = e => conBoton(e.currentTarget, async () => {
+    const fila = {apellido_nombre: $('#agNom', d).value.trim().replace(/\s+/g, ' '), cod: $('#agCod', d).value.trim(), legajo: $('#agLeg', d).value.trim() || null, activo: $('#agAct', d).checked};
+    if (!fila.apellido_nombre || !fila.cod) throw new Error('Completá apellido y nombre y código.');
+    const r = id ? await q(S.sb.from('agentes').update(fila).eq('id', id).select()) : await q(S.sb.from('agentes').insert(fila).select());
+    if (!r.length) throw new Error('No se pudo guardar: sin permiso.');
+    if (id) Object.assign(S.A[id], r[0]); else { S.agentes.push(r[0]); S.A[r[0].id] = r[0]; }
+    S.agentes.sort((x, y) => x.apellido_nombre.localeCompare(y.apellido_nombre)); invalidar();
+    d.close(); toast(id ? 'Agente actualizado' : 'Agente agregado'); pintar();
+  });
+}
+
+/* =====================================================================
+   Administración
+   ===================================================================== */
+const ADMIN = {};
+
+/* ---------- Importar ---------- */
+ADMIN.importar = () => ({
+  html: encabezado('Importar datos', 'Trae agentes y novedades desde la planilla de Google (descargada como Excel), desde un CSV o desde una copia de seguridad de esta app. Si importás el mismo archivo dos veces, no se duplica nada.') + `
+    <div class="grid2"><div class="card">
+      <h2>1. Elegí el archivo</h2>
+      <ol class="steps small" style="margin-bottom:14px">
+        <li>En la planilla v2 de Google: Archivo, Descargar, Microsoft Excel (.xlsx).</li>
+        <li>Elegí ese archivo acá. Se leen las hojas «Agentes» y «Novedades» (y «Novedades AAAA» si hay años cerrados).</li>
+        <li>Revisá el resumen y tocá «Importar».</li></ol>
+      <input type="file" id="iFile" accept=".xlsx,.xls,.csv">
+      <div id="iRes" style="margin-top:16px"></div>
+    </div>
+    <div class="card"><h2>Columnas que se reconocen</h2>
+      <p class="small" style="margin-top:0"><b>Agentes:</b> CodAgente, Apellido y nombre, Legajo, Activo.</p>
+      <p class="small"><b>Novedades:</b> ID, CodAgente, Agente, Tipo (EP, EC, A43, HP, HC, V, AJ), Desde, Hasta, Horas o Minutos, Observación, Anulada, Motivo anulación, Cargado por, Cargado el.</p>
+      <p class="small muted">Las fechas pueden venir como fecha de Excel, 31/12/2026 o 2026-12-31. Las horas aceptan coma decimal. Quién y cuándo cargó cada novedad en la planilla queda guardado junto a la novedad importada.</p></div></div>`,
+  mount(root) { $('#iFile', root).onchange = e => leerImportacion(e.target.files[0], $('#iRes', root)); }
+});
+const H = s => norm(s).replace(/[^a-z0-9]/g, '');
+function col(row, ...nombres) { for (const k of Object.keys(row)) if (nombres.includes(H(k))) { const v = row[k]; if (v !== '' && v != null) return v; } return ''; }
+function fechaImp(v) {
+  if (v === '' || v == null) return null;
+  if (typeof v === 'number') { const p = XLSX.SSF.parse_date_code(v); return p ? `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}` : null; }
+  if (v instanceof Date) return D.iso(new Date(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate())));
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+  return null;
+}
+const verdadero = v => v === true || ['true', 'verdadero', 'si', 'sí', 'x', '1', 'anulada'].includes(norm(v));
+function numImp(v) { if (v === '' || v == null) return null; if (typeof v === 'number') return v; const n = parseFloat(String(v).replace(/\./g, (m, i, s) => s.includes(',') ? '' : '.').replace(',', '.')); return isNaN(n) ? NaN : n; }
+function tipoImp(v) {
+  const s = String(v ?? '').trim(); if (!s) return null;
+  const u = s.toUpperCase();
+  if (S.T[u]) return u;
+  if (u === '43' || u === 'ART 43' || u === 'ART. 43') return 'A43';
+  const n = norm(s); const t = S.tipos.find(t => norm(t.nombre) === n); return t?.codigo || null;
+}
+async function leerImportacion(file, out) {
+  if (!file) return;
+  out.innerHTML = '<div class="spinner"></div>';
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), {type: 'array', raw: /\.csv$/i.test(file.name)});
+    const hojas = wb.SheetNames.map(n => ({n, filas: XLSX.utils.sheet_to_json(wb.Sheets[n], {raw: true, defval: ''})}));
+    const esNov = h => H(h.n).startsWith('novedades') || (h.filas[0] && Object.keys(h.filas[0]).some(k => H(k) === 'desde'));
+    const esAg = h => !esNov(h) && (H(h.n).startsWith('agentes') || (h.filas[0] && Object.keys(h.filas[0]).some(k => ['apellidoynombre', 'codagente'].includes(H(k)))));
+    const agRows = hojas.filter(esAg).flatMap(h => h.filas), novRows = hojas.filter(esNov).flatMap(h => h.filas.map(f => ({...f, __hoja: h.n})));
+    const errores = [];
+    // agentes
+    const agentesNuevos = new Map();
+    const existe = cod => S.agentes.some(a => a.cod === cod);
+    for (const r of agRows) {
+      const cod = String(col(r, 'codagente', 'cod', 'codigo', 'codigoagente')).trim(), nom = String(col(r, 'apellidoynombre', 'agente', 'nombre', 'apellidoynombres')).trim();
+      if (!cod && !nom) continue;
+      if (!cod || !nom) { errores.push(`Agente sin código o sin nombre: «${cod || nom}».`); continue; }
+      if (!existe(cod) && !agentesNuevos.has(cod)) agentesNuevos.set(cod, {cod, apellido_nombre: nom.replace(/\s+/g, ' '), legajo: String(col(r, 'legajo')).trim() || null, activo: col(r, 'activo') === '' ? true : verdadero(col(r, 'activo'))});
+    }
+    // novedades
+    const novs = [];
+    novRows.forEach((r, i) => {
+      const fila = `${r.__hoja}, fila ${i + 2}`;
+      const cod = String(col(r, 'codagente', 'cod', 'codigoagente')).trim();
+      const nom = String(col(r, 'agente', 'apellidoynombre')).trim();
+      const tipo = tipoImp(col(r, 'tipo', 'codigo', 'codtipo'));
+      const desde = fechaImp(col(r, 'desde', 'fechadesde', 'fecha')), hasta = fechaImp(col(r, 'hasta', 'fechahasta')) || desde;
+      if (!cod && !tipo && !desde) return; // fila vacía
+      if (!cod) return errores.push(`${fila}: falta CodAgente.`);
+      if (!existe(cod) && !agentesNuevos.has(cod)) { if (nom) agentesNuevos.set(cod, {cod, apellido_nombre: nom, legajo: null, activo: true}); else return errores.push(`${fila}: el agente ${cod} no existe.`); }
+      if (!tipo) return errores.push(`${fila}: tipo «${col(r, 'tipo')}» no reconocido.`);
+      if (!desde) return errores.push(`${fila}: fecha «desde» no válida.`);
+      if (hasta < desde) return errores.push(`${fila}: «hasta» es anterior a «desde».`);
+      if (desde.slice(0, 4) !== hasta.slice(0, 4)) return errores.push(`${fila}: el período cruza de año; partilo en dos en la planilla.`);
+      let horas = numImp(col(r, 'horas'));
+      if (horas == null) { const min = numImp(col(r, 'minutos')); if (min != null && !isNaN(min)) horas = Math.round(min / 60 * 100) / 100; }
+      if (Number.isNaN(horas)) return errores.push(`${fila}: horas no válidas.`);
+      if (S.T[tipo].lleva_horas && horas == null) return errores.push(`${fila}: ${tipo} necesita horas.`);
+      if (!S.T[tipo].lleva_horas) horas = null;
+      if (horas != null && horas < 0 && S.T[tipo].efecto !== 'ajuste') return errores.push(`${fila}: horas negativas.`);
+      if (anioCerrado(+desde.slice(0, 4))) return errores.push(`${fila}: el año ${desde.slice(0, 4)} está cerrado.`);
+      const anulada = verdadero(col(r, 'anulada'));
+      const idOrig = String(col(r, 'id')).trim();
+      novs.push({cod, tipo, desde, hasta, horas, observacion: String(col(r, 'observacion', 'obs', 'observaciones')).trim() || null,
+        anulada, motivo_anulacion: anulada ? (String(col(r, 'motivoanulacion', 'motivo')).trim() || 'Anulada en la planilla de origen') : null,
+        origen: 'importacion', origen_id: ['imp', cod, tipo, desde, hasta, horas ?? '', idOrig].join('|'),
+        importado_de: {archivo: file.name, hoja: r.__hoja, id: idOrig || null, cargado_por: String(col(r, 'cargadopor')).trim() || null, cargado_el: String(col(r, 'cargadoel')).trim() || null}});
+    });
+    const ya = new Set(S.novedades.map(n => n.origen_id).filter(Boolean));
+    const nuevas = novs.filter(n => !ya.has(n.origen_id));
+    const porTipo = {}; nuevas.forEach(n => porTipo[n.tipo] = (porTipo[n.tipo] || 0) + 1);
+    out.innerHTML = `<h2>2. Revisá antes de importar</h2>
+      <div class="kpis" style="margin-bottom:12px"><div class="kpi"><div class="l">Agentes nuevos</div><div class="n">${agentesNuevos.size}</div></div>
+        <div class="kpi"><div class="l">Novedades nuevas</div><div class="n">${nuevas.length}</div><div class="s">${novs.length - nuevas.length} ya estaban importadas</div></div>
+        <div class="kpi" style="--c:var(--danger)"><div class="l">Filas con problemas</div><div class="n">${errores.length}</div></div></div>
+      <p class="small">${Object.entries(porTipo).map(([k, v]) => pill(k, false) + ' ' + v).join('&nbsp;&nbsp; ') || ''}</p>
+      ${errores.length ? `<details class="msg warn" style="display:block"><summary>Ver ${errores.length} filas que no se van a importar</summary><ul class="small">${errores.slice(0, 200).map(e => `<li>${esc(e)}</li>`).join('')}</ul></details>` : ''}
+      ${agentesNuevos.size || nuevas.length ? `<button class="btn pri big" id="iGo" style="margin-top:14px">Importar ${agentesNuevos.size ? agentesNuevos.size + ' agentes y ' : ''}${nuevas.length} novedades</button>` : '<div class="msg ok" style="margin-top:12px">No hay nada nuevo para importar.</div>'}
+      <div id="iProg" class="small muted" style="margin-top:10px"></div>`;
+    const go = $('#iGo', out);
+    if (go) go.onclick = () => conBoton(go, async () => {
+      const prog = $('#iProg', out);
+      if (agentesNuevos.size) { prog.textContent = 'Guardando agentes…'; await q(S.sb.from('agentes').upsert([...agentesNuevos.values()], {onConflict: 'cod', ignoreDuplicates: true}).select()); }
+      const agentes = await traerTodo('agentes', 'apellido_nombre'); const porCod = new Map(agentes.map(a => [a.cod, a.id]));
+      const filas = nuevas.map(({cod, ...n}) => ({...n, agente_id: porCod.get(cod)}));
+      let ok = 0; const fallas = [];
+      for (let i = 0; i < filas.length; i += 200) {
+        const lote = filas.slice(i, i + 200);
+        prog.textContent = `Guardando novedades ${i + 1} a ${i + lote.length} de ${filas.length}…`;
+        const {error} = await S.sb.from('novedades').upsert(lote, {onConflict: 'origen_id', ignoreDuplicates: true});
+        if (!error) { ok += lote.length; continue; }
+        for (const f of lote) { const r = await S.sb.from('novedades').upsert([f], {onConflict: 'origen_id', ignoreDuplicates: true}); if (r.error) fallas.push(`${f.importado_de.hoja} ${agentes.find(a => a.id === f.agente_id)?.apellido_nombre} ${D.fmt(f.desde)}: ${traducirError(r.error)}`); else ok++; }
+      }
+      await cargarDatos();
+      out.innerHTML = `<div class="msg ok">Importación terminada: ${agentesNuevos.size} agentes y ${ok} novedades.</div>` +
+        (fallas.length ? `<div class="msg err"><div>No se pudieron importar ${fallas.length}:<ul class="small">${fallas.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div></div>` : '') +
+        `<p><a href="#/saldos">Comparar saldos con la planilla</a></p>`;
+      pintarSide();
+    });
+  } catch (e) { console.error(e); out.innerHTML = `<div class="msg err">No se pudo leer el archivo: ${esc(e.message)}</div>`; }
+}
+
+/* ---------- Copias de seguridad ---------- */
+ADMIN.copias = () => ({
+  html: encabezado('Copias de seguridad', 'El plan gratuito de Supabase no guarda copias automáticas. Descargá una copia por semana y guardala en la carpeta de OneDrive del área.') + `
+    <div class="grid2"><div class="card"><h2>Copia completa</h2>
+      <p style="margin-top:0">Un Excel con todas las novedades de todos los años (también las anuladas), agentes, tipos, feriados, cierres y el registro de cambios. Si algún día hubiera que rearmar la base, este archivo se puede volver a importar.</p>
+      <button class="btn pri big" id="cpGo">${ICON.descarga}Descargar copia completa</button></div>
+    <div class="card"><h2>Últimas copias</h2>
+      ${S.copias.length ? `<table class="t"><tbody>${S.copias.slice(-12).reverse().map(c => `<tr><td>${esc(D.stamp(c.hecha_el))}</td><td class="muted">${esc(c.hecha_por || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Todavía no se descargó ninguna.</p>'}</div></div>`,
+  mount(root) {
+    $('#cpGo', root).onclick = e => conBoton(e.currentTarget, async () => {
+      await cargarDatos();
+      const registro = []; for (let i = 0; ; i += 1000) { const r = await q(S.sb.from('registro').select('*').order('id').range(i, i + 999)); registro.push(...r); if (r.length < 1000) break; }
+      const anios = [...new Set(S.novedades.map(n => n.anio))].sort();
+      const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '');
+      descargarXLSX(`RRHH copia ${stamp}.xlsx`, [
+        ['Novedades', S.novedades.slice().sort((a, b) => a.id - b.id).map(filaExport)],
+        ['Agentes', S.agentes.map(a => ({CodAgente: a.cod, 'Apellido y nombre': a.apellido_nombre, Legajo: a.legajo || '', Activo: a.activo ? 'Sí' : 'No'}))],
+        ...anios.map(y => [`Saldos ${y}`, filasSaldos(y).map(x => ({CodAgente: x.a.cod, Agente: x.a.apellido_nombre, 'Saldo de horas': +x.saldo.toFixed(2), ...Object.fromEntries(Object.entries(x.vals).map(([k, v]) => [k, +(+v).toFixed(2)]))}))]),
+        ['Tipos', S.tipos.map(t => ({...t}))],
+        ['Feriados', [...S.feriados].map(([f, n]) => ({Fecha: D.fmt(f), Nombre: n}))],
+        ['Cierres', [...S.cerrados.values()].map(c => ({Año: c.anio, 'Cerrado el': D.stamp(c.cerrado_el), 'Cerrado por': c.cerrado_por, 'Con arrastre': c.con_arrastre ? 'Sí' : 'No', Resumen: JSON.stringify(c.resumen).slice(0, 32000)}))],
+        ['Registro', registro.map(r => ({ID: r.id, Cuándo: D.stamp(r.cuando), Usuario: r.email, Tabla: r.tabla, Fila: r.fila_id, Acción: r.accion, Cambios: JSON.stringify(r.cambios).slice(0, 32000)}))]
+      ]);
+      const c = await q(S.sb.from('copias').insert({detalle: `${S.novedades.length} novedades, ${S.agentes.length} agentes`}).select());
+      S.copias.push(...c); toast('Copia descargada'); pintar();
+    });
+  }
+});
+
+/* ---------- Tipos ---------- */
+ADMIN.tipos = () => ({
+  html: encabezado('Tipos de novedad', 'Qué se puede cargar, con qué color, en qué unidad y con qué tope anual. El código no se cambia una vez usado.', `<button class="btn pri" id="tNew">${ICON.cargar}Agregar tipo</button>`) + `
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>Tipo</th><th>Unidad</th><th>Banco de horas</th><th class="num">Tope anual</th><th>Cuenta</th><th class="num">Horas por día</th><th>Estado</th><th></th></tr></thead><tbody>
+    ${S.tipos.map(t => `<tr><td>${pill(t.codigo)}</td><td>${t.unidad}</td><td>${{ninguno: '—', suma: 'Suma al saldo', resta: 'Resta del saldo', ajuste: 'Ajusta (±)'}[t.efecto]}</td>
+      <td class="num">${t.tope_anual != null ? fmtN(t.tope_anual) + (t.unidad === 'horas' ? ' h' : ' días') : '—'}</td><td>${t.solo_habiles ? 'Días hábiles' : 'Días corridos'}</td>
+      <td class="num">${t.horas_por_dia != null ? fmtN(t.horas_por_dia) : '—'}</td><td>${t.activo ? 'Activo' : '<span class="muted">Inactivo</span>'}</td>
+      <td><button class="btn sm" data-tt="${esc(t.codigo)}">Editar</button></td></tr>`).join('')}</tbody></table></div>
+    <p class="small muted">«Horas por día» sugiere las horas al cargar (por ejemplo, 6 horas por día hábil = una jornada).</p>`,
+  mount(root) {
+    $$('[data-tt]', root).forEach(b => b.onclick = () => editarTipo(b.dataset.tt));
+    $('#tNew', root).onclick = () => editarTipo(null);
+  }
+});
+function editarTipo(cod) {
+  const t = cod ? S.T[cod] : {codigo: '', nombre: '', color: '#5b6b7f', unidad: 'dias', lleva_horas: false, efecto: 'ninguno', tope_anual: null, solo_habiles: true, horas_por_dia: null, orden: S.tipos.length + 1, activo: true};
+  const usado = cod && S.novedades.some(n => n.tipo === cod);
+  const d = dialogo({titulo: cod ? `Editar ${cod}` : 'Agregar tipo', ancho: '600px', cuerpo: `
+    <div class="row" style="margin-bottom:12px"><div style="flex:0 0 110px"><label class="f">Código</label><input type="text" id="tc" value="${esc(t.codigo)}" ${cod ? 'disabled' : ''} maxlength="6"></div>
+      <div style="flex:2"><label class="f">Nombre</label><input type="text" id="tn" value="${esc(t.nombre)}"></div>
+      <div style="flex:0 0 90px"><label class="f">Color</label><input type="color" id="tco" value="${esc(t.color)}" style="width:100%;height:36px;border:1px solid var(--line);border-radius:6px"></div></div>
+    <div class="row" style="margin-bottom:12px">
+      <div><label class="f">Unidad</label><select id="tu" ${usado ? 'disabled' : ''}><option value="horas" ${t.unidad === 'horas' ? 'selected' : ''}>Horas</option><option value="dias" ${t.unidad === 'dias' ? 'selected' : ''}>Días</option></select></div>
+      <div><label class="f">Banco de horas</label><select id="te" ${usado ? 'disabled' : ''}>${['ninguno', 'suma', 'resta', 'ajuste'].map(e => `<option value="${e}" ${t.efecto === e ? 'selected' : ''}>${{ninguno: 'No afecta', suma: 'Suma al saldo', resta: 'Resta del saldo', ajuste: 'Ajusta (±)'}[e]}</option>`).join('')}</select></div>
+      <div><label class="f">Tope anual</label><input type="number" id="tt" step="0.5" min="0" value="${t.tope_anual ?? ''}" placeholder="Sin tope"></div></div>
+    <div class="row" style="margin-bottom:12px">
+      <div><label class="f">Horas por día (sugerencia)</label><input type="number" id="th" step="0.5" min="0" value="${t.horas_por_dia ?? ''}" placeholder="—"></div>
+      <div><label class="f">Orden</label><input type="number" id="to" value="${t.orden}"></div></div>
+    <label class="chk" style="margin-right:20px"><input type="checkbox" id="tl" ${t.lleva_horas ? 'checked' : ''} ${usado ? 'disabled' : ''}>Lleva horas</label>
+    <label class="chk" style="margin-right:20px"><input type="checkbox" id="ts" ${t.solo_habiles ? 'checked' : ''}>Cuenta solo días hábiles</label>
+    <label class="chk"><input type="checkbox" id="ta" ${t.activo ? 'checked' : ''}>Activo</label>
+    ${usado ? '<p class="small muted">Unidad, efecto y «lleva horas» no se pueden cambiar porque ya hay novedades de este tipo.</p>' : ''}`,
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="tOk">Guardar</button>'});
+  $('#tOk', d).onclick = e => conBoton(e.currentTarget, async () => {
+    const num = id => { const v = $(id, d).value; return v === '' ? null : +v; };
+    const fila = {nombre: $('#tn', d).value.trim(), color: $('#tco', d).value, tope_anual: num('#tt'), horas_por_dia: num('#th'), orden: num('#to') ?? 99, solo_habiles: $('#ts', d).checked, activo: $('#ta', d).checked};
+    if (!usado) Object.assign(fila, {unidad: $('#tu', d).value, efecto: $('#te', d).value, lleva_horas: $('#tl', d).checked});
+    if (!fila.nombre) throw new Error('Falta el nombre.');
+    let r;
+    if (cod) r = await q(S.sb.from('tipos').update(fila).eq('codigo', cod).select());
+    else { fila.codigo = $('#tc', d).value.trim().toUpperCase(); if (!/^[A-Z0-9]{1,6}$/.test(fila.codigo)) throw new Error('El código va en mayúsculas, sin espacios, hasta 6 caracteres.'); r = await q(S.sb.from('tipos').insert(fila).select()); }
+    if (!r.length) throw new Error('No se pudo guardar: sin permiso.');
+    await cargarDatos(); d.close(); toast('Tipo guardado'); pintar();
+  });
+}
+
+/* ---------- Feriados ---------- */
+ADMIN.feriados = () => {
+  const y = +S.anio;
+  const lista = [...S.feriados].filter(([f]) => +f.slice(0, 4) === y);
+  return {
+    html: encabezado(`Feriados ${y}`, 'Los tipos que cuentan días hábiles descuentan sábados, domingos y estas fechas. Cargá feriados nacionales, provinciales y asuetos del organismo.') + `
+      <div class="grid2"><div class="card"><h2>Agregar</h2><div class="row" style="align-items:flex-end">
+        <div style="flex:0 0 170px"><label class="f" for="feF">Fecha</label><input type="date" id="feF"></div>
+        <div><label class="f" for="feN">Motivo</label><input type="text" id="feN" placeholder="Ej.: Día de la Independencia"></div>
+        <div style="flex:0 0 auto"><button class="btn pri" id="feOk">Agregar</button></div></div>
+        <p class="small muted">Cambiar feriados recalcula los días hábiles de las novedades ya cargadas (las horas no cambian).</p></div>
+      <div>${lista.length ? `<div class="tbl-wrap"><table class="t"><tbody>${lista.map(([f, n]) => `<tr><td class="nowrap">${esc(D.largo(f))}</td><td>${esc(n)}</td><td class="num"><button class="btn sm dan" data-fe="${f}">Quitar</button></td></tr>`).join('')}</tbody></table></div>`
+        : `<div class="card empty"><b>No hay feriados cargados en ${y}</b>Sin feriados, los días hábiles son de lunes a viernes.</div>`}</div></div>`,
+    mount(root) {
+      $('#feOk', root).onclick = e => conBoton(e.currentTarget, async () => {
+        const fecha = $('#feF', root).value, nombre = $('#feN', root).value.trim();
+        if (!fecha || !nombre) throw new Error('Completá fecha y motivo.');
+        await q(S.sb.from('feriados').insert({fecha, nombre}).select()); await cargarDatos(); toast('Feriado agregado'); pintar();
+      });
+      $$('[data-fe]', root).forEach(b => b.onclick = async () => {
+        if (!(await confirmar('Quitar feriado', `¿Quitar el feriado del ${D.largo(b.dataset.fe)}?`, {si: 'Quitar', peligro: true}))) return;
+        try { await q(S.sb.from('feriados').delete().eq('fecha', b.dataset.fe)); await cargarDatos(); toast('Feriado quitado'); pintar(); } catch (e) { toast(traducirError(e), {err: true}); }
+      });
+    }
+  };
+};
+
+/* ---------- Operadores ---------- */
+ADMIN.operadores = () => {
+  let ops = null;
+  return {
+    html: encabezado('Operadores', 'Quiénes pueden entrar y qué pueden hacer. Cada persona entra con su propio email y contraseña, así cada cambio queda firmado.') + `
+      <div class="grid2"><div id="opL"><div class="spinner"></div></div>
+      <div class="card"><h2>Cómo sumar a alguien</h2><ol class="steps small">
+        <li>En Supabase: Authentication, Users, «Add user», «Create new user».</li>
+        <li>Escribí su email y una contraseña inicial, y dejá marcado «Auto Confirm User».</li>
+        <li>Volvé acá y tocá «Actualizar»: aparece como «Solo consulta». Cambiale el rol si tiene que cargar.</li>
+        <li>Pasale la dirección de la app y la contraseña inicial; la cambia desde «Cambiar contraseña».</li></ol>
+        <p class="small muted">Para quitar el acceso, desactivalo acá. No se borra, para que su firma siga en el registro.</p>
+        <button class="btn" id="opR">${ICON.reload}Actualizar</button></div></div>`,
+    async mount(root) {
+      const dib = async () => {
+        ops = await q(S.sb.from('operadores').select('*').order('email'));
+        $('#opL', root).innerHTML = `<div class="tbl-wrap"><table class="t"><thead><tr><th>Operador</th><th>Rol</th><th>Activo</th></tr></thead><tbody>
+          ${ops.map(o => `<tr><td><b>${esc(o.nombre || '')}</b><div class="small muted">${esc(o.email)}</div></td>
+            <td><select data-rol="${o.user_id}" style="width:auto">${['admin', 'carga', 'consulta'].map(r => `<option value="${r}" ${o.rol === r ? 'selected' : ''}>${{admin: 'Administrador', carga: 'Carga', consulta: 'Solo consulta'}[r]}</option>`).join('')}</select></td>
+            <td><label class="chk"><input type="checkbox" data-act="${o.user_id}" ${o.activo ? 'checked' : ''}>${o.activo ? 'Sí' : 'No'}</label></td></tr>`).join('')}</tbody></table></div>`;
+        const upd = async (uid, patch) => {
+          try { const r = await q(S.sb.from('operadores').update(patch).eq('user_id', uid).select()); if (!r.length) throw new Error('Sin permiso.'); toast('Operador actualizado'); }
+          catch (e) { toast(traducirError(e), {err: true}); } await dib();
+        };
+        $$('[data-rol]', root).forEach(s => s.onchange = () => upd(s.dataset.rol, {rol: s.value}));
+        $$('[data-act]', root).forEach(c => c.onchange = () => upd(c.dataset.act, {activo: c.checked}));
+      };
+      $('#opR', root).onclick = dib;
+      try { await dib(); } catch (e) { $('#opL', root).innerHTML = `<div class="msg err">${esc(traducirError(e))}</div>`; }
+    }
+  };
+};
+
+/* ---------- Registro ---------- */
+const CAMPOS = {agente_id: 'Agente', tipo: 'Tipo', desde: 'Desde', hasta: 'Hasta', horas: 'Horas', observacion: 'Observación', anulada: 'Anulada', motivo_anulacion: 'Motivo', rol: 'Rol', activo: 'Activo', apellido_nombre: 'Nombre', cod: 'Código', legajo: 'Legajo', nombre: 'Nombre', tope_anual: 'Tope', color: 'Color', fecha: 'Fecha'};
+function valCampo(k, v) {
+  if (v == null || v === '') return '(vacío)';
+  if (k === 'agente_id') return agNombre(+v);
+  if (k === 'desde' || k === 'hasta' || k === 'fecha') return D.fmt(v);
+  if (typeof v === 'boolean') return v ? 'sí' : 'no';
+  return String(v);
+}
+function diffHTML(r) {
+  const c = r.cambios || {};
+  if (r.accion === 'edición' || r.accion === 'anulación' || r.accion === 'restauración') {
+    return Object.entries(c).filter(([k]) => CAMPOS[k] || !['modificado_el', 'modificado_por_email'].includes(k)).map(([k, [a, b]]) => `<div>${esc(CAMPOS[k] || k)}: <s>${esc(valCampo(k, a))}</s> a <ins>${esc(valCampo(k, b))}</ins></div>`).join('');
+  }
+  if (r.tabla === 'novedades' && c.tipo) return `<div>${pill(c.tipo, false)} ${esc(agNombre(c.agente_id))}, ${esc(D.fmt(c.desde))}${c.hasta !== c.desde ? ' al ' + esc(D.fmt(c.hasta)) : ''}${c.horas != null ? ', ' + esc(fmtH(+c.horas)) : ''}</div>`;
+  return `<div class="muted">${esc(Object.entries(c).filter(([k]) => CAMPOS[k]).map(([k, v]) => `${CAMPOS[k]}: ${valCampo(k, v)}`).join(', ') || JSON.stringify(c).slice(0, 200))}</div>`;
+}
+ADMIN.registro = () => ({
+  html: encabezado('Registro de cambios', 'Todo lo que se cargó, editó, anuló o restauró, con quién lo hizo y cuándo. Nadie puede modificar ni borrar este registro, tampoco el administrador.') + `
+    <div class="row" style="margin-bottom:12px"><div style="flex:0 1 320px"><input type="search" id="rTxt" placeholder="Filtrar por usuario, acción, agente…"></div>
+      <div style="flex:0 0 auto"><select id="rTab" style="width:auto"><option value="">Todas las tablas</option><option value="novedades">Novedades</option><option value="agentes">Agentes</option><option value="operadores">Operadores</option><option value="tipos">Tipos</option><option value="feriados">Feriados</option><option value="anios_cerrados">Cierres</option></select></div></div>
+    <div id="rL"><div class="spinner"></div></div>`,
+  async mount(root) {
+    let filas = [];
+    try { filas = await q(S.sb.from('registro').select('*').order('id', {ascending: false}).limit(1000)); }
+    catch (e) { $('#rL', root).innerHTML = `<div class="msg err">${esc(traducirError(e))}</div>`; return; }
+    const dib = () => {
+      const qv = norm($('#rTxt', root).value), tab = $('#rTab', root).value;
+      const f = filas.filter(r => (!tab || r.tabla === tab) && (!qv || norm(r.email + ' ' + r.accion + ' ' + r.tabla + ' ' + (r.cambios?.agente_id ? agNombre(r.cambios.agente_id) : '') + ' ' + JSON.stringify(r.cambios)).includes(qv)));
+      $('#rL', root).innerHTML = `<p class="small muted" style="margin:0 0 8px">Últimos ${filas.length} movimientos${f.length !== filas.length ? `, ${f.length} con este filtro` : ''}. La copia de seguridad incluye el registro completo.</p>
+        <div class="tbl-wrap"><table class="t"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Detalle</th></tr></thead><tbody>
+        ${f.slice(0, 500).map(r => `<tr><td class="nowrap small">${esc(D.stamp(r.cuando))}</td><td class="small">${esc(r.email)}</td>
+          <td class="nowrap"><b>${esc(r.accion)}</b><div class="small muted">${esc(r.tabla)}${r.fila_id ? ' #' + esc(r.fila_id) : ''}</div></td><td class="diff">${diffHTML(r)}</td></tr>`).join('')}</tbody></table></div>`;
+    };
+    $('#rTxt', root).oninput = dib; $('#rTab', root).onchange = dib; dib();
+  }
+});
+
+/* ---------- Cierre de año ---------- */
+ADMIN.cierre = () => {
+  const yo = new Date().getFullYear();
+  const candidatos = [...new Set(S.novedades.map(n => n.anio))].filter(y => y < yo && !anioCerrado(y)).sort();
+  const y = candidatos[0];
+  const saldos = y ? filasSaldos(y).filter(x => Math.abs(x.saldo) >= 0.005) : [];
+  return {
+    html: encabezado('Cierre de año', 'Se hace en enero. El año cerrado queda en solo lectura, con una foto fija de sus totales; los topes y saldos del año nuevo arrancan de cero.') + `
+      ${[...S.cerrados.values()].length ? `<p>Años cerrados: ${[...S.cerrados.values()].map(c => `<b>${c.anio}</b> (${esc(D.stamp(c.cerrado_el))}, ${esc(c.cerrado_por)}${c.con_arrastre ? ', con arrastre' : ''})`).join('; ')}.</p>` : ''}
+      ${!y ? `<div class="card empty"><b>No hay años para cerrar</b>Solo se pueden cerrar años terminados. ${yo} se podrá cerrar a partir del 1 de enero de ${yo + 1}.</div>` : `
+      <div class="grid2"><div class="card"><h2>Cerrar ${y}</h2>
+        <p style="margin-top:0">Antes de cerrar: descargá una <a href="#/admin/copias">copia de seguridad</a> y revisá que no falte cargar nada de ${y}.</p>
+        <fieldset style="border:0;padding:0;margin:0 0 14px"><legend class="f" style="font-weight:600;font-size:13.5px;color:var(--ink2);margin-bottom:6px">Saldo de horas a compensar</legend>
+          <label class="chk" style="display:flex;margin-bottom:6px"><input type="radio" name="arr" value="1" checked>Pasar el saldo de cada agente a ${y + 1} (como ajuste del 01/01/${y + 1})</label>
+          <label class="chk" style="display:flex"><input type="radio" name="arr" value="0">No pasar saldos: ${y + 1} arranca en cero</label></fieldset>
+        <label class="f" for="ciConf">Para confirmar, escribí ${y}</label><input type="text" id="ciConf" inputmode="numeric" style="max-width:140px">
+        <div style="margin-top:14px"><button class="btn pri dan" id="ciGo" disabled>Cerrar ${y}</button></div>
+        <p class="small muted">No se puede deshacer desde la app.</p></div>
+      <div class="card"><h2>Saldos que se pasarían a ${y + 1}</h2>
+        ${saldos.length ? `<table class="t"><tbody>${saldos.map(x => `<tr><td>${esc(x.a.apellido_nombre)}</td><td class="num ${saldoCls(x.saldo)}">${fmtSaldo(x.saldo)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Ningún agente tiene saldo distinto de cero.</p>'}</div></div>`}`,
+    mount(root) {
+      const c = $('#ciConf', root); if (!c) return;
+      const b = $('#ciGo', root);
+      c.oninput = () => b.disabled = c.value.trim() !== String(y);
+      b.onclick = () => conBoton(b, async () => {
+        const arr = $('input[name=arr]:checked', root).value === '1';
+        const r = await q(S.sb.rpc('cerrar_anio', {p_anio: y, p_con_arrastre: arr}));
+        await cargarDatos(); toast(`Año ${y} cerrado${arr ? `: ${r.arrastres} saldos pasados a ${y + 1}` : ''}`); pintar();
+      });
+    }
+  };
+};
+
+/* =====================================================================
+   Sesión
+   ===================================================================== */
+function pantallaLogin(modo = 'entrar', aviso = '') {
+  $('#boot').classList.add('hide'); $('#app').classList.add('hide');
+  const L = $('#login'); L.classList.remove('hide');
+  if (modo === 'nueva') {
+    L.innerHTML = `<div class="box"><h1>Nueva contraseña</h1><p>Elegí una contraseña de al menos 8 caracteres.</p>
+      <form id="lf"><div><label class="f" for="lp">Contraseña nueva</label><input type="password" id="lp" autocomplete="new-password" required minlength="8"></div>
+      <div><label class="f" for="lp2">Repetila</label><input type="password" id="lp2" autocomplete="new-password" required minlength="8"></div>
+      <div id="lmsg"></div><button class="btn pri big" style="width:100%">Guardar contraseña</button></form></div>`;
+    $('#lf').onsubmit = async e => {
+      e.preventDefault();
+      if ($('#lp').value !== $('#lp2').value) { $('#lmsg').innerHTML = '<div class="msg err" style="margin-bottom:12px">Las contraseñas no coinciden.</div>'; return; }
+      const {error} = await S.sb.auth.updateUser({password: $('#lp').value});
+      if (error) { $('#lmsg').innerHTML = `<div class="msg err" style="margin-bottom:12px">${esc(traducirError(error))}</div>`; return; }
+      history.replaceState(null, '', location.pathname); S.booted = false; arrancar();
+    };
+    return;
+  }
+  L.innerHTML = `<div class="box"><h1>RRHH</h1><p>${esc(CFG.organismo || 'Novedades del personal')}</p>
+    <form id="lf"><div><label class="f" for="le">Email</label><input type="email" id="le" autocomplete="username" required value="${esc(store.get('ultimoEmail', ''))}"></div>
+    <div><label class="f" for="lp">Contraseña</label><input type="password" id="lp" autocomplete="current-password" required></div>
+    <div id="lmsg">${aviso}</div>
+    <button class="btn pri big" style="width:100%">Entrar</button></form>
+    <p style="margin:16px 0 0;font-size:14px"><button class="btn link" id="lolv">Olvidé mi contraseña</button></p></div>`;
+  (store.get('ultimoEmail', '') ? $('#lp') : $('#le')).focus();
+  $('#lf').onsubmit = async e => {
+    e.preventDefault();
+    const b = $('#lf button'); b.disabled = true; b.textContent = 'Entrando…';
+    const {error} = await S.sb.auth.signInWithPassword({email: $('#le').value.trim(), password: $('#lp').value});
+    b.disabled = false; b.textContent = 'Entrar';
+    if (error) { $('#lmsg').innerHTML = `<div class="msg err" style="margin-bottom:12px">${/invalid login/i.test(error.message) ? 'Email o contraseña incorrectos.' : esc(traducirError(error))}</div>`; return; }
+    store.set('ultimoEmail', $('#le').value.trim());
+  };
+  $('#lolv').onclick = async () => {
+    const em = $('#le').value.trim();
+    if (!em) { $('#lmsg').innerHTML = '<div class="msg warn" style="margin-bottom:12px">Escribí tu email y volvé a tocar «Olvidé mi contraseña».</div>'; return; }
+    const {error} = await S.sb.auth.resetPasswordForEmail(em, {redirectTo: location.origin + location.pathname});
+    $('#lmsg').innerHTML = error ? `<div class="msg err" style="margin-bottom:12px">${esc(traducirError(error))}</div>` : '<div class="msg ok" style="margin-bottom:12px">Si ese email tiene cuenta, le llega un enlace para elegir una contraseña nueva.</div>';
+  };
+}
+function cambiarPassword() {
+  const d = dialogo({titulo: 'Cambiar contraseña', ancho: '440px', cuerpo: `
+    <div style="margin-bottom:12px"><label class="f" for="cp1">Contraseña nueva</label><input type="password" id="cp1" autocomplete="new-password" minlength="8"></div>
+    <div><label class="f" for="cp2">Repetila</label><input type="password" id="cp2" autocomplete="new-password"></div><div class="hint">Al menos 8 caracteres.</div>`,
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="cpOk">Guardar</button>'});
+  $('#cp1', d).focus();
+  $('#cpOk', d).onclick = e => conBoton(e.currentTarget, async () => {
+    const a = $('#cp1', d).value, b = $('#cp2', d).value;
+    if (a.length < 8) throw new Error('La contraseña tiene que tener al menos 8 caracteres.');
+    if (a !== b) throw new Error('Las contraseñas no coinciden.');
+    const {error} = await S.sb.auth.updateUser({password: a}); if (error) throw error;
+    d.close(); toast('Contraseña cambiada');
+  });
+}
+async function arrancar() {
+  if (S.booted) return; S.booted = true;
+  try {
+    const {data: {session}} = await S.sb.auth.getSession();
+    if (!session) { S.booted = false; return pantallaLogin(); }
+    S.session = session;
+    const ops = await q(S.sb.from('operadores').select('*').eq('user_id', session.user.id));
+    S.me = ops[0];
+    if (!S.me || !S.me.activo) {
+      S.booted = false; S.me = null;
+      S.avisoLogin = `<div class="msg warn" style="margin-bottom:12px">La cuenta ${esc(session.user.email)} todavía no está habilitada. Pedile al administrador que la active.</div>`;
+      await S.sb.auth.signOut();
+      return;
+    }
+    await cargarDatos();
+    $('#login').classList.add('hide'); $('#boot').classList.add('hide'); $('#app').classList.remove('hide');
+    pintar();
+  } catch (e) {
+    S.booted = false; console.error(e);
+    $('#boot').innerHTML = `<div style="max-width:520px;margin:60px auto" class="msg err"><div><b>No se pudo cargar la app.</b><br>${esc(traducirError(e))}<br><br><button class="btn" onclick="location.reload()">Reintentar</button></div></div>`;
+  }
+}
+function iniciar() {
+  if (!window.supabase || !window.XLSX) {
+    $('#boot').innerHTML = '<div style="max-width:560px;margin:60px auto" class="msg err"><div><b>No se pudieron cargar los componentes de la app.</b><br>La red bloquea cdn.jsdelivr.net o no hay internet. Probá desde otra red o pedile a Sistemas que habilite ese sitio.</div></div>';
+    return;
+  }
+  if (/TU-PROYECTO|PEGAR-ACA/.test(CFG.supabaseUrl + CFG.supabaseKey)) {
+    $('#boot').innerHTML = '<div style="max-width:560px;margin:60px auto" class="card"><h2>Falta configurar la conexión</h2><p>Abrí <code>index.html</code>, buscá <code>RRHH_CONFIG</code> y pegá la URL del proyecto y la clave publicable de Supabase (Project Settings, API Keys).</p></div>';
+    return;
+  }
+  S.sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
+  S.sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY') { S.booted = true; setTimeout(() => pantallaLogin('nueva'), 0); return; }
+    if (ev === 'SIGNED_OUT') { S.booted = false; S.me = null; const av = S.avisoLogin || ''; S.avisoLogin = ''; setTimeout(() => pantallaLogin('entrar', av), 0); return; }
+    if (ev === 'SIGNED_IN' && !S.booted) setTimeout(arrancar, 0);
+  });
+  // al volver del enlace de «Olvidé mi contraseña» esperamos el evento PASSWORD_RECOVERY
+  if (/type=recovery/.test(location.hash)) {
+    S.booted = true;
+    setTimeout(() => { if ($('#login').classList.contains('hide') && $('#app').classList.contains('hide')) { S.booted = false; arrancar(); } }, 5000);
+    return;
+  }
+  arrancar();
+}
+iniciar();
+</script>
+</body>
+</html>
