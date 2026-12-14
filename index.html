@@ -1835,7 +1835,7 @@ async function descargarCopiaCompleta(origen = 'manual') {
   S.copias.push(...c);
 }
 // Descarga automática del Excel en esta PC (se elige por computadora)
-const autoCopiaActiva = () => store.get('autoCopia', !matchMedia('(pointer: coarse)').matches);
+const autoCopiaActiva = () => store.get('autoCopia', false); // apagada salvo que se active en esta PC
 async function copiaAutomatica() {
   if (!esAdmin() || !autoCopiaActiva()) return;
   const ult = store.get('autoCopiaUltima', 0);
@@ -1856,7 +1856,7 @@ ADMIN.copias = () => {
       <div class="card" style="margin-bottom:16px"><h2>Copia semanal de GitHub</h2>
         <p style="margin-top:0">Todos los domingos, una tarea de GitHub copia la base completa y un Excel legible en un archivo cifrado, dentro del repositorio privado de copias.</p>
         ${gh ? `<div class="msg ok">Última: ${esc(D.stamp(gh.hecha_el))}${gh.detalle ? `, ${esc(gh.detalle)}` : ''}.</div>` : '<div class="msg warn">Todavía no llegó ninguna. Revisá que la tarea esté instalada (ver la guía «RRHH copias»).</div>'}</div>
-      <div class="card" style="margin-bottom:16px"><h2>Excel automático en esta computadora</h2>
+      <div class="card" style="margin-bottom:16px"><h2>Excel automático en esta computadora (opcional)</h2>
         <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="cpAuto" ${autoCopiaActiva() ? 'checked' : ''}>Descargar solo el Excel completo cada 7 días cuando entro desde esta computadora</label>
         <p class="small muted" style="margin:0">${ult ? `Última descarga automática en esta computadora: ${esc(D.stamp(ult))}.` : 'Todavía no se descargó ninguna en esta computadora.'} El archivo queda en Descargas; si en Edge elegís una carpeta de OneDrive como carpeta de descargas (Configuración, Descargas, Ubicación), se guarda ahí directamente.</p></div>
       <div class="card"><h2>Copia ahora</h2>
