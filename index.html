@@ -399,6 +399,64 @@ input.vh:focus-visible+*,.adj-drop:has(+input.vh:focus-visible){outline:2px soli
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
 .seg a{padding:7px 14px;text-decoration:none;color:var(--ink2);font-weight:500}
 .seg a.on{background:var(--accent);color:#fff}
+
+/* ---------- solicitudes ---------- */
+#side nav a .bdg,#tabs .bdg{margin-left:auto;background:#d6453d;color:#fff;border-radius:999px;font-size:11.5px;font-weight:700;padding:1px 7px;min-width:20px;text-align:center}
+#tabs a,#tabs button{position:relative}
+#tabs .bdg{position:absolute;top:2px;right:calc(50% - 22px);margin:0;font-size:10.5px;padding:0 5px;min-width:16px}
+.est{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.est::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.est.pj,.est.pr{background:var(--warnSoft);color:var(--warn)}
+.est.ok{background:var(--okSoft);color:var(--ok)}
+.est.re{background:var(--dangerSoft);color:var(--danger)}
+.est.ca{background:#eef0f3;color:var(--ink3)}
+.sols{display:flex;flex-direction:column;gap:10px}
+.sol{background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start}
+.sol .cab{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15.5px}
+.sol .cab b{font-weight:600}
+.sol .det{grid-column:1;color:var(--ink2);font-size:14px}
+.sol .pasos{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--ink3);margin-top:2px}
+.sol .pasos span.si{color:var(--ok)}
+.sol .pasos span.no{color:var(--danger)}
+.sol .pasos span.ya{color:var(--warn);font-weight:600}
+.sol .acc{grid-row:1/3;grid-column:2;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sol .obs{grid-column:1/-1;font-size:14px;background:#f7f9fc;border-radius:var(--r);padding:6px 10px}
+.sol .motivo{grid-column:1/-1;font-size:14px;color:var(--danger)}
+@media (max-width:700px){.sol{grid-template-columns:1fr}.sol .acc{grid-row:auto;grid-column:1;justify-content:stretch}.sol .acc .btn{flex:1;justify-content:center}}
+.tabs-est{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs-est a{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;text-decoration:none;color:var(--ink2)}
+.tabs-est a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs-est a b{font-weight:700;margin-left:4px}
+.area-dir{margin-bottom:14px}
+.area-dir>.card{padding:14px 16px}
+.area-fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line2)}
+.area-fila:first-of-type{border-top:0}
+.area-fila .nom{flex:1 1 220px;min-width:0}
+.area-fila .nom b{font-weight:600}
+.area-fila.sec .nom{padding-left:18px;border-left:3px solid var(--line)}
+.aprob{display:inline-flex;align-items:center;gap:6px;background:var(--accentSoft);color:var(--accent2);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px;margin:2px 4px 2px 0}
+.aprob button{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 4px}
+.lista-chk{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:4px 10px}
+.lista-chk label{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.lista-chk label:last-child{border-bottom:0}
+.lista-chk small{color:var(--ink3);margin-left:auto}
+
+/* ---------- calendario anual de feriados ---------- */
+:root{--nolab:#e2ecfb;--asueto:#efe6fa}
+.mes .dias span.nl{background:var(--nolab)}
+.mes .dias span.as{background:var(--asueto)}
+.anual-fe .mes .dias span{cursor:default}
+.anual-fe.edita .mes .dias span[data-fd]{cursor:pointer}
+.anual-fe.edita .mes .dias span[data-fd]:hover{outline:2px solid var(--accent);outline-offset:-2px}
+.anual-fe .mes .dias span.fe,.anual-fe .mes .dias span.nl,.anual-fe .mes .dias span.as{font-weight:700;color:var(--ink)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid #c9d0da}
+.sw.fe{background:var(--feriado)}.sw.nl{background:var(--nolab)}.sw.as{background:var(--asueto)}.sw.we{background:var(--weekend)}
+table.cal .fe.nl{background:var(--nolab)}
+table.cal .fe.as{background:var(--asueto)}
+.mes .dias span.fe.nl{background:var(--nolab)}
+.mes .dias span.fe.as{background:var(--asueto)}
+.grid-fe{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:1100px){.grid-fe{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -472,7 +530,11 @@ const ICON = {
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
   clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9.2-9.2a3.7 3.7 0 015.2 5.2l-9.2 9.2a1.8 1.8 0 01-2.6-2.6l8.5-8.5"/></svg>',
   tablero: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-  reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg>'
+  reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg>',
+  solicitud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+  aprobar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>',
+  bandeja: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6z"/></svg>',
+  feriado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 13l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg>'
 };
 
 /* =====================================================================
@@ -480,12 +542,18 @@ const ICON = {
    ===================================================================== */
 const S = {
   sb: null, session: null, me: null, booted: false,
-  tipos: [], T: {}, agentes: [], A: {}, adj: new Map(), hayAdjuntos: false, feriados: new Map(), novedades: [], cerrados: new Map(), copias: [],
+  tipos: [], T: {}, agentes: [], A: {}, adj: new Map(), adjSol: new Map(), hayAdjuntos: false, feriados: new Map(), feClase: new Map(), novedades: [], cerrados: new Map(), copias: [],
+  solicitudes: [], haySolicitudes: false, areas: [], AR: {}, aprobadores: [], misAreas: new Set(),
   anio: store.get('anio', new Date().getFullYear()), cargadoEl: 0
 };
 const puedeCargar = () => ['admin', 'carga'].includes(S.me?.rol);
 const esAdmin = () => S.me?.rol === 'admin';
+const esPersonal = () => ['admin', 'carga', 'consulta'].includes(S.me?.rol);   // RRHH: ve todo
+const esEmpleado = () => S.me?.rol === 'empleado';
+const miAgente = () => S.me?.agente_id || null;
+const esAprobador = () => S.haySolicitudes && S.misAreas.size > 0;
 const anioCerrado = y => S.cerrados.has(+y);
+const ROLES = {admin: 'Administrador', carga: 'Carga (RRHH)', consulta: 'Solo consulta', empleado: 'Empleado'};
 
 function traducirError(e) {
   const m = String(e?.message || e || '');
@@ -496,6 +564,12 @@ function traducirError(e) {
   if (/agentes_cod_key/.test(m)) return 'Ya existe un agente con ese código.';
   if (/tipos_pkey/.test(m)) return 'Ya existe un tipo con ese código.';
   if (/feriados_pkey/.test(m)) return 'Esa fecha ya está cargada como feriado.';
+  if (/sol_mismo_anio/.test(m)) return 'El período no puede pasar de un año a otro: pedilo en dos partes.';
+  if (/areas_nombre_uq/.test(m)) return 'Ya existe un área con ese nombre.';
+  if (/agentes_email_uq/.test(m)) return 'Ese email ya lo tiene otro agente.';
+  if (/operadores_agente_uq/.test(m)) return 'Ese agente ya está vinculado a otra cuenta.';
+  if (/aprobadores_pkey/.test(m)) return 'Esa persona ya es aprobadora de esa área.';
+  if (/Could not find the function|function .* does not exist/i.test(m)) return 'Falta actualizar la base: hay que volver a correr 01_esquema.sql en Supabase.';
   if (/Failed to fetch|NetworkError|Load failed/.test(m)) return 'No hay conexión con el servidor. Revisá internet y probá de nuevo.';
   if (/JWT expired|invalid JWT/i.test(m)) return 'La sesión venció. Volvé a entrar.';
   return m.replace(/^ERROR:\s*/, '');
@@ -522,17 +596,36 @@ async function cargarDatos() {
   S.tipos = tipos; S.T = Object.fromEntries(tipos.map(t => [t.codigo, t]));
   S.agentes = agentes; S.A = Object.fromEntries(agentes.map(a => [a.id, a]));
   S.feriados = new Map(feriados.map(f => [f.fecha, f.nombre]));
+  S.feClase = new Map(feriados.map(f => [f.fecha, f.clase || 'feriado']));
   S.novedades = novedades.map(n => ({...n, horas: n.horas == null ? null : +n.horas}));
   S.cerrados = new Map(cerrados.map(c => [c.anio, c]));
   S.copias = copias;
   try {
     const adj = await traerTodo('adjuntos', 'id');
-    S.adj = new Map(); adj.forEach(a => (S.adj.get(a.novedad_id) || S.adj.set(a.novedad_id, []).get(a.novedad_id)).push(a));
+    S.adj = new Map(); S.adjSol = new Map();
+    adj.forEach(a => {
+      if (a.novedad_id) (S.adj.get(a.novedad_id) || S.adj.set(a.novedad_id, []).get(a.novedad_id)).push(a);
+      if (a.solicitud_id) (S.adjSol.get(a.solicitud_id) || S.adjSol.set(a.solicitud_id, []).get(a.solicitud_id)).push(a);
+    });
     S.hayAdjuntos = true;
-  } catch (e) { S.adj = new Map(); S.hayAdjuntos = false; console.warn('Adjuntos no disponibles:', e.message); }
+  } catch (e) { S.adj = new Map(); S.adjSol = new Map(); S.hayAdjuntos = false; console.warn('Adjuntos no disponibles:', e.message); }
+  try {
+    const [sols, areas, aprob] = await Promise.all([traerTodo('solicitudes', 'id'), traerTodo('areas', 'id'), traerTodo('aprobadores', 'area_id')]);
+    S.solicitudes = sols.map(s => ({...s, horas: s.horas == null ? null : +s.horas}));
+    S.areas = areas.sort((a, b) => (a.orden - b.orden) || a.nombre.localeCompare(b.nombre)); S.AR = Object.fromEntries(areas.map(a => [a.id, a]));
+    S.aprobadores = aprob;
+    const mias = new Set(aprob.filter(p => p.activo && p.user_id === S.me?.user_id).map(p => p.area_id));
+    areas.forEach(a => { if (a.padre_id && mias.has(a.padre_id)) mias.add(a.id); });
+    S.misAreas = mias;
+    S.haySolicitudes = true;
+  } catch (e) { S.solicitudes = []; S.areas = []; S.AR = {}; S.aprobadores = []; S.misAreas = new Set(); S.haySolicitudes = false; console.warn('Solicitudes no disponibles:', e.message); }
   S.cargadoEl = Date.now();
   invalidar();
 }
+// clases CSS de un día no hábil (feriado, día no laborable o asueto)
+const CLASE_DIA = {feriado: 'Feriado', no_laborable: 'Día no laborable', asueto: 'Asueto o receso'};
+const feCls = iso => S.feriados.has(iso) ? 'fe' + ({no_laborable: ' nl', asueto: ' as'}[S.feClase.get(iso)] || '') : '';
+const feTxt = iso => S.feriados.has(iso) ? `${CLASE_DIA[S.feClase.get(iso)] || 'Feriado'}: ${S.feriados.get(iso)}` : '';
 
 /* ---------- cálculos ---------- */
 const esHabil = iso => { const w = D.dow(iso); return w !== 0 && w !== 6 && !S.feriados.has(iso); };
@@ -635,27 +728,38 @@ function descargarXLSX(nombre, hojas) {
 }
 
 /* ---------- navegación ---------- */
+// Pendientes (para los contadores del menú)
+const pendRRHH = () => S.solicitudes.filter(s => s.estado === 'pendiente_rrhh');
+const pendJefe = () => S.solicitudes.filter(s => s.estado === 'pendiente_jefe' && s.agente_id !== miAgente() && S.misAreas.has(S.A[s.agente_id]?.area_id));
+const tieneMis = () => S.haySolicitudes && (esEmpleado() || !!miAgente());
 const VISTAS = [
+  {id: 'mis', t: 'Mis solicitudes', i: 'solicitud', si: tieneMis},
+  {id: 'mi-ficha', t: 'Mis saldos', i: 'saldo', si: () => esEmpleado() && !!miAgente()},
+  {id: 'aprobar', t: 'Para aprobar', i: 'aprobar', si: esAprobador, n: () => pendJefe().length},
+  {grp: 'Recursos Humanos', si: () => esPersonal() && tieneMis()},
+  {id: 'solicitudes', t: 'Solicitudes', i: 'bandeja', si: () => esPersonal() && S.haySolicitudes, n: () => pendRRHH().length},
   {id: 'cargar', t: 'Cargar novedad', i: 'cargar', si: puedeCargar},
-  {id: 'tablero', t: 'Tablero', i: 'tablero'},
-  {id: 'novedades', t: 'Novedades', i: 'lista'},
-  {id: 'calendario', t: 'Calendario', i: 'cal'},
-  {id: 'saldos', t: 'Saldos y topes', i: 'saldo'},
-  {id: 'anual', t: 'Resumen anual', i: 'anual'},
-  {id: 'agentes', t: 'Agentes', i: 'personas'},
+  {id: 'tablero', t: 'Tablero', i: 'tablero', si: esPersonal},
+  {id: 'novedades', t: 'Novedades', i: 'lista', si: esPersonal},
+  {id: 'calendario', t: 'Calendario', i: 'cal', si: esPersonal},
+  {id: 'saldos', t: 'Saldos y topes', i: 'saldo', si: esPersonal},
+  {id: 'anual', t: 'Resumen anual', i: 'anual', si: esPersonal},
+  {id: 'agentes', t: 'Agentes', i: 'personas', si: esPersonal},
+  {id: 'feriados', t: 'Feriados y días no hábiles', i: 'feriado'},
   {grp: 'Administración', si: esAdmin},
+  {id: 'admin/areas', t: 'Áreas y aprobadores', si: () => esAdmin() && S.haySolicitudes},
+  {id: 'admin/operadores', t: 'Usuarios', si: esAdmin},
+  {id: 'admin/tipos', t: 'Tipos de novedad', si: esAdmin},
   {id: 'admin/importar', t: 'Importar datos', si: esAdmin},
   {id: 'admin/copias', t: 'Copias de seguridad', si: esAdmin},
-  {id: 'admin/tipos', t: 'Tipos de novedad', si: esAdmin},
-  {id: 'admin/feriados', t: 'Feriados', si: esAdmin},
-  {id: 'admin/operadores', t: 'Operadores', si: esAdmin},
   {id: 'admin/registro', t: 'Registro de cambios', si: esAdmin},
   {id: 'admin/cierre', t: 'Cierre de año', si: esAdmin}
 ];
+const inicio = () => esPersonal() ? (puedeCargar() ? 'cargar' : 'tablero') : tieneMis() ? 'mis' : 'feriados';
 function ruta() {
   const h = location.hash.replace(/^#\/?/, '');
   const [path, qs] = h.split('?');
-  return {path: path || (puedeCargar() ? 'cargar' : 'tablero'), params: new URLSearchParams(qs || '')};
+  return {path: path || inicio(), params: new URLSearchParams(qs || '')};
 }
 const ir = (path, params) => { location.hash = '#/' + path + (params ? '?' + new URLSearchParams(params) : ''); };
 
@@ -672,11 +776,11 @@ function pintarSide() {
     <div class="anio"><label for="selAnio">Año</label>
       <select id="selAnio">${aniosDisponibles().map(y => `<option ${y === +S.anio ? 'selected' : ''}>${y}</option>`).join('')}</select>
       ${anioCerrado(S.anio) ? '<span title="Año cerrado: solo lectura">cerrado</span>' : ''}</div>
-    <nav>${VISTAS.filter(v => !v.si || v.si()).map(v => v.grp
-      ? `<div class="grp">${esc(v.grp)}</div>`
-      : `<a href="#/${v.id}" class="${r === v.id || (v.id === 'agentes' && r.startsWith('agente/')) ? 'on' : ''}">${v.i ? ICON[v.i] : ''}${esc(v.t)}</a>`).join('')}</nav>
+    <nav>${VISTAS.filter(v => !v.si || v.si()).map(v => { if (v.grp) return `<div class="grp">${esc(v.grp)}</div>`;
+      const k = v.n ? v.n() : 0;
+      return `<a href="#/${v.id}" class="${r === v.id || r.startsWith(v.id + '/') || (v.id === 'agentes' && r.startsWith('agente/')) ? 'on' : ''}">${v.i ? ICON[v.i] : ''}${esc(v.t)}${k ? `<span class="bdg" aria-label="${k} pendientes">${k}</span>` : ''}</a>`; }).join('')}</nav>
     <div class="yo"><b title="${esc(yo.email)}">${esc(yo.nombre || yo.email)}</b>
-      <span>${{admin: 'Administrador', carga: 'Carga', consulta: 'Solo consulta'}[yo.rol]}</span>
+      <span>${ROLES[yo.rol] || yo.rol}${esAprobador() ? ' · aprueba solicitudes' : ''}</span>
       <div class="acc"><button id="btnPass">Cambiar contraseña</button><button id="btnSalir">Salir</button></div></div>`;
   $('#selAnio').onchange = e => { S.anio = +e.target.value; store.set('anio', S.anio); pintar(); };
   $('#btnSalir').onclick = async () => { await S.sb.auth.signOut(); location.hash = ''; };
@@ -685,9 +789,13 @@ function pintarSide() {
   // barra superior y accesos rápidos (solo teléfono)
   $('#topbar').innerHTML = `<button id="tbMenu" aria-label="Abrir menú">${ICON.menu}</button><b>RRHH</b><span>${S.anio}${anioCerrado(S.anio) ? ' (cerrado)' : ''}</span>`;
   $('#tbMenu').onclick = () => menu(true);
-  const tabs = (puedeCargar() ? [['cargar', 'Cargar', 'cargar']] : []).concat([['tablero', 'Tablero', 'tablero'], ['novedades', 'Lista', 'lista'], ['calendario', 'Calendario', 'cal'], ['saldos', 'Saldos', 'saldo']]);
+  const tabs = !esPersonal()
+    ? [['mis', 'Solicitudes', 'solicitud'], ['mis/nueva', 'Pedir', 'cargar']].filter(() => tieneMis())
+        .concat(miAgente() ? [['mi-ficha', 'Saldos', 'saldo']] : [], esAprobador() ? [['aprobar', 'Aprobar', 'aprobar', pendJefe().length]] : [], [['feriados', 'Feriados', 'feriado']])
+    : (puedeCargar() ? [['cargar', 'Cargar', 'cargar']] : [['tablero', 'Tablero', 'tablero']])
+        .concat(S.haySolicitudes ? [['solicitudes', 'Solicitudes', 'bandeja', pendRRHH().length]] : [], [['novedades', 'Lista', 'lista'], ['calendario', 'Calendario', 'cal']]);
   $('#tabs').classList.remove('hide');
-  $('#tabs').innerHTML = tabs.map(([id, t, i]) => `<a href="#/${id}" class="${r === id ? 'on' : ''}">${ICON[i]}${t}</a>`).join('') + `<button id="tbMas" class="${tabs.some(([id]) => id === r) ? '' : 'on'}">${ICON.menu}Más</button>`;
+  $('#tabs').innerHTML = tabs.slice(0, 4).map(([id, t, i, k]) => `<a href="#/${id}" class="${r === id ? 'on' : ''}">${ICON[i]}${t}${k ? `<span class="bdg">${k}</span>` : ''}</a>`).join('') + `<button id="tbMas" class="${tabs.slice(0, 4).some(([id]) => id === r) ? '' : 'on'}">${ICON.menu}Más</button>`;
   $('#tbMas').onclick = () => menu(true);
 }
 function encabezado(titulo, sub = '', tools = '') {
@@ -696,7 +804,7 @@ function encabezado(titulo, sub = '', tools = '') {
 }
 function bannerCopia() {
   if (!esAdmin()) return '';
-  if (!S.hayAdjuntos) return `<div class="msg warn banner"><div>Para usar los certificados adjuntos hay que volver a correr <b>01_esquema.sql</b> en el SQL Editor de Supabase.</div></div>`;
+  if (!S.hayAdjuntos || !S.haySolicitudes) return `<div class="msg warn banner"><div>Para usar ${S.hayAdjuntos ? 'las solicitudes de los empleados' : 'los certificados adjuntos'} hay que volver a correr <b>01_esquema.sql</b> en el SQL Editor de Supabase.</div></div>`;
   const ult = S.copias.length ? Math.max(...S.copias.map(c => +new Date(c.hecha_el))) : null;
   const dias = ult ? Math.floor((Date.now() - ult) / 864e5) : null;
   if (dias != null && dias < 8) return '';
@@ -712,15 +820,21 @@ function pintar() {
   let html;
   try {
     if (base === 'cargar' && puedeCargar()) html = vistaCargar(params);
+    else if (base === 'mis' && tieneMis()) html = sub === 'nueva' ? vistaNuevaSolicitud(params) : vistaMis(params);
+    else if (base === 'mi-ficha' && miAgente() && S.A[miAgente()]) html = vistaFicha(miAgente());
+    else if (base === 'aprobar' && esAprobador()) html = vistaAprobar(params);
+    else if (base === 'solicitudes' && esPersonal() && S.haySolicitudes) html = vistaSolicitudes(params);
+    else if (base === 'feriados') html = vistaFeriados(params);
+    else if (base === 'agente' && (esPersonal() || +sub === miAgente())) html = vistaFicha(+sub);
+    else if (!esPersonal()) html = null;
     else if (base === 'tablero') html = vistaTablero(params);
     else if (base === 'novedades') html = vistaNovedades(params);
     else if (base === 'calendario') html = vistaCalendario(params);
     else if (base === 'saldos') html = vistaSaldos(params);
     else if (base === 'anual') html = vistaAnual(params);
     else if (base === 'agentes') html = vistaAgentes(params);
-    else if (base === 'agente') html = vistaFicha(+sub);
-    else if (base === 'admin' && esAdmin()) html = ADMIN[sub]?.(params);
-    if (html == null) { ir(puedeCargar() ? 'cargar' : 'tablero'); return; }
+    else if (base === 'admin' && esAdmin()) html = sub === 'feriados' ? null : ADMIN[sub]?.(params);
+    if (html == null) { const dest = base === 'admin' && sub === 'feriados' ? 'feriados' : inicio(); if (path === dest) { main.innerHTML = '<div class="card empty"><b>No hay nada para mostrar</b></div>'; return; } ir(dest); return; }
   } catch (e) { console.error(e); html = `<div class="msg err">Error al mostrar esta pantalla: ${esc(e.message)}</div>`; }
   main.innerHTML = (typeof html === 'string' ? html : html.html);
   if (html.mount) html.mount(main);
@@ -958,7 +1072,7 @@ function editarNovedad(id) {
   $('#dlgGuardar', d).onclick = e => ctl.guardar(e.currentTarget);
 }
 function infoCarga(n) {
-  return `<p class="small muted" style="margin:0">Cargada por ${esc(n.cargado_por_email || '—')} el ${esc(D.stamp(n.cargado_el))}${n.modificado_el ? `. Última modificación: ${esc(n.modificado_por_email)} el ${esc(D.stamp(n.modificado_el))}` : ''}${n.origen !== 'app' ? `. Origen: ${n.origen === 'importacion' ? 'importada de la planilla' : 'arrastre de cierre de año'}` : ''}.</p>`;
+  return `<p class="small muted" style="margin:0">Cargada por ${esc(n.cargado_por_email || '—')} el ${esc(D.stamp(n.cargado_el))}${n.modificado_el ? `. Última modificación: ${esc(n.modificado_por_email)} el ${esc(D.stamp(n.modificado_el))}` : ''}${n.origen !== 'app' ? `. Origen: ${{importacion: 'importada de la planilla', cierre: 'arrastre de cierre de año', solicitud: 'solicitud del agente'}[n.origen] || n.origen}` : ''}.</p>`;
 }
 function anularNovedad(id) {
   const n = S.novedades.find(x => x.id === id); if (!n) return;
@@ -999,9 +1113,10 @@ function accionesNovedad(n) {
     : `<button class="btn sm" data-editar="${n.id}">Editar</button> <button class="btn sm dan" data-anular="${n.id}">Anular</button>`);
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-editar],[data-anular],[data-restaurar],[data-ver-dia],[data-adj]');
+  const b = e.target.closest('[data-editar],[data-anular],[data-restaurar],[data-ver-dia],[data-adj],[data-adj-sol]');
   if (!b) return;
   if (b.dataset.adj) return dialogoAdjuntos(+b.dataset.adj);
+  if (b.dataset.adjSol) return dialogoAdjuntos(+b.dataset.adjSol, 'sol');
   if (b.dataset.editar) editarNovedad(+b.dataset.editar);
   else if (b.dataset.anular) anularNovedad(+b.dataset.anular);
   else if (b.dataset.restaurar) restaurarNovedad(+b.dataset.restaurar);
@@ -1035,17 +1150,19 @@ async function prepararArchivo(f) {
   const ext = (f.name.match(/\.([a-z0-9]{2,5})$/i)?.[1] || (tipo === 'application/pdf' ? 'pdf' : 'jpg')).toLowerCase();
   return {blob: f, tipo, ext, nombre: f.name};
 }
-async function subirAdjuntos(n, archivos) {
+// kind 'nov': certificado de una novedad (carpeta «<id>/»); 'sol': de una solicitud (carpeta «sol/<id>/»)
+async function subirAdjuntos(n, archivos, kind = 'nov') {
   let ok = 0; const fallas = [];
+  const mapa = kind === 'sol' ? S.adjSol : S.adj;
   for (const f of archivos) {
     try {
       const p = await prepararArchivo(f);
-      const ruta = `${n.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${p.ext}`;
+      const ruta = `${kind === 'sol' ? 'sol/' : ''}${n.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${p.ext}`;
       const {error} = await S.sb.storage.from('adjuntos').upload(ruta, p.blob, {contentType: p.tipo, upsert: false});
       if (error) throw error;
-      const r = await q(S.sb.from('adjuntos').insert({novedad_id: n.id, ruta, nombre: p.nombre, tipo_mime: p.tipo, tamano: p.blob.size}).select());
-      (S.adj.get(n.id) || S.adj.set(n.id, []).get(n.id)).push(r[0]); ok++;
-    } catch (e) { fallas.push(`${f.name}: ${traducirError(e)}`); }
+      const r = await q(S.sb.from('adjuntos').insert({[kind === 'sol' ? 'solicitud_id' : 'novedad_id']: n.id, ruta, nombre: p.nombre, tipo_mime: p.tipo, tamano: p.blob.size}).select());
+      (mapa.get(n.id) || mapa.set(n.id, []).get(n.id)).push(r[0]); ok++;
+    } catch (e) { fallas.push(`${f.name}: ${traducirError(e).replace(/\.$/, '')}`); }
   }
   return {ok, fallas};
 }
@@ -1057,12 +1174,15 @@ async function abrirAdjunto(a, descargar = false) {
     if (w) w.location = data.signedUrl; else { const l = document.createElement('a'); l.href = data.signedUrl; l.download = a.nombre; document.body.append(l); l.click(); l.remove(); }
   } catch (e) { if (w) w.close(); toast('No se pudo abrir el archivo: ' + traducirError(e), {err: true}); }
 }
-function dialogoAdjuntos(novId) {
-  const n = S.novedades.find(x => x.id === novId); if (!n) return;
-  const puede = puedeCargar() && !anioCerrado(n.anio) && S.T[n.tipo]?.admite_adjuntos;
-  const lista = (S.adj.get(n.id) || []).slice().sort((a, b) => a.id - b.id);
+const solPendiente = s => s && ['pendiente_jefe', 'pendiente_rrhh'].includes(s.estado);
+function dialogoAdjuntos(novId, kind = 'nov') {
+  const n = kind === 'sol' ? S.solicitudes.find(x => x.id === novId) : S.novedades.find(x => x.id === novId); if (!n) return;
+  const puede = S.T[n.tipo]?.admite_adjuntos && !anioCerrado(n.anio) && (kind === 'sol'
+    ? solPendiente(n) && (puedeCargar() || n.agente_id === miAgente())
+    : puedeCargar());
+  const lista = ((kind === 'sol' ? S.adjSol : S.adj).get(n.id) || []).slice().sort((a, b) => a.id - b.id);
   const d = dialogo({titulo: 'Certificados', ancho: '640px', cuerpo: `
-    <p style="margin-top:0">${pill(n.tipo)} <b>${esc(agNombre(n.agente_id))}</b>, ${esc(periodoTxt(n))}.</p>
+    <p style="margin-top:0">${pill(n.tipo)} <b>${esc(agNombre(n.agente_id))}</b>, ${esc(periodoTxt(n))}${kind === 'sol' ? ` (solicitud #${n.id})` : ''}.</p>
     ${lista.length ? `<ul class="adj-items">${lista.map(a => `<li class="${a.anulado ? 'anul' : ''}">
         <span class="ic">${a.tipo_mime === 'application/pdf' ? 'PDF' : 'IMG'}</span>
         <div class="tx"><b>${esc(a.nombre)}</b><small>${tamTxt(a.tamano)}, subido por ${esc((a.subido_por_email || '').split('@')[0])} el ${esc(D.stamp(a.subido_el))}</small>
@@ -1080,11 +1200,11 @@ function dialogoAdjuntos(novId) {
   $$('[data-anu]', d).forEach(b => b.onclick = async () => {
     const motivo = prompt('Motivo de la anulación del certificado:');
     if (!motivo || !motivo.trim()) return;
-    try { const r = await q(S.sb.from('adjuntos').update({anulado: true, motivo_anulacion: motivo.trim()}).eq('id', +b.dataset.anu).select()); Object.assign(porId(b.dataset.anu), r[0]); toast('Certificado anulado'); dialogoAdjuntos(novId); pintarSuave(); }
+    try { const r = await q(S.sb.from('adjuntos').update({anulado: true, motivo_anulacion: motivo.trim()}).eq('id', +b.dataset.anu).select()); Object.assign(porId(b.dataset.anu), r[0]); toast('Certificado anulado'); dialogoAdjuntos(novId, kind); pintarSuave(); }
     catch (e) { toast(traducirError(e), {err: true}); }
   });
   $$('[data-res]', d).forEach(b => b.onclick = async () => {
-    try { const r = await q(S.sb.from('adjuntos').update({anulado: false}).eq('id', +b.dataset.res).select()); Object.assign(porId(b.dataset.res), r[0]); toast('Certificado restaurado'); dialogoAdjuntos(novId); pintarSuave(); }
+    try { const r = await q(S.sb.from('adjuntos').update({anulado: false}).eq('id', +b.dataset.res).select()); Object.assign(porId(b.dataset.res), r[0]); toast('Certificado restaurado'); dialogoAdjuntos(novId, kind); pintarSuave(); }
     catch (e) { toast(traducirError(e), {err: true}); }
   });
   const inp = $('#dAdj', d);
@@ -1092,14 +1212,311 @@ function dialogoAdjuntos(novId) {
     const files = [...inp.files].filter(f => { const e = validarArchivo(f); if (e) toast(e, {err: true}); return !e; });
     if (!files.length) return;
     $('#dAdjMsg', d).textContent = `Subiendo ${files.length === 1 ? 'el archivo' : files.length + ' archivos'}…`;
-    const r = await subirAdjuntos(n, files);
+    const r = await subirAdjuntos(n, files, kind);
     toast(r.ok ? `${r.ok === 1 ? 'Certificado agregado' : r.ok + ' certificados agregados'}` : 'No se pudo subir', {err: !r.ok});
     if (r.fallas.length) toast(r.fallas.join('; '), {err: true, ms: 15000});
-    dialogoAdjuntos(novId); pintarSuave();
+    dialogoAdjuntos(novId, kind); pintarSuave();
   };
 }
 // vuelve a dibujar la pantalla sin perder el diálogo abierto
 function pintarSuave() { pintar(); }
+
+/* =====================================================================
+   Solicitudes de los empleados (pedido → coordinador o director → RRHH)
+   ===================================================================== */
+const EST = {pendiente_jefe: ['pj', 'Espera al jefe'], pendiente_rrhh: ['pr', 'Espera a RRHH'], aprobada: ['ok', 'Aprobada'], rechazada: ['re', 'Rechazada'], cancelada: ['ca', 'Cancelada']};
+const estChip = s => `<span class="est ${EST[s.estado]?.[0] || ''}">${EST[s.estado]?.[1] || esc(s.estado)}</span>`;
+const nomCorto = em => String(em || '').split('@')[0];
+const areaTxt = id => { const a = S.AR[id]; if (!a) return ''; const p = a.padre_id ? S.AR[a.padre_id] : null; return p ? `${a.nombre} (${p.nombre})` : a.nombre; };
+// Aprobadores que corresponden a un agente: los de su sector y los de la Dirección
+function aprobadoresDe(agId) {
+  const a = S.A[agId]; if (!a?.area_id) return [];
+  const ids = [a.area_id]; const p = S.AR[a.area_id]?.padre_id; if (p) ids.push(p);
+  return S.aprobadores.filter(x => x.activo && ids.includes(x.area_id) && x.user_id !== S.me?.user_id);
+}
+function circuitoTxt(t, agId) {
+  if (!t) return '';
+  if (t.circuito === 'rrhh') return 'Va directo a Recursos Humanos. Tu coordinador o director no ve el tipo de licencia ni el certificado: solo que estás ausente.';
+  const ap = aprobadoresDe(agId);
+  return ap.length ? `Primero la aprueba ${ap.map(x => esc(x.nombre || ('el ' + x.cargo))).join(' o ')}. Después la confirma Recursos Humanos y queda cargada.`
+    : 'Tu área todavía no tiene aprobador asignado: va directo a Recursos Humanos.';
+}
+function pasosSol(s) {
+  const t = S.T[s.tipo]; const p = [`<span>Pedida el ${esc(D.stamp(s.creada_el))}</span>`];
+  const rechJefe = s.estado === 'rechazada' && s.jefe_el && !s.rrhh_el;
+  if (s.jefe_el) p.push(`<span class="${rechJefe ? 'no' : 'si'}">${rechJefe ? 'Rechazada' : 'Aprobada'} por ${esc(nomCorto(s.jefe_por_email))} el ${esc(D.stamp(s.jefe_el))}</span>`);
+  else if (s.estado === 'pendiente_jefe') p.push('<span class="ya">Esperando al coordinador o director</span>');
+  else if (t?.circuito === 'rrhh') p.push('<span>Directo a RRHH</span>');
+  else if (s.jefe_comentario) p.push(`<span>${esc(s.jefe_comentario)}</span>`);
+  if (s.rrhh_el) p.push(`<span class="${s.estado === 'aprobada' ? 'si' : 'no'}">${s.estado === 'aprobada' ? 'Confirmada' : 'Rechazada'} por RRHH (${esc(nomCorto(s.rrhh_por_email))}) el ${esc(D.stamp(s.rrhh_el))}</span>`);
+  else if (s.estado === 'pendiente_rrhh') p.push('<span class="ya">Esperando a Recursos Humanos</span>');
+  if (s.estado === 'cancelada') p.push('<span>Cancelada por quien la pidió</span>');
+  return p.join('');
+}
+function tarjetaSol(s, {agente = true, acciones = '', extra = ''} = {}) {
+  const t = S.T[s.tipo];
+  const k = (S.adjSol.get(s.id) || []).filter(a => !a.anulado).length;
+  const clip = S.hayAdjuntos && (k || (t?.admite_adjuntos && solPendiente(s) && (puedeCargar() || s.agente_id === miAgente())))
+    ? `<button class="btn sm ${k ? 'con-adj' : 'sin-adj'}" data-adj-sol="${s.id}" title="${k ? 'Ver certificados' : 'Adjuntar certificado'}" aria-label="${k ? k + ' certificados' : 'Adjuntar certificado'}">${ICON.clip}${k || '+'}</button>` : '';
+  return `<div class="sol">
+    <div class="cab">${agente ? (esPersonal() ? `<a href="#/agente/${s.agente_id}"><b>${esc(agNombre(s.agente_id))}</b></a>` : `<b>${esc(agNombre(s.agente_id))}</b>`) : ''}${pill(s.tipo)}${estChip(s)}<span class="small muted">#${s.id}</span></div>
+    <div class="acc">${clip}${acciones}</div>
+    <div class="det">${esc(periodoTxt(s))} · ${esc(cantidadTxt(s))}${agente && esPersonal() && S.A[s.agente_id]?.area_id ? ` · <span class="muted">${esc(areaTxt(S.A[s.agente_id].area_id))}</span>` : ''}</div>
+    ${s.observacion ? `<div class="obs">${esc(s.observacion)}</div>` : ''}
+    ${s.motivo_rechazo ? `<div class="motivo">Motivo del rechazo: ${esc(s.motivo_rechazo)}</div>` : ''}
+    ${s.jefe_el && s.jefe_comentario && s.estado !== 'rechazada' ? `<div class="obs">Comentario de ${esc(nomCorto(s.jefe_por_email))}: ${esc(s.jefe_comentario)}</div>` : ''}
+    ${s.rrhh_comentario && s.estado === 'aprobada' ? `<div class="obs">Comentario de RRHH: ${esc(s.rrhh_comentario)}</div>` : ''}
+    ${extra}
+    <div class="pasos">${pasosSol(s)}</div></div>`;
+}
+const listaSols = (arr, op) => `<div class="sols">${arr.map(s => tarjetaSol(s, typeof op === 'function' ? op(s) : op)).join('')}</div>`;
+function actualizarSol(r) {
+  const s = {...r, horas: r.horas == null ? null : +r.horas};
+  const i = S.solicitudes.findIndex(x => x.id === s.id);
+  if (i >= 0) S.solicitudes[i] = s; else S.solicitudes.push(s);
+  return s;
+}
+
+/* ---------- Mis solicitudes (empleado) ---------- */
+function vistaMis(params) {
+  const ag = miAgente();
+  if (!ag || !S.A[ag]) return encabezado('Mis solicitudes') + `<div class="card empty"><b>Tu usuario todavía no está vinculado a tu legajo</b>Pedile a Recursos Humanos que lo vincule. Mientras tanto podés ver los <a href="#/feriados">feriados y días no hábiles</a>.</div>`;
+  const mias = S.solicitudes.filter(s => s.agente_id === ag).sort((a, b) => b.id - a.id);
+  const pend = mias.filter(solPendiente), resto = mias.filter(s => !solPendiente(s));
+  const a = S.A[ag], ap = aprobadoresDe(ag);
+  return {
+    html: encabezado('Mis solicitudes', 'Pedí artículos, vacaciones, compensación de horas o licencias por enfermedad, y seguí en qué paso está cada pedido.',
+      `<a class="btn pri big" href="#/mis/nueva">${ICON.cargar}Nueva solicitud</a><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
+      <div class="msg info" style="margin-bottom:16px"><div>${a.area_id ? `Tu área: <b>${esc(areaTxt(a.area_id))}</b>. ` : 'Todavía no tenés un área asignada. '}${ap.length ? `Aprueba${ap.length > 1 ? 'n' : ''} tus pedidos: ${ap.map(x => `<b>${esc(x.nombre || x.cargo)}</b>`).join(' o ')}.` : 'Tus pedidos van directo a Recursos Humanos.'} Las licencias por enfermedad van siempre directo a RRHH.</div></div>
+      ${pend.length ? `<h2 style="font-size:17px;margin:0 0 10px">En trámite</h2>${listaSols(pend, s => ({agente: false, acciones: `<button class="btn sm dan" data-cancelar="${s.id}">Cancelar</button>`}))}` : ''}
+      <h2 style="font-size:17px;margin:${pend.length ? '24px' : '0'} 0 10px">${pend.length ? 'Anteriores' : 'Tus solicitudes'}</h2>
+      ${resto.length ? listaSols(resto.slice(0, 60), {agente: false}) : `<div class="card empty"><b>${mias.length ? 'No hay solicitudes anteriores' : 'Todavía no hiciste ninguna solicitud'}</b>${mias.length ? '' : '<a href="#/mis/nueva">Hacer la primera</a>'}</div>`}`,
+    mount(root) {
+      $('#rec', root).onclick = recargar;
+      $$('[data-cancelar]', root).forEach(b => b.onclick = async () => {
+        const s = S.solicitudes.find(x => x.id === +b.dataset.cancelar);
+        if (!(await confirmar('Cancelar solicitud', `¿Cancelar el pedido de ${esc(S.T[s.tipo]?.nombre || s.tipo)} del ${esc(periodoTxt(s))}? Queda registrado como cancelado.`, {si: 'Cancelar el pedido', peligro: true}))) return;
+        try { actualizarSol(await q(S.sb.rpc('cancelar_solicitud', {p_id: s.id}))); toast('Solicitud cancelada'); pintar(); }
+        catch (e) { toast(traducirError(e), {err: true}); }
+      });
+    }
+  };
+}
+
+/* ---------- Nueva solicitud ---------- */
+function vistaNuevaSolicitud(params) {
+  const ag = miAgente(), hoy = D.hoy();
+  if (!ag || !S.A[ag]) return vistaMis(params);
+  const tipos = S.tipos.filter(t => t.activo && t.solicitable);
+  const F = {agente_id: ag, tipo: tipos.some(t => t.codigo === params.get('tipo')) ? params.get('tipo') : null,
+    desde: params.get('desde') || hoy, hasta: params.get('hasta') || params.get('desde') || hoy, horasTxt: '', horasManual: false, observacion: '', archivos: []};
+  return {
+    html: encabezado('Nueva solicitud', 'Elegí qué pedís y para qué fechas. Vas a poder seguir el pedido en «Mis solicitudes».') + `
+    <div class="grid2"><div class="card"><div class="fn">
+      ${tipos.length ? '' : '<div class="msg warn" style="margin-bottom:14px">Todavía no hay tipos habilitados para pedir desde la app. Avisale a Recursos Humanos.</div>'}
+      <div style="margin-bottom:16px"><label class="f">¿Qué pedís?</label>
+        <div class="tipos-pick" role="radiogroup">${tipos.map(t => `<label style="--c:${esc(t.color)}"><input type="radio" name="fnTipo" value="${esc(t.codigo)}" ${F.tipo === t.codigo ? 'checked' : ''}><span><i>${esc(t.codigo)}</i>${esc(t.nombre)}</span></label>`).join('')}</div></div>
+      <div class="row" style="margin-bottom:6px">
+        <div><label class="f" for="fnDesde">Desde</label><input type="date" id="fnDesde" value="${esc(F.desde)}"></div>
+        <div><label class="f" for="fnHasta">Hasta</label><input type="date" id="fnHasta" value="${esc(F.hasta)}"></div>
+        <div id="fnHorasBox" class="hide"><label class="f" for="fnHoras">Horas</label><input type="text" id="fnHoras" inputmode="decimal" placeholder="Ej.: 6, 4,5 o 4:30"><div class="hint" id="fnHorasHint"></div></div></div>
+      <div class="hint" id="fnDiasHint" style="margin-bottom:14px"></div>
+      <div style="margin-bottom:16px"><label class="f" for="fnObs">Comentario <span class="muted" style="font-weight:400">(opcional)</span></label>
+        <textarea id="fnObs" rows="2" placeholder="Ej.: trámite personal, turno médico…"></textarea></div>
+      <div id="fnAdjBox" class="hide" style="margin-bottom:16px">
+        <label class="f" for="fnAdj">Certificado <span class="muted" style="font-weight:400">(PDF o foto, hasta 10 MB; si no lo tenés ahora, lo agregás después)</span></label>
+        <label class="adj-drop" for="fnAdj">${ICON.clip}<span><b>Adjuntar archivo o sacar foto</b><br><small>Solo lo ve Recursos Humanos</small></span></label>
+        <input type="file" id="fnAdj" accept="application/pdf,image/*" multiple class="vh"><ul id="fnAdjLista" class="adj-lista"></ul></div>
+      <div id="fnAvisos" style="margin-bottom:14px"></div>
+      <div id="fnPreview" class="preview" style="margin-bottom:12px"></div>
+      <p class="small muted" id="fnCircuito" style="margin:0 0 16px"></p>
+      <div class="acciones-form" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn pri big" id="fnEnviar" disabled>${ICON.solicitud}Enviar solicitud</button><a class="btn" href="#/mis">Volver</a></div>
+    </div></div><div id="ctx"></div></div>`,
+    mount(root) {
+      const t = () => S.T[F.tipo];
+      const pintarArch = () => { $('#fnAdjLista', root).innerHTML = F.archivos.map((f, i) => `<li>${ICON.clip}<span>${esc(f.name)}</span><small>${tamTxt(f.size)}</small><button type="button" class="btn link sm" data-quitar="${i}">Quitar</button></li>`).join('');
+        $$('[data-quitar]', root).forEach(b => b.onclick = () => { F.archivos.splice(+b.dataset.quitar, 1); pintarArch(); }); };
+      const actualizar = (sugerir = true) => {
+        const tt = t();
+        $('#fnHorasBox', root).classList.toggle('hide', !tt?.lleva_horas);
+        $('#fnAdjBox', root).classList.toggle('hide', !(S.hayAdjuntos && tt?.admite_adjuntos));
+        const val = validarNovedad(F);
+        if (sugerir && tt?.lleva_horas && tt.horas_por_dia && !F.horasManual && val.dias != null) {
+          F.horasTxt = val.dias ? String(val.dias * tt.horas_por_dia).replace('.', ',') : ''; $('#fnHoras', root).value = F.horasTxt; return actualizar(false);
+        }
+        const h = parseHoras(F.horasTxt);
+        $('#fnHorasHint', root).textContent = tt?.lleva_horas && h != null && !isNaN(h) ? '= ' + hmin(h) + (tt.horas_por_dia && !F.horasManual ? ` (${fmtN(tt.horas_por_dia)} h por día hábil)` : '') : '';
+        $('#fnDiasHint', root).textContent = val.dias != null && tt ? `${val.dias} ${tt.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${tt.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos, feriados ni días no hábiles)` : ''}` : '';
+        const avisos = val.avisos.slice();
+        if (tt?.efecto === 'resta' && h > 0) { const saldo = totales(+F.desde.slice(0, 4)).get(ag)?.saldo || 0; if (h > saldo + 0.005) avisos.push(`Tu saldo de horas a compensar es ${esc(fmtSaldo(saldo))}: con este pedido quedaría negativo.`); }
+        const otra = S.solicitudes.find(s => s.agente_id === ag && solPendiente(s) && s.desde <= F.hasta && s.hasta >= F.desde);
+        if (otra) avisos.push(`Ya tenés un pedido en trámite que se superpone: ${esc(S.T[otra.tipo]?.nombre || otra.tipo)} del ${esc(periodoTxt(otra))}.`);
+        $('#fnAvisos', root).innerHTML = val.errores.map(x => `<div class="msg err">${x}</div>`).join('') + avisos.map(x => `<div class="msg warn">${x}</div>`).join('');
+        $('#fnPreview', root).innerHTML = val.resumen ? `Vas a pedir: ${val.resumen.replace(/ para <b>[^<]*<\/b>/, '')}` : '<span class="muted">Elegí qué pedís y las fechas para ver el resumen.</span>';
+        $('#fnCircuito', root).innerHTML = circuitoTxt(tt, ag);
+        $('#fnEnviar', root).disabled = !val.ok;
+        $('#ctx', root).innerHTML = contextoAgente(F);
+        return {val, avisos};
+      };
+      $$('input[name=fnTipo]', root).forEach(r => r.onchange = () => { F.tipo = r.value; if (!F.horasManual) F.horasTxt = ''; actualizar(); });
+      $('#fnDesde', root).onchange = e => { const v = e.target.value, habia = F.hasta && F.hasta !== F.desde; F.desde = v; if (!habia || !F.hasta || F.hasta < v) { F.hasta = v; $('#fnHasta', root).value = v; } actualizar(); };
+      $('#fnHasta', root).onchange = e => { F.hasta = e.target.value; actualizar(); };
+      $('#fnHoras', root).oninput = e => { F.horasTxt = e.target.value; F.horasManual = e.target.value.trim() !== ''; actualizar(false); };
+      $('#fnObs', root).oninput = e => { F.observacion = e.target.value; };
+      $('#fnAdj', root).onchange = e => { for (const f of e.target.files) { const err = validarArchivo(f); if (err) toast(err, {err: true}); else F.archivos.push(f); } e.target.value = ''; pintarArch(); };
+      $('#fnEnviar', root).onclick = async e => {
+        const btn = e.currentTarget;
+        const {val, avisos} = actualizar(false); if (!val.ok) return;
+        if (avisos.length && !(await confirmar('¿Enviar igual?', avisos.join('<br><br>'), {si: 'Enviar igual'}))) return;
+        await conBoton(btn, async () => {
+          const s = actualizarSol(await q(S.sb.rpc('crear_solicitud', {p_tipo: F.tipo, p_desde: F.desde, p_hasta: F.hasta,
+            p_horas: S.T[F.tipo].lleva_horas ? val.horas : null, p_observacion: (F.observacion || '').trim() || null})));
+          let extra = '';
+          if (F.archivos.length && S.T[F.tipo].admite_adjuntos) {
+            if (btn) btn.textContent = 'Subiendo certificado…';
+            const r = await subirAdjuntos(s, F.archivos, 'sol');
+            if (r.fallas.length) toast('No se pudo subir: ' + r.fallas.join('; ') + '. Podés reintentar desde el botón del clip.', {err: true, ms: 15000});
+            else extra = ' con el certificado';
+          }
+          toast(`Solicitud enviada${extra}. ${s.estado === 'pendiente_jefe' ? 'Ahora la tiene que aprobar tu coordinador o director.' : 'Ahora la revisa Recursos Humanos.'}`, {ms: 8000});
+          ir('mis');
+        });
+      };
+      actualizar(false);
+    }
+  };
+}
+
+/* ---------- Para aprobar (coordinador o director) ---------- */
+function vistaAprobar(params) {
+  const pend = pendJefe().sort((a, b) => a.desde.localeCompare(b.desde) || a.id - b.id);
+  const yo = (S.me.email || '').toLowerCase();
+  const hechas = S.solicitudes.filter(s => (s.jefe_por_email || '').toLowerCase() === yo).sort((a, b) => String(b.jefe_el).localeCompare(String(a.jefe_el))).slice(0, 30);
+  const areas = [...S.misAreas].filter(id => !S.AR[id]?.padre_id || !S.misAreas.has(S.AR[id].padre_id)).map(id => S.AR[id]?.nombre).filter(Boolean);
+  // otros pedidos del área que se superponen (para ver quién más falta esos días)
+  const cruces = s => S.solicitudes.filter(x => x.id !== s.id && x.agente_id !== s.agente_id && ['pendiente_jefe', 'pendiente_rrhh', 'aprobada'].includes(x.estado) && x.desde <= s.hasta && x.hasta >= s.desde);
+  const hoy = D.hoy();
+  return {
+    html: encabezado('Para aprobar', `Pedidos de ${areas.length ? esc(areas.join(' y ')) : 'tu área'}. Si aprobás, pasan a Recursos Humanos para la confirmación final; si rechazás, hace falta el motivo.`,
+      `<button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
+      ${pend.length ? listaSols(pend, s => { const c = cruces(s); return {acciones: `<button class="btn sm pri" data-ok="${s.id}">Aprobar</button><button class="btn sm dan" data-no="${s.id}">Rechazar</button>`,
+          extra: c.length ? `<div class="small" style="grid-column:1/-1;color:var(--warn)">Esos días también ${c.length === 1 ? 'pidió' : 'pidieron'}: ${c.slice(0, 4).map(x => `${esc(agNombre(x.agente_id))} (${esc(S.T[x.tipo]?.codigo || x.tipo)}, ${esc(EST[x.estado][1].toLowerCase())})`).join(', ')}${c.length > 4 ? '…' : ''}</div>` : ''}; })
+        : '<div class="card empty"><b>No hay pedidos esperando tu aprobación</b>Cuando alguien de tu área pida algo, aparece acá.</div>'}
+      <div class="grid2" style="margin-top:24px"><div><h2 style="font-size:17px;margin:0 0 10px">Ausencias del área, próximos 30 días</h2><div id="aus"><div class="spinner"></div></div>
+        <p class="small muted">Las licencias por enfermedad aparecen solo como «Ausente».</p></div>
+      <div><h2 style="font-size:17px;margin:0 0 10px">Resueltas por vos</h2>${hechas.length ? listaSols(hechas, {}) : '<div class="card empty"><b>Todavía no resolviste ninguna</b></div>'}</div></div>`,
+    async mount(root) {
+      $('#rec', root).onclick = recargar;
+      $$('[data-ok]', root).forEach(b => b.onclick = () => decidirSol(+b.dataset.ok, true, 'jefe'));
+      $$('[data-no]', root).forEach(b => b.onclick = () => decidirSol(+b.dataset.no, false, 'jefe'));
+      try {
+        const aus = await q(S.sb.rpc('ausencias_mi_area', {p_desde: hoy, p_hasta: D.add(hoy, 30)}));
+        $('#aus', root).innerHTML = aus.length ? `<div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Agente</th><th>Período</th><th data-label="">Motivo</th></tr></thead><tbody>${aus.map(x => `<tr><td class="cab">${esc(x.agente)}</td><td class="nowrap">${esc(periodoTxt(x))}</td><td><span class="pill" style="--c:${esc(x.color)}">${esc(x.etiqueta)}</span></td></tr>`).join('')}</tbody></table></div>`
+          : '<div class="card empty"><b>Nadie del área tiene ausencias cargadas</b></div>';
+      } catch (e) { $('#aus', root).innerHTML = `<div class="msg err">${esc(traducirError(e))}</div>`; }
+    }
+  };
+}
+// Aprobar o rechazar (quien: 'jefe' o 'rrhh'). RRHH confirma con su propio diálogo.
+function decidirSol(id, aprueba, quien) {
+  const s = S.solicitudes.find(x => x.id === id); if (!s) return;
+  if (aprueba && quien === 'rrhh') return confirmarSolicitud(id);
+  const d = dialogo({titulo: aprueba ? 'Aprobar solicitud' : 'Rechazar solicitud', ancho: '560px', cuerpo: `
+    <p style="margin-top:0">${pill(s.tipo)} <b>${esc(agNombre(s.agente_id))}</b>, ${esc(periodoTxt(s))} (${esc(cantidadTxt(s))}).</p>
+    ${s.observacion ? `<p class="small">Comentario del pedido: ${esc(s.observacion)}</p>` : ''}
+    <label class="f" for="dcom">${aprueba ? 'Comentario <span class="muted" style="font-weight:400">(opcional)</span>' : 'Motivo del rechazo'}</label>
+    <textarea id="dcom" placeholder="${aprueba ? 'Ej.: coordinado con el equipo' : 'Ej.: esa semana hay audiencias; pedilo para la siguiente'}"></textarea>
+    <p class="small muted">${aprueba ? 'La solicitud pasa a Recursos Humanos para la confirmación final.' : 'El agente ve el motivo en «Mis solicitudes».'}</p>`,
+    botones: `<button class="btn" data-cerrar>Cancelar</button><button class="btn pri ${aprueba ? '' : 'dan'}" id="dok" ${aprueba ? '' : 'disabled'}>${aprueba ? 'Aprobar' : 'Rechazar'}</button>`});
+  const c = $('#dcom', d), b = $('#dok', d);
+  if (!aprueba) c.oninput = () => b.disabled = !c.value.trim();
+  c.focus();
+  b.onclick = () => conBoton(b, async () => {
+    const r = await q(S.sb.rpc(quien === 'jefe' ? 'decidir_jefe' : 'decidir_rrhh', {p_id: id, p_aprueba: aprueba, p_comentario: c.value.trim() || null}));
+    actualizarSol(r); d.close(); toast(aprueba ? 'Solicitud aprobada: pasa a Recursos Humanos' : 'Solicitud rechazada'); pintar();
+  });
+}
+
+/* ---------- Bandeja de RRHH ---------- */
+function vistaSolicitudes(params) {
+  const est = params.get('estado') || 'pendiente_rrhh';
+  const st = {txt: params.get('q') || ''};
+  const y = +S.anio;
+  const enAnio = s => solPendiente(s) || s.anio === y;
+  const GR = [['pendiente_rrhh', 'Para confirmar'], ['pendiente_jefe', 'Esperan al jefe'], ['aprobada', 'Aprobadas'], ['rechazada', 'Rechazadas'], ['cancelada', 'Canceladas'], ['todas', 'Todas']];
+  const cuenta = k => S.solicitudes.filter(s => enAnio(s) && (k === 'todas' || s.estado === k)).length;
+  const acciones = s => !puedeCargar() || !solPendiente(s) ? '' : s.estado === 'pendiente_rrhh'
+    ? `<button class="btn sm pri" data-conf="${s.id}">Confirmar</button><button class="btn sm dan" data-rech="${s.id}">Rechazar</button>`
+    : `<button class="btn sm dan" data-rech="${s.id}" title="Todavía no la aprobó el coordinador o director">Rechazar</button>`;
+  return {
+    html: encabezado('Solicitudes', `Pedidos de los empleados. Al confirmar, la novedad se carga sola${S.hayAdjuntos ? ' con su certificado' : ''}. Pendientes de todos los años; el resto, de ${y}.`,
+      `<button class="btn" id="expSol">${ICON.descarga}Descargar Excel</button><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
+      <div class="tabs-est">${GR.map(([k, n]) => `<a href="#/solicitudes?estado=${k}" class="${est === k ? 'on' : ''}">${n}<b>${cuenta(k)}</b></a>`).join('')}</div>
+      <div style="max-width:360px;margin-bottom:12px"><input type="search" id="sTxt" placeholder="Buscar agente, tipo o comentario…" value="${esc(st.txt)}"></div>
+      <div id="sL"></div>`,
+    mount(root) {
+      const filtrar = () => {
+        const qv = norm(st.txt);
+        const f = S.solicitudes.filter(s => enAnio(s) && (est === 'todas' || s.estado === est)
+          && (!qv || norm(agNombre(s.agente_id) + ' ' + s.tipo + ' ' + (S.T[s.tipo]?.nombre || '') + ' ' + (s.observacion || '')).includes(qv)))
+          .sort((a, b) => solPendiente(a) ? a.desde.localeCompare(b.desde) || a.id - b.id : b.id - a.id);
+        $('#sL', root).innerHTML = f.length ? listaSols(f.slice(0, 300), s => ({acciones: acciones(s)}))
+          : `<div class="card empty"><b>${est === 'pendiente_rrhh' ? 'No hay solicitudes para confirmar' : 'No hay solicitudes en este grupo'}</b></div>`;
+        $$('[data-conf]', root).forEach(b => b.onclick = () => confirmarSolicitud(+b.dataset.conf));
+        $$('[data-rech]', root).forEach(b => b.onclick = () => decidirSol(+b.dataset.rech, false, 'rrhh'));
+        return f;
+      };
+      $('#sTxt', root).oninput = e => { st.txt = e.target.value; filtrar(); };
+      $('#rec', root).onclick = recargar;
+      $('#expSol', root).onclick = () => descargarXLSX(`Solicitudes ${y}.xlsx`, [['Solicitudes', filtrar().map(filaSol)]]);
+      filtrar();
+    }
+  };
+}
+function filaSol(s) {
+  const a = S.A[s.agente_id] || {};
+  return {ID: s.id, CodAgente: a.cod, Agente: a.apellido_nombre, 'Área': a.area_id ? areaTxt(a.area_id) : '', Tipo: s.tipo, 'Nombre del tipo': S.T[s.tipo]?.nombre,
+    Desde: D.fmt(s.desde), Hasta: D.fmt(s.hasta), 'Días': diasContados(s).length, Horas: s.horas ?? '', Comentario: s.observacion || '', Estado: EST[s.estado]?.[1] || s.estado,
+    'Pedida el': D.stamp(s.creada_el), 'Jefe': s.jefe_por_email || '', 'Jefe el': D.stamp(s.jefe_el), 'Comentario jefe': s.jefe_comentario || '',
+    'RRHH': s.rrhh_por_email || '', 'RRHH el': D.stamp(s.rrhh_el), 'Motivo rechazo': s.motivo_rechazo || '', Novedad: s.novedad_id || '',
+    Certificados: (S.adjSol.get(s.id) || []).filter(x => !x.anulado).length || ''};
+}
+function confirmarSolicitud(id) {
+  const s = S.solicitudes.find(x => x.id === id); if (!s) return;
+  const t = S.T[s.tipo];
+  const F = {agente_id: s.agente_id, tipo: s.tipo, desde: s.desde, hasta: s.hasta, horasTxt: s.horas == null ? '' : String(s.horas).replace('.', ','), horasManual: true};
+  const k = (S.adjSol.get(s.id) || []).filter(a => !a.anulado).length;
+  const d = dialogo({titulo: 'Confirmar solicitud', ancho: '640px', cuerpo: `
+    <p style="margin-top:0">${pill(s.tipo)} <b>${esc(agNombre(s.agente_id))}</b> · solicitud #${s.id}</p>
+    ${s.observacion ? `<p class="small" style="margin-top:0">Comentario: ${esc(s.observacion)}</p>` : ''}
+    <p class="small muted" style="margin-top:0">${s.jefe_el ? `Aprobada por ${esc(s.jefe_por_email)} el ${esc(D.stamp(s.jefe_el))}` : esc(t?.circuito === 'rrhh' ? 'Va directo a RRHH (no pasa por el jefe).' : (s.jefe_comentario || ''))}
+      ${t?.admite_adjuntos ? (k ? ` Tiene ${k} ${k === 1 ? 'certificado' : 'certificados'}: se ven con el botón del clip en la lista.` : ' <b>Todavía no tiene certificado.</b>') : ''}</p>
+    <div class="row" style="margin-bottom:6px">
+      <div><label class="f" for="cDesde">Desde</label><input type="date" id="cDesde" value="${esc(s.desde)}"></div>
+      <div><label class="f" for="cHasta">Hasta</label><input type="date" id="cHasta" value="${esc(s.hasta)}"></div>
+      ${t?.lleva_horas ? `<div><label class="f" for="cHoras">Horas</label><input type="text" id="cHoras" inputmode="decimal" value="${esc(F.horasTxt)}"></div>` : ''}</div>
+    <p class="hint" style="margin:0 0 12px">Si cambiás fechas u horas, la novedad se carga con lo que dejes acá; el pedido original queda guardado.</p>
+    <div id="cAv" style="margin-bottom:12px"></div>
+    <label class="f" for="cCom">Comentario para el agente <span class="muted" style="font-weight:400">(opcional)</span></label><textarea id="cCom"></textarea>`,
+    botones: `<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="cOk">Confirmar y cargar</button>`});
+  const act = () => {
+    F.desde = $('#cDesde', d).value; F.hasta = $('#cHasta', d).value; if ($('#cHoras', d)) F.horasTxt = $('#cHoras', d).value;
+    const v = validarNovedad(F);
+    $('#cAv', d).innerHTML = (v.resumen ? `<div class="preview" style="margin-bottom:8px">Se va a cargar: ${v.resumen}</div>` : '') + v.errores.map(x => `<div class="msg err">${x}</div>`).join('') + v.avisos.map(x => `<div class="msg warn">${x}</div>`).join('');
+    $('#cOk', d).disabled = !v.ok; return v;
+  };
+  $$('input', d).forEach(i => i.addEventListener('input', act)); act();
+  $('#cOk', d).onclick = e => conBoton(e.currentTarget, async () => {
+    const v = act(); if (!v.ok) return;
+    const p = {p_id: id, p_aprueba: true, p_comentario: $('#cCom', d).value.trim() || null};
+    if (F.desde !== s.desde) p.p_desde = F.desde;
+    if (F.hasta !== s.hasta) p.p_hasta = F.hasta;
+    if (t?.lleva_horas && v.horas !== s.horas) p.p_horas = v.horas;
+    await q(S.sb.rpc('decidir_rrhh', p));
+    await cargarDatos(); d.close(); toast(`Confirmada: ${t?.nombre || s.tipo} de ${agNombre(s.agente_id)} cargada como novedad`); pintar();
+  });
+}
 
 /* =====================================================================
    Vista: Cargar
@@ -1111,7 +1528,8 @@ function vistaCargar(params) {
   if (F.agente_id && !S.A[F.agente_id]) F.agente_id = null;
   const mias = S.novedades.filter(n => n.origen === 'app').sort((a, b) => b.id - a.id).slice(0, 8);
   return {
-    html: encabezado('Cargar novedad', 'Una fila por novedad: el agente, qué tipo es y desde cuándo hasta cuándo. Los saldos, topes y el calendario se calculan solos.') + bannerCopia() + `
+    html: encabezado('Cargar novedad', 'Una fila por novedad: el agente, qué tipo es y desde cuándo hasta cuándo. Los saldos, topes y el calendario se calculan solos.') + bannerCopia()
+      + (pendRRHH().length ? `<div class="msg info banner"><div>Hay <b>${pendRRHH().length}</b> ${pendRRHH().length === 1 ? 'solicitud' : 'solicitudes'} de empleados para confirmar. <a href="#/solicitudes">Ver solicitudes</a></div></div>` : '') + `
     <div class="grid2">
       <div class="card">${formNovedad(F)}</div>
       <div id="ctx"></div>
@@ -1168,10 +1586,10 @@ function mesMini(agId, y, m, marcados = new Set(), tipoNuevo = null) {
     const evs = (pd.get(iso) || []).filter(x => !x.n.anulada);
     const w = D.dow(iso), cls = [];
     if (w === 0 || w === 6) cls.push('we');
-    if (S.feriados.has(iso)) cls.push('fe');
+    if (S.feriados.has(iso)) cls.push(feCls(iso));
     if (marcados.has(iso)) cls.push('new');
     if (iso === hoy) cls.push('hoy');
-    let style = '', title = S.feriados.get(iso) || '';
+    let style = '', title = feTxt(iso);
     if (evs.length) {
       cuenta++; cls.push('on');
       style = `--c:${evs.length > 1 ? `linear-gradient(135deg,${evs.map((e, i) => `${S.T[e.n.tipo]?.color} ${i / evs.length * 100}% ${(i + 1) / evs.length * 100}%`).join(',')})` : S.T[evs[0].n.tipo]?.color}`;
@@ -1190,7 +1608,7 @@ function verDia(agId, iso) {
   const evs = (porDia(+iso.slice(0, 4)).get(agId)?.get(iso) || []);
   const filas = evs.map(e => e.n);
   const d = dialogo({titulo: `${agNombre(agId)}, ${D.largo(iso)}`, ancho: '720px',
-    cuerpo: (S.feriados.has(iso) ? `<div class="msg info" style="margin-bottom:12px">Feriado: ${esc(S.feriados.get(iso))}</div>` : '') +
+    cuerpo: (S.feriados.has(iso) ? `<div class="msg info" style="margin-bottom:12px">${esc(feTxt(iso))}</div>` : '') +
       (filas.length ? tablaNovedades(filas, {sinAgente: true}) : '<p class="muted">Sin novedades este día.</p>'),
     botones: (puedeCargar() && !anioCerrado(+iso.slice(0, 4)) ? `<a class="btn pri" href="#/cargar?agente=${agId}&desde=${iso}" id="dlgCargar">Cargar novedad este día</a>` : '') + '<button class="btn" data-cerrar>Cerrar</button>'});
   const c = $('#dlgCargar', d); if (c) c.onclick = () => d.close();
@@ -1271,7 +1689,7 @@ function vistaCalendario(params) {
   const nd = D.diasMes(y, mes);
   const dias = Array.from({length: nd}, (_, i) => `${y}-${String(mes).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`);
   const agentes = S.agentes.filter(a => a.activo || pd.has(a.id));
-  const head = dias.map(d => { const w = D.dow(d); return `<th class="${w === 0 || w === 6 ? 'we' : ''} ${S.feriados.has(d) ? 'fe' : ''} ${d === hoy ? 'hoy' : ''}" title="${esc(S.feriados.get(d) || '')}">${+d.slice(8)}<small>${DINI[w]}</small></th>`; }).join('');
+  const head = dias.map(d => { const w = D.dow(d); return `<th class="${w === 0 || w === 6 ? 'we' : ''} ${feCls(d)} ${d === hoy ? 'hoy' : ''}" title="${esc(feTxt(d))}">${+d.slice(8)}<small>${DINI[w]}</small></th>`; }).join('');
   const filas = agentes.map(a => {
     const ad = pd.get(a.id) || new Map();
     const sum = {};
@@ -1280,14 +1698,14 @@ function vistaCalendario(params) {
       const evs = (ad.get(d) || []).filter(e => !e.n.anulada && !ocultos.has(e.n.tipo));
       const anu = (ad.get(d) || []).some(e => e.n.anulada);
       evs.forEach(e => { const s = sum[e.n.tipo] || (sum[e.n.tipo] = {h: 0, d: 0}); s.d++; s.h += e.hd || 0; });
-      const cls = ['d', w === 0 || w === 6 ? 'we' : '', S.feriados.has(d) ? 'fe' : '', evs.length ? 'on' : '', !evs.length && anu ? 'anu' : ''].join(' ');
+      const cls = ['d', w === 0 || w === 6 ? 'we' : '', feCls(d), evs.length ? 'on' : '', !evs.length && anu ? 'anu' : ''].join(' ');
       let style = '', txtc = '', tit = `${a.apellido_nombre}, ${D.largo(d)}`;
       if (evs.length) {
         const cols = evs.map(e => S.T[e.n.tipo]?.color);
         style = `background:${cols.length > 1 ? `linear-gradient(135deg,${cols.map((c, i) => `${c} ${i / cols.length * 100}% ${(i + 1) / cols.length * 100}%`).join(',')})` : cols[0]}`;
         const e0 = evs[0]; txtc = evs.length > 1 ? evs.length : (S.T[e0.n.tipo]?.efecto !== 'ninguno' && e0.hd != null ? fmtN(e0.hd) : e0.n.tipo);
         tit += ': ' + evs.map(e => S.T[e.n.tipo]?.nombre + (e.hd != null ? ' ' + fmtH(e.hd) : '')).join(' + ');
-      } else if (S.feriados.has(d)) tit += ': ' + S.feriados.get(d);
+      } else if (S.feriados.has(d)) tit += ': ' + feTxt(d);
       return `<td class="${cls}" style="${style}" data-ag="${a.id}" data-d="${d}" title="${esc(tit)}">${txtc}</td>`;
     }).join('');
     const tot = Object.entries(sum).map(([k, s]) => `<span class="pill" style="--c:${esc(S.T[k]?.color)}"><i>${esc(k)}</i>${S.T[k]?.lleva_horas ? fmtH(s.h) : s.d + ' d'}</span>`).join(' ');
@@ -1312,7 +1730,7 @@ function vistaCalendario(params) {
       <div class="row" style="align-items:center;margin-bottom:12px;gap:12px">
         <div style="flex:1 1 220px;max-width:320px"><input type="search" id="cTxt" placeholder="Filtrar agentes…" value="${esc(txt)}"></div>
         <div class="legend" style="flex:1 1 auto">${S.tipos.map(t => `<button data-tg="${esc(t.codigo)}" class="${ocultos.has(t.codigo) ? 'off' : ''}" title="Mostrar u ocultar ${esc(t.nombre)}">${pill(t.codigo)}</button>`).join('')}
-          <span class="small muted solo-pc">Gris claro: fin de semana. Ocre: feriado.</span></div>
+          <span class="small muted solo-pc">Gris claro: fin de semana. Ocre: feriado. Celeste: día no laborable. Lila: asueto.</span></div>
       </div>
       ${modo === 'lista' ? `<div id="cLista">${lista(norm(txt))}</div>` : agentes.length ? `<div class="cal-wrap"><table class="cal"><thead><tr><th class="ag">Agente</th>${head}<th class="tot">Total del mes</th></tr></thead><tbody>${filas.map(f => f.html).join('')}</tbody></table></div>`
         : `<div class="card empty"><b>No hay agentes cargados</b><a href="#/agentes">Agregar agentes</a> o <a href="#/admin/importar">importar la planilla</a>.</div>`}`,
@@ -1808,15 +2226,15 @@ function vistaAgentes(params) {
   return {
     html: encabezado('Agentes', 'El personal al que se le cargan novedades. Un agente no se borra: si deja el organismo, se marca como inactivo y conserva su historial.',
       puedeCargar() ? `<button class="btn pri" id="nuevoAg">${ICON.cargar}Agregar agente</button>` : '') + `
-      <div class="row" style="margin-bottom:12px;align-items:center"><div style="flex:0 1 320px"><input type="search" id="gTxt" placeholder="Buscar por nombre, código o legajo…"></div>
+      <div class="row" style="margin-bottom:12px;align-items:center"><div style="flex:0 1 320px"><input type="search" id="gTxt" placeholder="Buscar por nombre, código, legajo, email o área…"></div>
         <label class="chk" style="flex:0 0 auto"><input type="checkbox" id="gIna">Mostrar inactivos (${S.agentes.filter(a => !a.activo).length})</label></div>
       <div id="gLista"></div>`,
     mount(root) {
       const dib = () => {
         const qv = norm($('#gTxt', root).value), ina = $('#gIna', root).checked;
-        const f = S.agentes.filter(a => (ina || a.activo) && (!qv || norm(a.apellido_nombre + ' ' + a.cod + ' ' + (a.legajo || '')).includes(qv)));
-        $('#gLista', root).innerHTML = f.length ? `<div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Apellido y nombre</th><th>Código</th><th>Legajo</th><th>Estado</th><th class="num">Saldo ${S.anio}</th><th data-label=""></th></tr></thead><tbody>
-          ${f.map(a => { const s = tot.get(a.id)?.saldo || 0; return `<tr><td class="cab"><a href="#/agente/${a.id}">${esc(a.apellido_nombre)}</a></td><td>${esc(a.cod)}</td><td>${esc(a.legajo || '')}</td>
+        const f = S.agentes.filter(a => (ina || a.activo) && (!qv || norm(a.apellido_nombre + ' ' + a.cod + ' ' + (a.legajo || '') + ' ' + (a.email || '') + ' ' + (S.AR[a.area_id]?.nombre || '')).includes(qv)));
+        $('#gLista', root).innerHTML = f.length ? `<div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Apellido y nombre</th><th>Código</th><th>Legajo</th>${S.haySolicitudes ? '<th>Área</th>' : ''}<th>Estado</th><th class="num">Saldo ${S.anio}</th><th data-label=""></th></tr></thead><tbody>
+          ${f.map(a => { const s = tot.get(a.id)?.saldo || 0; return `<tr><td class="cab"><a href="#/agente/${a.id}">${esc(a.apellido_nombre)}</a></td><td>${esc(a.cod)}</td><td>${esc(a.legajo || '')}</td>${S.haySolicitudes ? `<td class="small">${a.area_id ? esc(S.AR[a.area_id]?.nombre || '') : '<span class="muted">sin área</span>'}</td>` : ''}
             <td>${a.activo ? 'Activo' : '<span class="muted">Inactivo</span>'}</td><td class="num ${saldoCls(s)}">${fmtSaldo(s)}</td>
             <td class="nowrap acc">${puedeCargar() ? `<button class="btn sm" data-ed="${a.id}">Editar</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
           : `<div class="card empty"><b>No hay agentes${qv ? ' con esa búsqueda' : ''}</b>${esAdmin() && !S.agentes.length ? 'Podés <a href="#/admin/importar">importar la planilla</a> para traer los 57 agentes de una vez.' : ''}</div>`;
@@ -1829,17 +2247,21 @@ function vistaAgentes(params) {
   };
 }
 function editarAgente(id) {
-  const a = id ? S.A[id] : {cod: '', apellido_nombre: '', legajo: '', activo: true};
+  const a = id ? S.A[id] : {cod: '', apellido_nombre: '', legajo: '', activo: true, email: '', area_id: null};
   const d = dialogo({titulo: id ? 'Editar agente' : 'Agregar agente', ancho: '520px', cuerpo: `
     <div style="margin-bottom:12px"><label class="f" for="agNom">Apellido y nombre</label><input type="text" id="agNom" value="${esc(a.apellido_nombre)}" placeholder="PEREZ JUAN CARLOS"></div>
     <div class="row" style="margin-bottom:12px"><div><label class="f" for="agCod">Código</label><input type="text" id="agCod" value="${esc(a.cod)}"><div class="hint">Único. Es el que se usa al importar.</div></div>
       <div><label class="f" for="agLeg">Legajo</label><input type="text" id="agLeg" value="${esc(a.legajo || '')}"></div></div>
+    ${S.haySolicitudes ? `<div class="row" style="margin-bottom:12px"><div style="flex:3 1 220px"><label class="f" for="agEm">Email para entrar a la app</label><input type="email" id="agEm" value="${esc(a.email || '')}" placeholder="nombre@cba.gov.ar"><div class="hint">Al crearle el usuario con este email, queda vinculado solo.</div></div>
+      <div style="flex:2 1 180px"><label class="f" for="agAr">Área</label><select id="agAr"><option value="">— sin área —</option>${S.areas.filter(x => !x.padre_id).map(dd => `<option value="${dd.id}" ${a.area_id === dd.id ? 'selected' : ''}>${esc(dd.nombre)}</option>${S.areas.filter(x => x.padre_id === dd.id).map(x => `<option value="${x.id}" ${a.area_id === x.id ? 'selected' : ''}>&nbsp;&nbsp;&nbsp;${esc(x.nombre)}</option>`).join('')}`).join('')}</select></div></div>` : ''}
     <label class="chk"><input type="checkbox" id="agAct" ${a.activo ? 'checked' : ''}>Activo (aparece para cargar novedades)</label>`,
     botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="agOk">Guardar</button>'});
   if (!id) { const sig = 'A' + String(S.agentes.length + 1).padStart(3, '0'); $('#agCod', d).value = S.agentes.some(x => x.cod === sig) ? '' : sig; }
   $('#agNom', d).focus();
   $('#agOk', d).onclick = e => conBoton(e.currentTarget, async () => {
     const fila = {apellido_nombre: $('#agNom', d).value.trim().replace(/\s+/g, ' '), cod: $('#agCod', d).value.trim(), legajo: $('#agLeg', d).value.trim() || null, activo: $('#agAct', d).checked};
+    if ($('#agEm', d)) { fila.email = $('#agEm', d).value.trim().toLowerCase() || null; fila.area_id = $('#agAr', d).value ? +$('#agAr', d).value : null;
+      if (fila.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fila.email)) throw new Error('El email no parece válido.'); }
     if (!fila.apellido_nombre || !fila.cod) throw new Error('Completá apellido y nombre y código.');
     const r = id ? await q(S.sb.from('agentes').update(fila).eq('id', id).select()) : await q(S.sb.from('agentes').insert(fila).select());
     if (!r.length) throw new Error('No se pudo guardar: sin permiso.');
@@ -1983,10 +2405,14 @@ async function descargarCopiaCompleta(origen = 'manual') {
   const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '');
   descargarXLSX(`RRHH copia ${stamp}.xlsx`, [
     ['Novedades', S.novedades.slice().sort((a, b) => a.id - b.id).map(filaExport)],
-    ['Agentes', S.agentes.map(a => ({CodAgente: a.cod, 'Apellido y nombre': a.apellido_nombre, Legajo: a.legajo || '', Activo: a.activo ? 'Sí' : 'No'}))],
+    ['Agentes', S.agentes.map(a => ({CodAgente: a.cod, 'Apellido y nombre': a.apellido_nombre, Legajo: a.legajo || '', Activo: a.activo ? 'Sí' : 'No', Email: a.email || '', 'Área': a.area_id ? areaTxt(a.area_id) : ''}))],
     ...anios.map(y => [`Saldos ${y}`, filasSaldos(y).map(x => ({CodAgente: x.a.cod, Agente: x.a.apellido_nombre, 'Saldo de horas': +x.saldo.toFixed(2), ...Object.fromEntries(Object.entries(x.vals).map(([k, v]) => [k, +(+v).toFixed(2)]))}))]),
     ['Tipos', S.tipos.map(t => ({...t}))],
-    ['Feriados', [...S.feriados].map(([f, n]) => ({Fecha: D.fmt(f), Nombre: n}))],
+    ['Feriados', [...S.feriados].map(([f, n]) => ({Fecha: D.fmt(f), Nombre: n, Clase: CLASE_DIA[S.feClase.get(f)] || 'Feriado'}))],
+    ['Solicitudes', S.solicitudes.slice().sort((a, b) => a.id - b.id).map(filaSol)],
+    ['Áreas', S.areas.map(a => ({ID: a.id, Nombre: a.nombre, 'Depende de': a.padre_id ? S.AR[a.padre_id]?.nombre : '', Activa: a.activo ? 'Sí' : 'No',
+      Aprobadores: S.aprobadores.filter(p => p.area_id === a.id && p.activo).map(p => `${p.nombre || p.user_id} (${p.cargo})`).join(', '),
+      Agentes: S.agentes.filter(x => x.area_id === a.id).map(x => x.apellido_nombre).join(', ')}))],
     ['Cierres', [...S.cerrados.values()].map(c => ({Año: c.anio, 'Cerrado el': D.stamp(c.cerrado_el), 'Cerrado por': c.cerrado_por, 'Con arrastre': c.con_arrastre ? 'Sí' : 'No', Resumen: JSON.stringify(c.resumen).slice(0, 32000)}))],
     ['Registro', registro.map(r => ({ID: r.id, Cuándo: D.stamp(r.cuando), Usuario: r.email, Tabla: r.tabla, Fila: r.fila_id, Acción: r.accion, Cambios: JSON.stringify(r.cambios).slice(0, 32000)}))]
   ]);
@@ -2033,10 +2459,10 @@ ADMIN.copias = () => {
 /* ---------- Tipos ---------- */
 ADMIN.tipos = () => ({
   html: encabezado('Tipos de novedad', 'Qué se puede cargar, con qué color, en qué unidad y con qué tope anual. El código no se cambia una vez usado.', `<button class="btn pri" id="tNew">${ICON.cargar}Agregar tipo</button>`) + `
-    <div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Tipo</th><th>Unidad</th><th>Banco de horas</th><th class="num">Tope anual</th><th>Cuenta</th><th class="num">Horas por día</th><th>Certificados</th><th>Estado</th><th data-label=""></th></tr></thead><tbody>
+    <div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Tipo</th><th>Unidad</th><th>Banco de horas</th><th class="num">Tope anual</th><th>Cuenta</th><th class="num">Horas por día</th><th>Certificados</th>${S.haySolicitudes ? '<th>Lo piden los empleados</th>' : ''}<th>Estado</th><th data-label=""></th></tr></thead><tbody>
     ${S.tipos.map(t => `<tr><td>${pill(t.codigo)}</td><td>${t.unidad}</td><td>${{ninguno: '—', suma: 'Suma al saldo', resta: 'Resta del saldo', ajuste: 'Ajusta (±)'}[t.efecto]}</td>
       <td class="num">${t.tope_anual != null ? fmtN(t.tope_anual) + (t.unidad === 'horas' ? ' h' : ' días') : '—'}</td><td>${t.solo_habiles ? 'Días hábiles' : 'Días corridos'}</td>
-      <td class="num">${t.horas_por_dia != null ? fmtN(t.horas_por_dia) : '—'}</td><td>${t.admite_adjuntos ? 'Sí' : '—'}</td><td>${t.activo ? 'Activo' : '<span class="muted">Inactivo</span>'}</td>
+      <td class="num">${t.horas_por_dia != null ? fmtN(t.horas_por_dia) : '—'}</td><td>${t.admite_adjuntos ? 'Sí' : '—'}</td>${S.haySolicitudes ? `<td>${t.solicitable ? (t.circuito === 'rrhh' ? 'Sí, directo a RRHH' : 'Sí, aprueba el jefe') : '—'}</td>` : ''}<td>${t.activo ? 'Activo' : '<span class="muted">Inactivo</span>'}</td>
       <td class="acc"><button class="btn sm" data-tt="${esc(t.codigo)}">Editar</button></td></tr>`).join('')}</tbody></table></div>
     <p class="small muted">«Horas por día» sugiere las horas al cargar (por ejemplo, 6 horas por día hábil = una jornada).</p>`,
   mount(root) {
@@ -2062,12 +2488,15 @@ function editarTipo(cod) {
     <label class="chk" style="margin-right:20px"><input type="checkbox" id="ts" ${t.solo_habiles ? 'checked' : ''}>Cuenta solo días hábiles</label>
     <label class="chk" style="margin-right:20px"><input type="checkbox" id="ta" ${t.activo ? 'checked' : ''}>Activo</label>
     ${S.hayAdjuntos ? `<label class="chk"><input type="checkbox" id="tadj" ${t.admite_adjuntos ? 'checked' : ''}>Permite adjuntar certificados</label>` : ''}
+    ${S.haySolicitudes ? `<div class="row" style="margin-top:14px;align-items:flex-end"><label class="chk" style="flex:0 0 auto;padding-bottom:8px"><input type="checkbox" id="tsol" ${t.solicitable ? 'checked' : ''}>Los empleados lo pueden pedir</label>
+      <div><label class="f" for="tcir">Quién lo aprueba</label><select id="tcir"><option value="jefe" ${t.circuito !== 'rrhh' ? 'selected' : ''}>Coordinador o director, después RRHH</option><option value="rrhh" ${t.circuito === 'rrhh' ? 'selected' : ''}>Directo a RRHH (el jefe no ve el tipo)</option></select></div></div>` : ''}
     ${usado ? '<p class="small muted">Unidad, efecto y «lleva horas» no se pueden cambiar porque ya hay novedades de este tipo.</p>' : ''}`,
     botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="tOk">Guardar</button>'});
   $('#tOk', d).onclick = e => conBoton(e.currentTarget, async () => {
     const num = id => { const v = $(id, d).value; return v === '' ? null : +v; };
     const fila = {nombre: $('#tn', d).value.trim(), color: $('#tco', d).value, tope_anual: num('#tt'), horas_por_dia: num('#th'), orden: num('#to') ?? 99, solo_habiles: $('#ts', d).checked, activo: $('#ta', d).checked};
     if ($('#tadj', d)) fila.admite_adjuntos = $('#tadj', d).checked;
+    if ($('#tsol', d)) { fila.solicitable = $('#tsol', d).checked; fila.circuito = $('#tcir', d).value; }
     if (!usado) Object.assign(fila, {unidad: $('#tu', d).value, efecto: $('#te', d).value, lleva_horas: $('#tl', d).checked});
     if (!fila.nombre) throw new Error('Falta el nombre.');
     let r;
@@ -2078,71 +2507,256 @@ function editarTipo(cod) {
   });
 }
 
-/* ---------- Feriados ---------- */
-ADMIN.feriados = () => {
-  const y = +S.anio;
-  const lista = [...S.feriados].filter(([f]) => +f.slice(0, 4) === y);
+/* ---------- Feriados y días no hábiles (calendario anual) ---------- */
+// Feriados nacionales de fecha fija (Ley 27.399) y los que dependen de Pascua.
+// Los trasladables, los días turísticos y los provinciales o del organismo se agregan tocando el día.
+function feriadosFijos(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  const pascua = `${y}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+  const L = [[`${y}-01-01`, 'Año Nuevo', 'feriado'], [D.add(pascua, -48), 'Carnaval', 'feriado'], [D.add(pascua, -47), 'Carnaval', 'feriado'],
+    [`${y}-03-24`, 'Día Nacional de la Memoria por la Verdad y la Justicia', 'feriado'], [`${y}-04-02`, 'Día del Veterano y de los Caídos en la Guerra de Malvinas', 'feriado'],
+    [D.add(pascua, -3), 'Jueves Santo', 'no_laborable'], [D.add(pascua, -2), 'Viernes Santo', 'feriado'],
+    [`${y}-05-01`, 'Día del Trabajador', 'feriado'], [`${y}-05-25`, 'Día de la Revolución de Mayo', 'feriado'],
+    [`${y}-06-20`, 'Paso a la Inmortalidad del Gral. Manuel Belgrano', 'feriado'], [`${y}-07-09`, 'Día de la Independencia', 'feriado'],
+    [`${y}-12-08`, 'Inmaculada Concepción de María', 'feriado'], [`${y}-12-25`, 'Navidad', 'feriado']];
+  const vistos = new Set();
+  return L.filter(([f]) => !vistos.has(f) && vistos.add(f)).sort((x, z) => x[0].localeCompare(z[0]));
+}
+function mesFeriados(y, m, edita) {
+  const n = D.diasMes(y, m), primero = `${y}-${String(m).padStart(2, '0')}-01`, off = (D.dow(primero) + 6) % 7, hoy = D.hoy();
+  let cells = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<b>${x}</b>`).join('') + '<span></span>'.repeat(off), cuenta = 0;
+  for (let d = 1; d <= n; d++) {
+    const iso = `${primero.slice(0, 8)}${String(d).padStart(2, '0')}`, w = D.dow(iso), cls = [];
+    if (w === 0 || w === 6) cls.push('we');
+    if (S.feriados.has(iso)) { cls.push(feCls(iso)); if (w !== 0 && w !== 6) cuenta++; }
+    if (iso === hoy) cls.push('hoy');
+    cells += `<span class="${cls.join(' ')}" title="${esc(D.largo(iso) + (S.feriados.has(iso) ? ' · ' + feTxt(iso) : ''))}" ${edita || S.feriados.has(iso) ? `data-fd="${iso}"` : ''}>${d}</span>`;
+  }
+  return `<div class="mes"><h3>${cap(MESES[m - 1])}<small>${cuenta ? cuenta + (cuenta === 1 ? ' no hábil' : ' no hábiles') : ''}</small></h3><div class="dias">${cells}</div></div>`;
+}
+// Junta los días seguidos con el mismo motivo (por ejemplo, un receso de dos semanas)
+function gruposFeriados(y) {
+  const grupos = [];
+  for (const f of [...S.feriados.keys()].filter(x => +x.slice(0, 4) === y).sort()) {
+    const g = grupos[grupos.length - 1];
+    if (g && S.feriados.get(g.ult) === S.feriados.get(f) && S.feClase.get(g.ult) === S.feClase.get(f)
+        && D.rango(D.add(g.ult, 1), D.add(f, -1)).every(x => D.dow(x) === 0 || D.dow(x) === 6)) { g.fechas.push(f); g.ult = f; }
+    else grupos.push({fechas: [f], ult: f});
+  }
+  return grupos.map(g => g.fechas);
+}
+function vistaFeriados(params) {
+  const y = +S.anio, edita = esAdmin() && !anioCerrado(y);
+  const lista = [...S.feriados.keys()].filter(f => +f.slice(0, 4) === y).sort();
+  const grupos = gruposFeriados(y);
+  const habiles = D.rango(`${y}-01-01`, `${y}-12-31`).filter(esHabil).length;
+  const faltan = edita ? feriadosFijos(y).filter(([f]) => !S.feriados.has(f)) : [];
+  const porClase = k => lista.filter(f => (S.feClase.get(f) || 'feriado') === k).length;
   return {
-    html: encabezado(`Feriados ${y}`, 'Los tipos que cuentan días hábiles descuentan sábados, domingos y estas fechas. Cargá feriados nacionales, provinciales y asuetos del organismo.') + `
-      <div class="grid2"><div class="card"><h2>Agregar</h2><div class="row" style="align-items:flex-end">
-        <div style="flex:0 0 170px"><label class="f" for="feF">Fecha</label><input type="date" id="feF"></div>
-        <div><label class="f" for="feN">Motivo</label><input type="text" id="feN" placeholder="Ej.: Día de la Independencia"></div>
-        <div style="flex:0 0 auto"><button class="btn pri" id="feOk">Agregar</button></div></div>
-        <p class="small muted">Cambiar feriados recalcula los días hábiles de las novedades ya cargadas (las horas no cambian).</p></div>
-      <div>${lista.length ? `<div class="tbl-wrap"><table class="t"><tbody>${lista.map(([f, n]) => `<tr><td class="nowrap">${esc(D.largo(f))}</td><td>${esc(n)}</td><td class="num"><button class="btn sm dan" data-fe="${f}">Quitar</button></td></tr>`).join('')}</tbody></table></div>`
-        : `<div class="card empty"><b>No hay feriados cargados en ${y}</b>Sin feriados, los días hábiles son de lunes a viernes.</div>`}</div></div>`,
+    html: encabezado(`Feriados y días no hábiles ${y}`, 'Los días marcados no cuentan como hábiles: los tipos que cuentan días hábiles los descuentan solos, igual que los sábados y domingos.' + (edita ? ' Tocá un día para marcarlo o cambiarlo.' : '')) + `
+      <div class="row" style="align-items:center;gap:16px;margin-bottom:14px">
+        <span class="small"><i class="sw fe"></i>Feriado (${porClase('feriado')})</span><span class="small"><i class="sw nl"></i>Día no laborable (${porClase('no_laborable')})</span>
+        <span class="small"><i class="sw as"></i>Asueto o receso (${porClase('asueto')})</span><span class="small"><i class="sw we"></i>Fin de semana</span>
+        <span class="small muted" style="margin-left:auto">${habiles} días hábiles en ${y}</span></div>
+      ${faltan.length ? `<div class="msg info banner" style="margin:0 0 14px"><div>Faltan ${faltan.length} feriados nacionales fijos de ${y} (Año Nuevo, Carnaval, Semana Santa, etc.). <button class="btn sm" id="feFijos">Agregarlos</button>
+        <div class="small" style="margin-top:4px">Los trasladables (17/6, 17/8, 12/10 y 20/11), los días turísticos y los asuetos provinciales o del organismo cambian cada año: agregalos tocando el día.</div></div></div>` : ''}
+      <div class="grid-fe">
+        <div class="year anual-fe ${edita ? 'edita' : ''}">${Array.from({length: 12}, (_, i) => mesFeriados(y, i + 1, edita)).join('')}</div>
+        <div>${lista.length ? `<div class="tbl-wrap"><table class="t resp"><thead><tr><th>Fecha</th><th data-label="">Motivo</th><th data-label=""></th></tr></thead><tbody>${grupos.map(g => { const f = g[0], u = g[g.length - 1]; return `<tr>
+            <td class="nowrap"><i class="sw ${feCls(f).replace('fe ', '')}"></i>${g.length > 1 ? `${esc(D.largo(f, false))} al ${esc(D.largo(u))}<div class="small muted">${g.length} días</div>` : esc(D.largo(f))}</td><td>${esc(S.feriados.get(f))}<div class="small muted">${esc(CLASE_DIA[S.feClase.get(f)] || 'Feriado')}</div></td>
+            <td class="acc num">${edita ? `<button class="btn sm" data-fe="${f}">Editar</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
+          : `<div class="card empty"><b>No hay días no hábiles cargados en ${y}</b>Sin ellos, los días hábiles son de lunes a viernes.</div>`}
+          <p class="small muted">Cambiar estos días recalcula los días hábiles de las novedades ya cargadas (las horas no cambian).</p></div></div>`,
     mount(root) {
-      $('#feOk', root).onclick = e => conBoton(e.currentTarget, async () => {
-        const fecha = $('#feF', root).value, nombre = $('#feN', root).value.trim();
-        if (!fecha || !nombre) throw new Error('Completá fecha y motivo.');
-        await q(S.sb.from('feriados').insert({fecha, nombre}).select()); await cargarDatos(); toast('Feriado agregado'); pintar();
+      root.addEventListener('click', e => {
+        const c = e.target.closest('[data-fd],[data-fe]'); if (!c) return;
+        const iso = c.dataset.fd || c.dataset.fe;
+        if (edita) editarDia(iso); else if (S.feriados.has(iso)) toast(`${D.largo(iso)}: ${feTxt(iso)}`);
       });
-      $$('[data-fe]', root).forEach(b => b.onclick = async () => {
-        if (!(await confirmar('Quitar feriado', `¿Quitar el feriado del ${D.largo(b.dataset.fe)}?`, {si: 'Quitar', peligro: true}))) return;
-        try { await q(S.sb.from('feriados').delete().eq('fecha', b.dataset.fe)); await cargarDatos(); toast('Feriado quitado'); pintar(); } catch (e) { toast(traducirError(e), {err: true}); }
-      });
+      const b = $('#feFijos', root);
+      if (b) b.onclick = async () => {
+        if (!(await confirmar(`Feriados fijos de ${y}`, faltan.map(([f, n, c]) => `${esc(D.largo(f))}: ${esc(n)}${c === 'no_laborable' ? ' (no laborable)' : ''}`).join('<br>'), {si: `Agregar ${faltan.length}`}))) return;
+        try { await q(S.sb.from('feriados').upsert(faltan.map(([fecha, nombre, clase]) => ({fecha, nombre, clase})), {onConflict: 'fecha', ignoreDuplicates: true}));
+          await cargarDatos(); toast('Feriados agregados'); pintar(); } catch (e) { toast(traducirError(e), {err: true}); }
+      };
     }
   };
-};
+}
+function editarDia(iso) {
+  const ya = S.feriados.has(iso), clase = S.feClase.get(iso) || 'feriado';
+  const grupo = ya ? (gruposFeriados(+iso.slice(0, 4)).find(g => g.includes(iso)) || [iso]) : [iso];
+  const d = dialogo({titulo: ya ? 'Día no hábil' : 'Marcar día no hábil', ancho: '520px', cuerpo: `
+    <p style="margin-top:0"><b>${esc(D.largo(iso))}</b></p>
+    ${grupo.length > 1 ? `<label class="chk" style="margin-bottom:12px"><input type="checkbox" id="dTodo" checked>Aplicar a todo el período (${esc(D.largo(grupo[0], false))} al ${esc(D.largo(grupo[grupo.length - 1]))}, ${grupo.length} días)</label>` : ''}
+    <div class="row" style="margin-bottom:12px">
+      <div><label class="f" for="dCl">Qué es</label><select id="dCl">${Object.entries(CLASE_DIA).map(([k, n]) => `<option value="${k}" ${clase === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      ${ya ? '' : `<div><label class="f" for="dHa">Hasta <span class="muted" style="font-weight:400">(opcional)</span></label><input type="date" id="dHa" min="${iso}" max="${iso.slice(0, 4)}-12-31"><div class="hint">Para un receso de varios días (se marcan solo los de lunes a viernes).</div></div>`}</div>
+    <label class="f" for="dNo">Motivo</label><input type="text" id="dNo" value="${esc(S.feriados.get(iso) || '')}" placeholder="Ej.: Día de la Soberanía Nacional, asueto provincial, receso de invierno">
+    <p class="small muted">Feriado y día no laborable son nacionales o provinciales; asueto o receso es del organismo. Todos cuentan como no hábiles.</p>`,
+    botones: `${ya ? '<button class="btn dan" id="dQuit" style="margin-right:auto">Quitar</button>' : ''}<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="dOk">${ya ? 'Guardar' : 'Marcar'}</button>`});
+  $('#dNo', d).focus();
+  $('#dOk', d).onclick = e => conBoton(e.currentTarget, async () => {
+    const nombre = $('#dNo', d).value.trim(), cl = $('#dCl', d).value;
+    if (!nombre) throw new Error('Escribí el motivo.');
+    if (ya) await q(S.sb.from('feriados').update({nombre, clase: cl}).in('fecha', $('#dTodo', d)?.checked ? grupo : [iso]).select());
+    else {
+      const hasta = $('#dHa', d).value && $('#dHa', d).value > iso ? $('#dHa', d).value : iso;
+      const dias = D.rango(iso, hasta).filter(x => (hasta === iso || (D.dow(x) !== 0 && D.dow(x) !== 6)) && !S.feriados.has(x));
+      if (!dias.length) throw new Error('Esos días ya están marcados o son fin de semana.');
+      await q(S.sb.from('feriados').insert(dias.map(fecha => ({fecha, nombre, clase: cl}))).select());
+    }
+    await cargarDatos(); d.close(); toast(ya ? 'Día actualizado' : 'Día marcado como no hábil'); pintar();
+  });
+  const qb = $('#dQuit', d);
+  if (qb) qb.onclick = () => conBoton(qb, async () => {
+    const fechas = $('#dTodo', d)?.checked ? grupo : [iso];
+    await q(S.sb.from('feriados').delete().in('fecha', fechas)); await cargarDatos(); d.close(); toast(fechas.length > 1 ? `${fechas.length} días quitados: vuelven a ser hábiles` : 'Día quitado: vuelve a ser hábil'); pintar();
+  });
+}
 
-/* ---------- Operadores ---------- */
+/* ---------- Usuarios (operadores) ---------- */
 ADMIN.operadores = () => {
   let ops = null;
+  const agOpts = sel => `<option value="">— sin vincular —</option>` + S.agentes.filter(a => a.activo || a.id === sel).map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.apellido_nombre)}</option>`).join('');
   return {
-    html: encabezado('Operadores', 'Quiénes pueden entrar y qué pueden hacer. Cada persona entra con su propio email y contraseña, así cada cambio queda firmado.') + `
-      <div class="grid2"><div id="opL"><div class="spinner"></div></div>
+    html: encabezado('Usuarios', 'Quiénes pueden entrar y qué pueden hacer. Cada persona entra con su propio email y contraseña, así cada cambio queda firmado.') + `
+      <div class="grid2"><div><div class="row" style="margin-bottom:10px;align-items:center"><div style="flex:0 1 300px"><input type="search" id="opQ" placeholder="Buscar por nombre o email…"></div>
+        <label class="chk" style="flex:0 0 auto"><input type="checkbox" id="opSv">Solo los que no tienen agente vinculado</label></div><div id="opL"><div class="spinner"></div></div></div>
       <div class="card"><h2>Cómo sumar a alguien</h2><ol class="steps small">
-        <li>En Supabase: Authentication, Users, «Add user», «Create new user».</li>
-        <li>Escribí su email y una contraseña inicial, y dejá marcado «Auto Confirm User».</li>
-        <li>Volvé acá y tocá «Actualizar»: aparece como «Solo consulta». Cambiale el rol si tiene que cargar.</li>
+        <li>En <b>Agentes</b>, cargale el email a la persona (el mismo con el que va a entrar).</li>
+        <li>En Supabase: Authentication, Users, «Add user», «Create new user». Escribí su email y una contraseña inicial, y dejá marcado «Auto Confirm User».</li>
+        <li>Volvé acá y tocá «Actualizar»: aparece como <b>Empleado</b> y ya vinculado a su agente. Así puede hacer solicitudes y ver solo lo suyo.</li>
+        <li>Si es de Recursos Humanos, cambiale el rol a <b>Carga</b> (o <b>Solo consulta</b>). Si aprueba pedidos, asignalo en <a href="#/admin/areas">Áreas y aprobadores</a>.</li>
         <li>Pasale la dirección de la app y la contraseña inicial; la cambia desde «Cambiar contraseña».</li></ol>
-        <p class="small muted">Para quitar el acceso, desactivalo acá. No se borra, para que su firma siga en el registro.</p>
+        <p class="small"><b>Roles:</b> Empleado ve solo lo suyo y pide. Carga (RRHH) carga novedades y confirma solicitudes. Solo consulta mira todo. Administrador, además, configura.</p>
+        <p class="small muted">Para quitar el acceso, desactivalo acá. No se borra, para que su firma siga en el registro. Si alguien olvida la contraseña, se la cambiás desde Supabase (Authentication, Users).</p>
         <button class="btn" id="opR">${ICON.reload}Actualizar</button></div></div>`,
     async mount(root) {
-      const dib = async () => {
-        ops = await q(S.sb.from('operadores').select('*').order('email'));
-        $('#opL', root).innerHTML = `<div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Operador</th><th>Rol</th><th>Activo</th></tr></thead><tbody>
-          ${ops.map(o => `<tr><td><b>${esc(o.nombre || '')}</b><div class="small muted">${esc(o.email)}</div></td>
-            <td><select data-rol="${o.user_id}" style="width:auto">${['admin', 'carga', 'consulta'].map(r => `<option value="${r}" ${o.rol === r ? 'selected' : ''}>${{admin: 'Administrador', carga: 'Carga', consulta: 'Solo consulta'}[r]}</option>`).join('')}</select></td>
+      const pintarL = () => {
+        const qv = norm($('#opQ', root).value), sv = $('#opSv', root).checked;
+        const f = ops.filter(o => (!qv || norm((o.nombre || '') + ' ' + o.email).includes(qv)) && (!sv || !o.agente_id));
+        $('#opL', root).innerHTML = `<p class="small muted" style="margin:0 0 8px">${ops.length} usuarios: ${['admin', 'carga', 'consulta', 'empleado'].map(r => `${ops.filter(o => o.rol === r).length} ${ROLES[r].toLowerCase()}`).join(', ')}.</p>
+          <div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Usuario</th><th>Rol</th><th>Agente</th><th>Activo</th></tr></thead><tbody>
+          ${f.map(o => `<tr><td class="cab"><b>${esc(o.nombre || '')}</b><div class="small muted" style="font-weight:400">${esc(o.email)}</div></td>
+            <td><select data-rol="${o.user_id}" style="width:auto">${['empleado', 'carga', 'consulta', 'admin'].map(r => `<option value="${r}" ${o.rol === r ? 'selected' : ''}>${ROLES[r]}</option>`).join('')}</select></td>
+            <td><select data-ag="${o.user_id}" style="max-width:240px">${agOpts(o.agente_id)}</select></td>
             <td><label class="chk"><input type="checkbox" data-act="${o.user_id}" ${o.activo ? 'checked' : ''}>${o.activo ? 'Sí' : 'No'}</label></td></tr>`).join('')}</tbody></table></div>`;
-        const upd = async (uid, patch) => {
-          try { const r = await q(S.sb.from('operadores').update(patch).eq('user_id', uid).select()); if (!r.length) throw new Error('Sin permiso.'); toast('Operador actualizado'); }
-          catch (e) { toast(traducirError(e), {err: true}); } await dib();
-        };
         $$('[data-rol]', root).forEach(s => s.onchange = () => upd(s.dataset.rol, {rol: s.value}));
+        $$('[data-ag]', root).forEach(s => s.onchange = () => upd(s.dataset.ag, {agente_id: s.value ? +s.value : null}));
         $$('[data-act]', root).forEach(c => c.onchange = () => upd(c.dataset.act, {activo: c.checked}));
       };
-      $('#opR', root).onclick = dib;
+      const dib = async () => { ops = await q(S.sb.from('operadores').select('*').order('email')); pintarL(); };
+      const upd = async (uid, patch) => {
+        try { const r = await q(S.sb.from('operadores').update(patch).eq('user_id', uid).select()); if (!r.length) throw new Error('Sin permiso.'); toast('Usuario actualizado');
+          if (uid === S.me.user_id) Object.assign(S.me, r[0]); }
+        catch (e) { toast(traducirError(e), {err: true}); } await dib();
+      };
+      $('#opR', root).onclick = dib; $('#opQ', root).oninput = () => ops && pintarL(); $('#opSv', root).onchange = () => ops && pintarL();
       try { await dib(); } catch (e) { $('#opL', root).innerHTML = `<div class="msg err">${esc(traducirError(e))}</div>`; }
     }
   };
 };
 
+/* ---------- Áreas y aprobadores ---------- */
+ADMIN.areas = () => {
+  let ops = [];
+  const dirs = () => S.areas.filter(a => !a.padre_id);
+  const secs = id => S.areas.filter(a => a.padre_id === id);
+  const nAg = id => S.agentes.filter(a => a.activo && a.area_id === id).length;
+  const aprobs = id => S.aprobadores.filter(p => p.area_id === id && p.activo);
+  const fila = (a, sec) => `<div class="area-fila ${sec ? 'sec' : ''} ${a.activo ? '' : 'muted'}">
+      <div class="nom"><b>${esc(a.nombre)}</b>${a.activo ? '' : ' (inactiva)'}<div class="small muted">${nAg(a.id)} ${nAg(a.id) === 1 ? 'agente' : 'agentes'}${sec ? '' : ' en la Dirección (sin sector)'}</div>
+        <div>${aprobs(a.id).map(p => `<span class="aprob" title="${esc(p.cargo)}">${esc(p.nombre || 'Sin nombre')} · ${esc(p.cargo)}<button data-qap="${a.id}|${p.user_id}" aria-label="Quitar aprobador">×</button></span>`).join('') || `<span class="small muted">${sec ? 'Sin coordinador: aprueba el director' : 'Sin director asignado'}</span>`}</div></div>
+      <button class="btn sm" data-ap="${a.id}">+ Aprobador</button><button class="btn sm" data-ags="${a.id}">Agentes</button><button class="btn sm" data-ed="${a.id}">Editar</button></div>`;
+  return {
+    html: encabezado('Áreas y aprobadores', 'Cada agente pertenece a un sector (o directamente a una Dirección). Sus pedidos los aprueba el coordinador del sector o el director de la Dirección: alcanza con uno. Las licencias por enfermedad van directo a RRHH.',
+      `<button class="btn pri" id="arNew">${ICON.cargar}Agregar Dirección o sector</button>`) + `
+      ${dirs().map(dd => `<div class="area-dir"><div class="card">${fila(dd, false)}${secs(dd.id).map(s => fila(s, true)).join('')}</div></div>`).join('') || '<div class="card empty"><b>Todavía no hay áreas</b></div>'}
+      <div class="card" style="margin-top:14px"><h2>Agentes sin área</h2>${(() => { const sin = S.agentes.filter(a => a.activo && !a.area_id); return sin.length
+        ? `<p class="small" style="margin-top:0">${sin.length} ${sin.length === 1 ? 'agente activo no tiene' : 'agentes activos no tienen'} área: sus pedidos van directo a RRHH. Asignalos con el botón «Agentes» de cada sector.</p><p class="small muted">${sin.slice(0, 40).map(a => esc(a.apellido_nombre)).join(', ')}${sin.length > 40 ? '…' : ''}</p>`
+        : '<p class="small muted" style="margin:0">Todos los agentes activos tienen área.</p>'; })()}</div>`,
+    async mount(root) {
+      try { ops = await q(S.sb.from('operadores').select('*').eq('activo', true).order('nombre')); } catch {}
+      $('#arNew', root).onclick = () => editarArea(null);
+      $$('[data-ed]', root).forEach(b => b.onclick = () => editarArea(+b.dataset.ed));
+      $$('[data-ags]', root).forEach(b => b.onclick = () => asignarAgentes(+b.dataset.ags));
+      $$('[data-ap]', root).forEach(b => b.onclick = () => agregarAprobador(+b.dataset.ap, ops));
+      $$('[data-qap]', root).forEach(b => b.onclick = async () => {
+        const [area, uid] = b.dataset.qap.split('|'); const p = S.aprobadores.find(x => x.area_id === +area && x.user_id === uid);
+        if (!(await confirmar('Quitar aprobador', `¿${esc(p?.nombre || 'Esta persona')} deja de aprobar los pedidos de ${esc(S.AR[+area]?.nombre)}? Lo que ya aprobó queda registrado.`, {si: 'Quitar', peligro: true}))) return;
+        try { await q(S.sb.from('aprobadores').update({activo: false}).eq('area_id', +area).eq('user_id', uid).select()); await cargarDatos(); toast('Aprobador quitado'); pintar(); }
+        catch (e) { toast(traducirError(e), {err: true}); }
+      });
+    }
+  };
+};
+function editarArea(id) {
+  const a = id ? S.AR[id] : {nombre: '', padre_id: null, orden: 99, activo: true};
+  const tieneSecs = id && S.areas.some(x => x.padre_id === id);
+  const d = dialogo({titulo: id ? 'Editar área' : 'Agregar Dirección o sector', ancho: '520px', cuerpo: `
+    <div style="margin-bottom:12px"><label class="f" for="arN">Nombre</label><input type="text" id="arN" value="${esc(a.nombre)}" placeholder="Ej.: Graves"></div>
+    <div class="row" style="margin-bottom:12px"><div><label class="f" for="arP">Depende de</label><select id="arP" ${tieneSecs ? 'disabled' : ''}><option value="">— Es una Dirección —</option>
+      ${S.areas.filter(x => !x.padre_id && x.id !== id).map(x => `<option value="${x.id}" ${a.padre_id === x.id ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select>
+      ${tieneSecs ? '<div class="hint">Tiene sectores adentro: sigue siendo una Dirección.</div>' : ''}</div>
+      <div style="flex:0 0 100px"><label class="f" for="arO">Orden</label><input type="number" id="arO" value="${a.orden}"></div></div>
+    <label class="chk"><input type="checkbox" id="arA" ${a.activo ? 'checked' : ''}>Activa</label>`,
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="arOk">Guardar</button>'});
+  $('#arN', d).focus();
+  $('#arOk', d).onclick = e => conBoton(e.currentTarget, async () => {
+    const fila = {nombre: $('#arN', d).value.trim(), orden: +$('#arO', d).value || 99, activo: $('#arA', d).checked};
+    if (!tieneSecs) fila.padre_id = $('#arP', d).value ? +$('#arP', d).value : null;
+    if (!fila.nombre) throw new Error('Falta el nombre.');
+    const r = id ? await q(S.sb.from('areas').update(fila).eq('id', id).select()) : await q(S.sb.from('areas').insert(fila).select());
+    if (!r.length) throw new Error('No se pudo guardar: sin permiso.');
+    await cargarDatos(); d.close(); toast('Área guardada'); pintar();
+  });
+}
+function agregarAprobador(areaId, ops) {
+  const ar = S.AR[areaId];
+  const d = dialogo({titulo: `Aprobador de ${ar.nombre}`, ancho: '560px', cuerpo: `
+    <p class="small muted" style="margin-top:0">${ar.padre_id ? `Va a aprobar los pedidos de los agentes de ${esc(ar.nombre)}. El director de ${esc(S.AR[ar.padre_id]?.nombre || 'la Dirección')} también puede aprobarlos.` : `Va a aprobar los pedidos de todos los agentes de ${esc(ar.nombre)} y de sus sectores.`}
+      Tiene que tener usuario en la app (si no aparece, crealo primero: ver <a href="#/admin/operadores">Usuarios</a>).</p>
+    <div style="margin-bottom:12px"><label class="f" for="apU">Persona</label><select id="apU"><option value="">Elegí…</option>${ops.map(o => `<option value="${o.user_id}">${esc(o.nombre || o.email)} (${esc(o.email)})</option>`).join('')}</select></div>
+    <div class="row"><div><label class="f" for="apC">Cargo</label><select id="apC"><option value="coordinador" ${ar.padre_id ? 'selected' : ''}>Coordinador/a</option><option value="director" ${ar.padre_id ? '' : 'selected'}>Director/a</option></select></div>
+      <div style="flex:2"><label class="f" for="apN">Nombre que ven los empleados</label><input type="text" id="apN" placeholder="Ej.: Lic. Gómez"></div></div>`,
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="apOk">Agregar</button>'});
+  $('#apU', d).onchange = () => { const o = ops.find(x => x.user_id === $('#apU', d).value); if (o && !$('#apN', d).value) $('#apN', d).value = o.nombre || ''; };
+  $('#apOk', d).onclick = e => conBoton(e.currentTarget, async () => {
+    const uid = $('#apU', d).value; if (!uid) throw new Error('Elegí la persona.');
+    const fila = {area_id: areaId, user_id: uid, cargo: $('#apC', d).value, nombre: $('#apN', d).value.trim() || null, activo: true};
+    await q(S.sb.from('aprobadores').upsert(fila, {onConflict: 'area_id,user_id'}).select());
+    await cargarDatos(); d.close(); toast('Aprobador agregado'); pintar();
+  });
+}
+function asignarAgentes(areaId) {
+  const ar = S.AR[areaId];
+  const lista = S.agentes.filter(a => a.activo).slice().sort((x, y) => (x.area_id === areaId ? 0 : x.area_id ? 2 : 1) - (y.area_id === areaId ? 0 : y.area_id ? 2 : 1) || x.apellido_nombre.localeCompare(y.apellido_nombre));
+  const d = dialogo({titulo: `Agentes de ${ar.nombre}`, ancho: '600px', cuerpo: `
+    <p class="small muted" style="margin-top:0">Marcá quiénes pertenecen a ${esc(ar.nombre)}. Si marcás a alguien de otra área, pasa a esta.</p>
+    <input type="search" id="asQ" placeholder="Buscar…" style="margin-bottom:8px">
+    <div class="lista-chk" id="asL">${lista.map(a => `<label data-n="${esc(norm(a.apellido_nombre + ' ' + a.cod))}"><input type="checkbox" value="${a.id}" ${a.area_id === areaId ? 'checked' : ''}>${esc(a.apellido_nombre)}<small>${a.area_id && a.area_id !== areaId ? esc(S.AR[a.area_id]?.nombre || '') : a.area_id ? '' : 'sin área'}</small></label>`).join('')}</div>`,
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="asOk">Guardar</button>'});
+  $('#asQ', d).oninput = e => { const qv = norm(e.target.value); $$('#asL label', d).forEach(l => l.classList.toggle('hide', !!qv && !l.dataset.n.includes(qv))); };
+  $('#asOk', d).onclick = e => conBoton(e.currentTarget, async () => {
+    const marcados = new Set($$('#asL input:checked', d).map(i => +i.value));
+    const entran = lista.filter(a => marcados.has(a.id) && a.area_id !== areaId).map(a => a.id);
+    const salen = lista.filter(a => !marcados.has(a.id) && a.area_id === areaId).map(a => a.id);
+    if (entran.length) await q(S.sb.from('agentes').update({area_id: areaId}).in('id', entran).select('id'));
+    if (salen.length) await q(S.sb.from('agentes').update({area_id: null}).in('id', salen).select('id'));
+    await cargarDatos(); d.close(); toast(entran.length || salen.length ? `${entran.length + salen.length} agentes actualizados` : 'Sin cambios'); pintar();
+  });
+}
+
 /* ---------- Registro ---------- */
-const CAMPOS = {anulado: 'Anulado', novedad_id: 'Novedad', admite_adjuntos: 'Permite certificados', agente_id: 'Agente', tipo: 'Tipo', desde: 'Desde', hasta: 'Hasta', horas: 'Horas', observacion: 'Observación', anulada: 'Anulada', motivo_anulacion: 'Motivo', rol: 'Rol', activo: 'Activo', apellido_nombre: 'Nombre', cod: 'Código', legajo: 'Legajo', nombre: 'Nombre', tope_anual: 'Tope', color: 'Color', fecha: 'Fecha'};
+const CAMPOS = {estado: 'Estado', motivo_rechazo: 'Motivo del rechazo', jefe_comentario: 'Comentario del jefe', rrhh_comentario: 'Comentario de RRHH', area_id: 'Área', email: 'Email', cargo: 'Cargo', padre_id: 'Depende de', solicitable: 'Lo piden los empleados', circuito: 'Circuito', clase: 'Clase de día', anulado: 'Anulado', novedad_id: 'Novedad', admite_adjuntos: 'Permite certificados', agente_id: 'Agente', tipo: 'Tipo', desde: 'Desde', hasta: 'Hasta', horas: 'Horas', observacion: 'Observación', anulada: 'Anulada', motivo_anulacion: 'Motivo', rol: 'Rol', activo: 'Activo', apellido_nombre: 'Nombre', cod: 'Código', legajo: 'Legajo', nombre: 'Nombre', tope_anual: 'Tope', color: 'Color', fecha: 'Fecha'};
 function valCampo(k, v) {
   if (v == null || v === '') return '(vacío)';
   if (k === 'agente_id') return agNombre(+v);
+  if (k === 'area_id' || k === 'padre_id') return S.AR[+v]?.nombre || String(v);
+  if (k === 'estado') return EST[v]?.[1] || String(v);
+  if (k === 'clase') return CLASE_DIA[v] || String(v);
   if (k === 'desde' || k === 'hasta' || k === 'fecha') return D.fmt(v);
   if (typeof v === 'boolean') return v ? 'sí' : 'no';
   return String(v);
@@ -2153,13 +2767,14 @@ function diffHTML(r) {
     return Object.entries(c).filter(([k]) => CAMPOS[k] || !['modificado_el', 'modificado_por_email'].includes(k)).map(([k, [a, b]]) => `<div>${esc(CAMPOS[k] || k)}: <s>${esc(valCampo(k, a))}</s> a <ins>${esc(valCampo(k, b))}</ins></div>`).join('');
   }
   if (r.tabla === 'adjuntos' && c.nombre) { const nv = S.novedades.find(x => x.id === +c.novedad_id); return `<div>Certificado «${esc(c.nombre)}»${nv ? ` de ${esc(agNombre(nv.agente_id))}, ${esc(D.fmt(nv.desde))}` : ''}</div>`; }
+  if (r.tabla === 'solicitudes' && c.tipo) return `<div>Pidió ${pill(c.tipo, false)} ${esc(agNombre(c.agente_id))}, ${esc(D.fmt(c.desde))}${c.hasta !== c.desde ? ' al ' + esc(D.fmt(c.hasta)) : ''}${c.horas != null ? ', ' + esc(fmtH(+c.horas)) : ''} (${esc(EST[c.estado]?.[1] || c.estado)})</div>`;
   if (r.tabla === 'novedades' && c.tipo) return `<div>${pill(c.tipo, false)} ${esc(agNombre(c.agente_id))}, ${esc(D.fmt(c.desde))}${c.hasta !== c.desde ? ' al ' + esc(D.fmt(c.hasta)) : ''}${c.horas != null ? ', ' + esc(fmtH(+c.horas)) : ''}</div>`;
   return `<div class="muted">${esc(Object.entries(c).filter(([k]) => CAMPOS[k]).map(([k, v]) => `${CAMPOS[k]}: ${valCampo(k, v)}`).join(', ') || JSON.stringify(c).slice(0, 200))}</div>`;
 }
 ADMIN.registro = () => ({
   html: encabezado('Registro de cambios', 'Todo lo que se cargó, editó, anuló o restauró, con quién lo hizo y cuándo. Nadie puede modificar ni borrar este registro, tampoco el administrador.') + `
     <div class="row" style="margin-bottom:12px"><div style="flex:0 1 320px"><input type="search" id="rTxt" placeholder="Filtrar por usuario, acción, agente…"></div>
-      <div style="flex:0 0 auto"><select id="rTab" style="width:auto"><option value="">Todas las tablas</option><option value="novedades">Novedades</option><option value="agentes">Agentes</option><option value="operadores">Operadores</option><option value="tipos">Tipos</option><option value="feriados">Feriados</option><option value="adjuntos">Certificados</option><option value="anios_cerrados">Cierres</option></select></div></div>
+      <div style="flex:0 0 auto"><select id="rTab" style="width:auto"><option value="">Todas las tablas</option><option value="novedades">Novedades</option><option value="agentes">Agentes</option><option value="operadores">Operadores</option><option value="tipos">Tipos</option><option value="feriados">Feriados</option><option value="adjuntos">Certificados</option><option value="solicitudes">Solicitudes</option><option value="areas">Áreas</option><option value="aprobadores">Aprobadores</option><option value="anios_cerrados">Cierres</option></select></div></div>
     <div id="rL"><div class="spinner"></div></div>`,
   async mount(root) {
     let filas = [];
