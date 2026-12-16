@@ -20,8 +20,10 @@ window.RRHH_CONFIG = {
   organismo:   'Organismo de Control Disciplinario'
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- Librerías externas con verificación de integridad: si el archivo del CDN fuera alterado, el navegador no lo carga.
+     Si se cambia la versión, hay que recalcular el valor de «integrity» (SHA-384 del archivo). -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
 <style>
 :root{
   --bg:#eef1f4; --panel:#fff; --ink:#17202b; --ink2:#4a5565; --ink3:#7b8594;
@@ -853,7 +855,7 @@ function etiquetar(root) {
 }
 new MutationObserver(() => { etiquetar($('#main')); etiquetar($('#dlg')); }).observe(document.body, {childList: true, subtree: true});
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible' && S.me && Date.now() - S.cargadoEl > 60000 && !$('#dlg').open) {
+  if (document.visibilityState === 'visible' && S.me && !inactivo() && Date.now() - S.cargadoEl > 60000 && !$('#dlg').open) {
     try { await cargarDatos(); if (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) pintar(); } catch {}
   }
 });
@@ -2828,16 +2830,50 @@ ADMIN.cierre = () => {
 /* =====================================================================
    Sesión
    ===================================================================== */
+// Contraseñas: mínimo 10 caracteres, con letras y números, sin el email ni claves obvias
+const PASS_MIN = 10;
+const REGLA_PASS = `Al menos ${PASS_MIN} caracteres, con letras y números. No uses tu email ni claves fáciles como 12345678.`;
+const PASS_COMUNES = ['12345678', '123456789', '87654321', 'password', 'contrasena', 'qwerty', 'abcdefgh', 'asdfghjk', '11111111', 'abc12345'];
+function problemaPassword(p, email = '') {
+  if (p.length < PASS_MIN) return `La contraseña tiene que tener al menos ${PASS_MIN} caracteres.`;
+  if (!/\p{L}/u.test(p) || !/\d/.test(p)) return 'La contraseña tiene que tener letras y números.';
+  const n = norm(p), usuario = norm(String(email).split('@')[0]);
+  if (usuario.length >= 4 && n.includes(usuario)) return 'La contraseña no puede contener tu email.';
+  if (/^(.)\1+$/.test(p) || PASS_COMUNES.some(c => n.includes(c))) return 'Esa contraseña es muy fácil de adivinar. Elegí otra.';
+  return '';
+}
+
+// Cierre de sesión por inactividad: después de INACTIVIDAD_MIN minutos sin tocar la app (en ninguna pestaña)
+const INACTIVIDAD_MIN = 30;
+let _ultAct = 0;
+function marcarActividad(forzar) {
+  const ahora = Date.now();
+  if (forzar === true || ahora - _ultAct > 15000) { _ultAct = ahora; store.set('ultimaActividad', ahora); }
+}
+const ultimaActividad = () => Math.max(_ultAct, store.get('ultimaActividad', 0));
+const inactivo = () => { const u = ultimaActividad(); return !!u && Date.now() - u > INACTIVIDAD_MIN * 60000; };
+['pointerdown', 'keydown', 'touchstart', 'wheel', 'mousemove'].forEach(ev => addEventListener(ev, marcarActividad, {passive: true, capture: true}));
+const AVISO_INACTIVIDAD = `<div class="msg info" style="margin-bottom:12px">Por seguridad se cerró la sesión después de ${INACTIVIDAD_MIN} minutos sin uso. Volvé a entrar.</div>`;
+async function revisarInactividad() {
+  if (!S.me || !S.sb || !inactivo()) return;
+  S.avisoLogin = AVISO_INACTIVIDAD;
+  try { if ($('#dlg').open) $('#dlg').close(); } catch {}
+  await S.sb.auth.signOut();
+}
+setInterval(revisarInactividad, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisarInactividad(); });
 function pantallaLogin(modo = 'entrar', aviso = '') {
   $('#boot').classList.add('hide'); $('#app').classList.add('hide'); $('#tabs').classList.add('hide'); menu(false);
   const L = $('#login'); L.classList.remove('hide');
   if (modo === 'nueva') {
-    L.innerHTML = `<div class="box"><h1>Nueva contraseña</h1><p>Elegí una contraseña de al menos 8 caracteres.</p>
-      <form id="lf"><div><label class="f" for="lp">Contraseña nueva</label><input type="password" id="lp" autocomplete="new-password" required minlength="8"></div>
-      <div><label class="f" for="lp2">Repetila</label><input type="password" id="lp2" autocomplete="new-password" required minlength="8"></div>
+    L.innerHTML = `<div class="box"><h1>Nueva contraseña</h1><p>${REGLA_PASS}</p>
+      <form id="lf"><div><label class="f" for="lp">Contraseña nueva</label><input type="password" id="lp" autocomplete="new-password" required minlength="${PASS_MIN}"></div>
+      <div><label class="f" for="lp2">Repetila</label><input type="password" id="lp2" autocomplete="new-password" required minlength="${PASS_MIN}"></div>
       <div id="lmsg"></div><button class="btn pri big" style="width:100%">Guardar contraseña</button></form></div>`;
     $('#lf').onsubmit = async e => {
       e.preventDefault();
+      const malo = problemaPassword($('#lp').value, S.session?.user?.email);
+      if (malo) { $('#lmsg').innerHTML = `<div class="msg err" style="margin-bottom:12px">${esc(malo)}</div>`; return; }
       if ($('#lp').value !== $('#lp2').value) { $('#lmsg').innerHTML = '<div class="msg err" style="margin-bottom:12px">Las contraseñas no coinciden.</div>'; return; }
       const {error} = await S.sb.auth.updateUser({password: $('#lp').value});
       if (error) { $('#lmsg').innerHTML = `<div class="msg err" style="margin-bottom:12px">${esc(traducirError(error))}</div>`; return; }
@@ -2859,6 +2895,7 @@ function pantallaLogin(modo = 'entrar', aviso = '') {
     b.disabled = false; b.textContent = 'Entrar';
     if (error) { $('#lmsg').innerHTML = `<div class="msg err" style="margin-bottom:12px">${/invalid login/i.test(error.message) ? 'Email o contraseña incorrectos.' : esc(traducirError(error))}</div>`; return; }
     store.set('ultimoEmail', $('#le').value.trim());
+    marcarActividad(true);
   };
   $('#lolv').onclick = async () => {
     const em = $('#le').value.trim();
@@ -2869,13 +2906,13 @@ function pantallaLogin(modo = 'entrar', aviso = '') {
 }
 function cambiarPassword() {
   const d = dialogo({titulo: 'Cambiar contraseña', ancho: '440px', cuerpo: `
-    <div style="margin-bottom:12px"><label class="f" for="cp1">Contraseña nueva</label><input type="password" id="cp1" autocomplete="new-password" minlength="8"></div>
-    <div><label class="f" for="cp2">Repetila</label><input type="password" id="cp2" autocomplete="new-password"></div><div class="hint">Al menos 8 caracteres.</div>`,
+    <div style="margin-bottom:12px"><label class="f" for="cp1">Contraseña nueva</label><input type="password" id="cp1" autocomplete="new-password" minlength="${PASS_MIN}"></div>
+    <div><label class="f" for="cp2">Repetila</label><input type="password" id="cp2" autocomplete="new-password"></div><div class="hint">${REGLA_PASS}</div>`,
     botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="cpOk">Guardar</button>'});
   $('#cp1', d).focus();
   $('#cpOk', d).onclick = e => conBoton(e.currentTarget, async () => {
     const a = $('#cp1', d).value, b = $('#cp2', d).value;
-    if (a.length < 8) throw new Error('La contraseña tiene que tener al menos 8 caracteres.');
+    const malo = problemaPassword(a, S.me?.email); if (malo) throw new Error(malo);
     if (a !== b) throw new Error('Las contraseñas no coinciden.');
     const {error} = await S.sb.auth.updateUser({password: a}); if (error) throw error;
     d.close(); toast('Contraseña cambiada');
@@ -2886,6 +2923,10 @@ async function arrancar() {
   try {
     const {data: {session}} = await S.sb.auth.getSession();
     if (!session) { S.booted = false; return pantallaLogin(); }
+    if (inactivo()) {   // la app quedó abierta o la sesión guardada desde hace rato
+      S.booted = false; S.avisoLogin = AVISO_INACTIVIDAD; await S.sb.auth.signOut(); return;
+    }
+    marcarActividad(true);
     S.session = session;
     const ops = await q(S.sb.from('operadores').select('*').eq('user_id', session.user.id));
     S.me = ops[0];
@@ -2906,7 +2947,7 @@ async function arrancar() {
 }
 function iniciar() {
   if (!window.supabase || !window.XLSX) {
-    $('#boot').innerHTML = '<div style="max-width:560px;margin:60px auto" class="msg err"><div><b>No se pudieron cargar los componentes de la app.</b><br>La red bloquea cdn.jsdelivr.net o no hay internet. Probá desde otra red o pedile a Sistemas que habilite ese sitio.</div></div>';
+    $('#boot').innerHTML = '<div style="max-width:560px;margin:60px auto" class="msg err"><div><b>No se pudieron cargar los componentes de la app.</b><br>La red bloquea cdn.jsdelivr.net, no hay internet, o el archivo descargado no coincide con el esperado (la app lo rechaza por seguridad). Probá desde otra red o pedile a Sistemas que habilite ese sitio.</div></div>';
     return;
   }
   if (/TU-PROYECTO|PEGAR-ACA/.test(CFG.supabaseUrl + CFG.supabaseKey)) {
