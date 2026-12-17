@@ -545,7 +545,7 @@ const ICON = {
 const S = {
   sb: null, session: null, me: null, booted: false,
   tipos: [], T: {}, agentes: [], A: {}, adj: new Map(), adjSol: new Map(), hayAdjuntos: false, feriados: new Map(), feClase: new Map(), novedades: [], cerrados: new Map(), copias: [],
-  solicitudes: [], haySolicitudes: false, areas: [], AR: {}, aprobadores: [], misAreas: new Set(),
+  solicitudes: [], haySolicitudes: false, areas: [], AR: {}, aprobadores: [], misAreas: new Set(), avisos: [],
   anio: store.get('anio', new Date().getFullYear()), cargadoEl: 0
 };
 const puedeCargar = () => ['admin', 'carga'].includes(S.me?.rol);
@@ -620,6 +620,8 @@ async function cargarDatos() {
     areas.forEach(a => { if (a.padre_id && mias.has(a.padre_id)) mias.add(a.id); });
     S.misAreas = mias;
     S.haySolicitudes = true;
+    S.avisos = [];
+    if (mias.size) { try { S.avisos = await q(S.sb.rpc('avisos_mi_area')); } catch (e) { console.warn('Avisos no disponibles:', e.message); } }
   } catch (e) { S.solicitudes = []; S.areas = []; S.AR = {}; S.aprobadores = []; S.misAreas = new Set(); S.haySolicitudes = false; console.warn('Solicitudes no disponibles:', e.message); }
   S.cargadoEl = Date.now();
   invalidar();
@@ -732,12 +734,17 @@ function descargarXLSX(nombre, hojas) {
 /* ---------- navegación ---------- */
 // Pendientes (para los contadores del menú)
 const pendRRHH = () => S.solicitudes.filter(s => s.estado === 'pendiente_rrhh');
-const pendJefe = () => S.solicitudes.filter(s => s.estado === 'pendiente_jefe' && s.agente_id !== miAgente() && S.misAreas.has(S.A[s.agente_id]?.area_id));
+// Cadena: coordinador del sector → director de la Dirección → RRHH
+const cadenaAreas = agId => { const a = S.A[agId]; if (!a?.area_id) return []; const p = S.AR[a.area_id]?.padre_id; return p ? [a.area_id, p] : [a.area_id]; };
+const cargosDe = (agId, cargo) => { const ids = cadenaAreas(agId); return S.aprobadores.filter(x => x.activo && x.cargo === cargo && ids.includes(x.area_id)); };
+const soyCargo = (agId, cargo) => cargosDe(agId, cargo).some(x => x.user_id === S.me?.user_id);
+const pendJefe = () => S.solicitudes.filter(s => s.estado === 'pendiente_jefe' && s.agente_id !== miAgente() && soyCargo(s.agente_id, s.etapa || 'coordinador'));
+const avisosNuevos = () => (S.avisos || []).filter(a => !a.visto).length;
 const tieneMis = () => S.haySolicitudes && (esEmpleado() || !!miAgente());
 const VISTAS = [
   {id: 'mis', t: 'Mis solicitudes', i: 'solicitud', si: tieneMis},
   {id: 'mi-ficha', t: 'Mis saldos', i: 'saldo', si: () => esEmpleado() && !!miAgente()},
-  {id: 'aprobar', t: 'Para aprobar', i: 'aprobar', si: esAprobador, n: () => pendJefe().length},
+  {id: 'aprobar', t: 'Para aprobar', i: 'aprobar', si: esAprobador, n: () => pendJefe().length + avisosNuevos()},
   {grp: 'Recursos Humanos', si: () => esPersonal() && tieneMis()},
   {id: 'solicitudes', t: 'Solicitudes', i: 'bandeja', si: () => esPersonal() && S.haySolicitudes, n: () => pendRRHH().length},
   {id: 'cargar', t: 'Cargar novedad', i: 'cargar', si: puedeCargar},
@@ -793,7 +800,7 @@ function pintarSide() {
   $('#tbMenu').onclick = () => menu(true);
   const tabs = !esPersonal()
     ? [['mis', 'Solicitudes', 'solicitud'], ['mis/nueva', 'Pedir', 'cargar']].filter(() => tieneMis())
-        .concat(miAgente() ? [['mi-ficha', 'Saldos', 'saldo']] : [], esAprobador() ? [['aprobar', 'Aprobar', 'aprobar', pendJefe().length]] : [], [['feriados', 'Feriados', 'feriado']])
+        .concat(miAgente() ? [['mi-ficha', 'Saldos', 'saldo']] : [], esAprobador() ? [['aprobar', 'Aprobar', 'aprobar', pendJefe().length + avisosNuevos()]] : [], [['feriados', 'Feriados', 'feriado']])
     : (puedeCargar() ? [['cargar', 'Cargar', 'cargar']] : [['tablero', 'Tablero', 'tablero']])
         .concat(S.haySolicitudes ? [['solicitudes', 'Solicitudes', 'bandeja', pendRRHH().length]] : [], [['novedades', 'Lista', 'lista'], ['calendario', 'Calendario', 'cal']]);
   $('#tabs').classList.remove('hide');
@@ -809,8 +816,8 @@ function bannerCopia() {
   if (!S.hayAdjuntos || !S.haySolicitudes) return `<div class="msg warn banner"><div>Para usar ${S.hayAdjuntos ? 'las solicitudes de los empleados' : 'los certificados adjuntos'} hay que volver a correr <b>01_esquema.sql</b> en el SQL Editor de Supabase.</div></div>`;
   const ult = S.copias.length ? Math.max(...S.copias.map(c => +new Date(c.hecha_el))) : null;
   const dias = ult ? Math.floor((Date.now() - ult) / 864e5) : null;
-  if (dias != null && dias < 8) return '';
-  return `<div class="msg warn banner"><div>${dias == null ? 'Todavía no hay ninguna copia de seguridad.' : `Hace ${dias} días que no se hace ninguna copia de seguridad (ni la semanal de GitHub).`}
+  if (dias != null && dias < 4) return '';   // la copia de GitHub corre cada 3 días
+  return `<div class="msg warn banner"><div>${dias == null ? 'Todavía no hay ninguna copia de seguridad.' : `Hace ${dias} días que no se hace ninguna copia de seguridad (ni la de GitHub, que corre cada 3 días).`}
     <a href="#/admin/copias">Ver copias de seguridad</a></div></div>`;
 }
 function pintar() {
@@ -1224,32 +1231,36 @@ function dialogoAdjuntos(novId, kind = 'nov') {
 function pintarSuave() { pintar(); }
 
 /* =====================================================================
-   Solicitudes de los empleados (pedido → coordinador o director → RRHH)
+   Solicitudes de los empleados (pedido → coordinador → director → RRHH)
    ===================================================================== */
 const EST = {pendiente_jefe: ['pj', 'Espera al jefe'], pendiente_rrhh: ['pr', 'Espera a RRHH'], aprobada: ['ok', 'Aprobada'], rechazada: ['re', 'Rechazada'], cancelada: ['ca', 'Cancelada']};
-const estChip = s => `<span class="est ${EST[s.estado]?.[0] || ''}">${EST[s.estado]?.[1] || esc(s.estado)}</span>`;
+const estTxt = s => s.estado === 'pendiente_jefe' ? (s.etapa === 'director' ? 'Espera al director' : 'Espera al coordinador') : (EST[s.estado]?.[1] || s.estado);
+const estChip = s => `<span class="est ${EST[s.estado]?.[0] || ''}">${esc(estTxt(s))}</span>`;
 const nomCorto = em => String(em || '').split('@')[0];
 const areaTxt = id => { const a = S.AR[id]; if (!a) return ''; const p = a.padre_id ? S.AR[a.padre_id] : null; return p ? `${a.nombre} (${p.nombre})` : a.nombre; };
-// Aprobadores que corresponden a un agente: los de su sector y los de la Dirección
+// Quiénes aprueban los pedidos de un agente (sin contar a quien mira): coordinadores y directores
 function aprobadoresDe(agId) {
-  const a = S.A[agId]; if (!a?.area_id) return [];
-  const ids = [a.area_id]; const p = S.AR[a.area_id]?.padre_id; if (p) ids.push(p);
-  return S.aprobadores.filter(x => x.activo && ids.includes(x.area_id) && x.user_id !== S.me?.user_id);
+  return [...cargosDe(agId, 'coordinador'), ...cargosDe(agId, 'director')].filter(x => x.user_id !== S.me?.user_id);
 }
+const nombresCargo = (agId, cargo) => cargosDe(agId, cargo).filter(x => x.user_id !== S.me?.user_id).map(x => esc(x.nombre || ('el ' + x.cargo)));
 function circuitoTxt(t, agId) {
   if (!t) return '';
-  if (t.circuito === 'rrhh') return 'Va directo a Recursos Humanos. Tu coordinador o director no ve el tipo de licencia ni el certificado: solo que estás ausente.';
-  const ap = aprobadoresDe(agId);
-  return ap.length ? `Primero la aprueba ${ap.map(x => esc(x.nombre || ('el ' + x.cargo))).join(' o ')}. Después la confirma Recursos Humanos y queda cargada.`
-    : 'Tu área todavía no tiene aprobador asignado: va directo a Recursos Humanos.';
+  if (t.circuito === 'rrhh') return 'Va directo a Recursos Humanos. Tu coordinador y tu director reciben un aviso de que estás con licencia por enfermedad, sin el certificado ni tu comentario.';
+  const co = nombresCargo(agId, 'coordinador'), di = nombresCargo(agId, 'director');
+  if (co.length && di.length) return `Primero la aprueba ${co.join(' o ')} (coordinación), después ${di.join(' o ')} (dirección) y por último la confirma Recursos Humanos.`;
+  if (co.length || di.length) return `La aprueba ${(co.length ? co : di).join(' o ')} (${co.length ? 'coordinación' : 'dirección'}) y después la confirma Recursos Humanos.`;
+  return 'Tu área todavía no tiene coordinador ni director asignado: va directo a Recursos Humanos.';
 }
 function pasosSol(s) {
   const t = S.T[s.tipo]; const p = [`<span>Pedida el ${esc(D.stamp(s.creada_el))}</span>`];
-  const rechJefe = s.estado === 'rechazada' && s.jefe_el && !s.rrhh_el;
-  if (s.jefe_el) p.push(`<span class="${rechJefe ? 'no' : 'si'}">${rechJefe ? 'Rechazada' : 'Aprobada'} por ${esc(nomCorto(s.jefe_por_email))} el ${esc(D.stamp(s.jefe_el))}</span>`);
-  else if (s.estado === 'pendiente_jefe') p.push('<span class="ya">Esperando al coordinador o director</span>');
-  else if (t?.circuito === 'rrhh') p.push('<span>Directo a RRHH</span>');
-  else if (s.jefe_comentario) p.push(`<span>${esc(s.jefe_comentario)}</span>`);
+  const rech = s.estado === 'rechazada' && !s.rrhh_el;
+  if (s.jefe_el) { const no = rech && !s.dir_el; p.push(`<span class="${no ? 'no' : 'si'}">${no ? 'Rechazada' : 'Aprobada'} por ${esc(nomCorto(s.jefe_por_email))} (coordinación) el ${esc(D.stamp(s.jefe_el))}</span>`); }
+  if (s.dir_el) p.push(`<span class="${rech ? 'no' : 'si'}">${rech ? 'Rechazada' : 'Aprobada'} por ${esc(nomCorto(s.dir_por_email))} (dirección) el ${esc(D.stamp(s.dir_el))}</span>`);
+  if (s.estado === 'pendiente_jefe') p.push(`<span class="ya">Esperando ${s.etapa === 'director' ? 'al director' : 'al coordinador'}</span>`);
+  else if (!s.jefe_el && !s.dir_el) {
+    if (t?.circuito === 'rrhh') p.push('<span>Directo a RRHH (con aviso al coordinador y al director)</span>');
+    else if (s.jefe_comentario) p.push(`<span>${esc(s.jefe_comentario)}</span>`);
+  }
   if (s.rrhh_el) p.push(`<span class="${s.estado === 'aprobada' ? 'si' : 'no'}">${s.estado === 'aprobada' ? 'Confirmada' : 'Rechazada'} por RRHH (${esc(nomCorto(s.rrhh_por_email))}) el ${esc(D.stamp(s.rrhh_el))}</span>`);
   else if (s.estado === 'pendiente_rrhh') p.push('<span class="ya">Esperando a Recursos Humanos</span>');
   if (s.estado === 'cancelada') p.push('<span>Cancelada por quien la pidió</span>');
@@ -1266,7 +1277,8 @@ function tarjetaSol(s, {agente = true, acciones = '', extra = ''} = {}) {
     <div class="det">${esc(periodoTxt(s))} · ${esc(cantidadTxt(s))}${agente && esPersonal() && S.A[s.agente_id]?.area_id ? ` · <span class="muted">${esc(areaTxt(S.A[s.agente_id].area_id))}</span>` : ''}</div>
     ${s.observacion ? `<div class="obs">${esc(s.observacion)}</div>` : ''}
     ${s.motivo_rechazo ? `<div class="motivo">Motivo del rechazo: ${esc(s.motivo_rechazo)}</div>` : ''}
-    ${s.jefe_el && s.jefe_comentario && s.estado !== 'rechazada' ? `<div class="obs">Comentario de ${esc(nomCorto(s.jefe_por_email))}: ${esc(s.jefe_comentario)}</div>` : ''}
+    ${s.jefe_el && s.jefe_comentario && s.motivo_rechazo !== s.jefe_comentario ? `<div class="obs">Comentario de ${esc(nomCorto(s.jefe_por_email))} (coordinación): ${esc(s.jefe_comentario)}</div>` : ''}
+    ${s.dir_el && s.dir_comentario && s.motivo_rechazo !== s.dir_comentario ? `<div class="obs">Comentario de ${esc(nomCorto(s.dir_por_email))} (dirección): ${esc(s.dir_comentario)}</div>` : ''}
     ${s.rrhh_comentario && s.estado === 'aprobada' ? `<div class="obs">Comentario de RRHH: ${esc(s.rrhh_comentario)}</div>` : ''}
     ${extra}
     <div class="pasos">${pasosSol(s)}</div></div>`;
@@ -1289,7 +1301,7 @@ function vistaMis(params) {
   return {
     html: encabezado('Mis solicitudes', 'Pedí artículos, vacaciones, compensación de horas o licencias por enfermedad, y seguí en qué paso está cada pedido.',
       `<a class="btn pri big" href="#/mis/nueva">${ICON.cargar}Nueva solicitud</a><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
-      <div class="msg info" style="margin-bottom:16px"><div>${a.area_id ? `Tu área: <b>${esc(areaTxt(a.area_id))}</b>. ` : 'Todavía no tenés un área asignada. '}${ap.length ? `Aprueba${ap.length > 1 ? 'n' : ''} tus pedidos: ${ap.map(x => `<b>${esc(x.nombre || x.cargo)}</b>`).join(' o ')}.` : 'Tus pedidos van directo a Recursos Humanos.'} Las licencias por enfermedad van siempre directo a RRHH.</div></div>
+      <div class="msg info" style="margin-bottom:16px"><div>${a.area_id ? `Tu área: <b>${esc(areaTxt(a.area_id))}</b>. ` : 'Todavía no tenés un área asignada. '}${ap.length ? circuitoTxt({circuito: 'jefe'}, ag).replace('Primero la aprueba', 'Tus pedidos los aprueba primero').replace(/^La aprueba/, 'Tus pedidos los aprueba') : 'Tus pedidos van directo a Recursos Humanos.'} Las licencias por enfermedad van directo a RRHH, con un aviso a tu coordinador y a tu director.</div></div>
       ${pend.length ? `<h2 style="font-size:17px;margin:0 0 10px">En trámite</h2>${listaSols(pend, s => ({agente: false, acciones: `<button class="btn sm dan" data-cancelar="${s.id}">Cancelar</button>`}))}` : ''}
       <h2 style="font-size:17px;margin:${pend.length ? '24px' : '0'} 0 10px">${pend.length ? 'Anteriores' : 'Tus solicitudes'}</h2>
       ${resto.length ? listaSols(resto.slice(0, 60), {agente: false}) : `<div class="card empty"><b>${mias.length ? 'No hay solicitudes anteriores' : 'Todavía no hiciste ninguna solicitud'}</b>${mias.length ? '' : '<a href="#/mis/nueva">Hacer la primera</a>'}</div>`}`,
@@ -1381,7 +1393,7 @@ function vistaNuevaSolicitud(params) {
             if (r.fallas.length) toast('No se pudo subir: ' + r.fallas.join('; ') + '. Podés reintentar desde el botón del clip.', {err: true, ms: 15000});
             else extra = ' con el certificado';
           }
-          toast(`Solicitud enviada${extra}. ${s.estado === 'pendiente_jefe' ? 'Ahora la tiene que aprobar tu coordinador o director.' : 'Ahora la revisa Recursos Humanos.'}`, {ms: 8000});
+          toast(`Solicitud enviada${extra}. ${s.estado === 'pendiente_jefe' ? (s.etapa === 'director' ? 'Ahora la tiene que aprobar tu director.' : 'Ahora la tiene que aprobar tu coordinador.') : S.T[s.tipo]?.circuito === 'rrhh' ? 'Ahora la revisa Recursos Humanos; tu coordinador y tu director reciben un aviso.' : 'Ahora la revisa Recursos Humanos.'}`, {ms: 8000});
           ir('mis');
         });
       };
@@ -1390,28 +1402,46 @@ function vistaNuevaSolicitud(params) {
   };
 }
 
-/* ---------- Para aprobar (coordinador o director) ---------- */
+/* ---------- Para aprobar (coordinador y director) ---------- */
 function vistaAprobar(params) {
   const pend = pendJefe().sort((a, b) => a.desde.localeCompare(b.desde) || a.id - b.id);
   const yo = (S.me.email || '').toLowerCase();
-  const hechas = S.solicitudes.filter(s => (s.jefe_por_email || '').toLowerCase() === yo).sort((a, b) => String(b.jefe_el).localeCompare(String(a.jefe_el))).slice(0, 30);
+  const mias = s => (s.jefe_por_email || '').toLowerCase() === yo || (s.dir_por_email || '').toLowerCase() === yo;
+  const hechas = S.solicitudes.filter(mias).sort((a, b) => String(b.dir_el || b.jefe_el).localeCompare(String(a.dir_el || a.jefe_el))).slice(0, 30);
+  // pedidos del área que esperan a otra persona (por ejemplo, el director ve los que todavía tiene el coordinador)
+  const enCurso = S.solicitudes.filter(s => s.estado === 'pendiente_jefe' && s.agente_id !== miAgente() && !pend.includes(s)).sort((a, b) => a.desde.localeCompare(b.desde));
   const areas = [...S.misAreas].filter(id => !S.AR[id]?.padre_id || !S.misAreas.has(S.AR[id].padre_id)).map(id => S.AR[id]?.nombre).filter(Boolean);
-  // otros pedidos del área que se superponen (para ver quién más falta esos días)
   const cruces = s => S.solicitudes.filter(x => x.id !== s.id && x.agente_id !== s.agente_id && ['pendiente_jefe', 'pendiente_rrhh', 'aprobada'].includes(x.estado) && x.desde <= s.hasta && x.hasta >= s.desde);
+  const avisos = S.avisos || [], nuevos = avisos.filter(a => !a.visto);
+  const estAviso = a => ({pendiente_rrhh: 'RRHH la está revisando', aprobada: 'confirmada por RRHH', rechazada: 'rechazada por RRHH', cancelada: 'cancelada'}[a.estado] || '');
   const hoy = D.hoy();
   return {
-    html: encabezado('Para aprobar', `Pedidos de ${areas.length ? esc(areas.join(' y ')) : 'tu área'}. Si aprobás, pasan a Recursos Humanos para la confirmación final; si rechazás, hace falta el motivo.`,
+    html: encabezado('Para aprobar', `Pedidos de ${areas.length ? esc(areas.join(' y ')) : 'tu área'}. El orden es: coordinador, director y por último Recursos Humanos. Para rechazar hace falta el motivo.`,
       `<button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
+      ${avisos.length ? `<div class="card" style="margin-bottom:18px;${nuevos.length ? 'border-color:var(--warn)' : ''}">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;flex:1">Avisos de licencias por enfermedad${nuevos.length ? ` <span class="est pj">${nuevos.length} ${nuevos.length === 1 ? 'nuevo' : 'nuevos'}</span>` : ''}</h2>
+          ${nuevos.length > 1 ? '<button class="btn sm" id="avTodos">Marcar todos como vistos</button>' : ''}</div>
+        <p class="small muted" style="margin:6px 0 8px">Para que lo tengas en cuenta: estas licencias van directo a Recursos Humanos, que tiene el certificado.</p>
+        ${avisos.slice(0, 20).map(a => `<div class="area-fila"><div class="nom"><b>${esc(a.agente)}</b> · ${esc(a.etiqueta)}<div class="small muted">${esc(periodoTxt(a))} · ${esc(estAviso(a))} · avisado el ${esc(D.stamp(a.creada_el))}</div></div>
+          ${a.visto ? '<span class="small muted">Visto</span>' : `<button class="btn sm pri" data-visto="${a.solicitud_id}">Visto</button>`}</div>`).join('')}</div>` : ''}
+      <h2 style="font-size:17px;margin:0 0 10px">Esperan tu aprobación</h2>
       ${pend.length ? listaSols(pend, s => { const c = cruces(s); return {acciones: `<button class="btn sm pri" data-ok="${s.id}">Aprobar</button><button class="btn sm dan" data-no="${s.id}">Rechazar</button>`,
-          extra: c.length ? `<div class="small" style="grid-column:1/-1;color:var(--warn)">Esos días también ${c.length === 1 ? 'pidió' : 'pidieron'}: ${c.slice(0, 4).map(x => `${esc(agNombre(x.agente_id))} (${esc(S.T[x.tipo]?.codigo || x.tipo)}, ${esc(EST[x.estado][1].toLowerCase())})`).join(', ')}${c.length > 4 ? '…' : ''}</div>` : ''}; })
-        : '<div class="card empty"><b>No hay pedidos esperando tu aprobación</b>Cuando alguien de tu área pida algo, aparece acá.</div>'}
+          extra: c.length ? `<div class="small" style="grid-column:1/-1;color:var(--warn)">Esos días también ${c.length === 1 ? 'pidió' : 'pidieron'}: ${c.slice(0, 4).map(x => `${esc(agNombre(x.agente_id))} (${esc(S.T[x.tipo]?.codigo || x.tipo)}, ${esc(estTxt(x).toLowerCase())})`).join(', ')}${c.length > 4 ? '…' : ''}</div>` : ''}; })
+        : '<div class="card empty"><b>No hay pedidos esperando tu aprobación</b>Cuando alguien de tu área pida algo y te toque decidir, aparece acá.</div>'}
+      ${enCurso.length ? `<h2 style="font-size:17px;margin:24px 0 10px">En trámite en tu área (esperan a otra persona)</h2>${listaSols(enCurso, {})}` : ''}
       <div class="grid2" style="margin-top:24px"><div><h2 style="font-size:17px;margin:0 0 10px">Ausencias del área, próximos 30 días</h2><div id="aus"><div class="spinner"></div></div>
-        <p class="small muted">Las licencias por enfermedad aparecen solo como «Ausente».</p></div>
+        <p class="small muted">Las licencias por enfermedad aparecen sin el tipo exacto ni el certificado.</p></div>
       <div><h2 style="font-size:17px;margin:0 0 10px">Resueltas por vos</h2>${hechas.length ? listaSols(hechas, {}) : '<div class="card empty"><b>Todavía no resolviste ninguna</b></div>'}</div></div>`,
     async mount(root) {
       $('#rec', root).onclick = recargar;
       $$('[data-ok]', root).forEach(b => b.onclick = () => decidirSol(+b.dataset.ok, true, 'jefe'));
       $$('[data-no]', root).forEach(b => b.onclick = () => decidirSol(+b.dataset.no, false, 'jefe'));
+      const marcar = async ids => {
+        try { for (const id of ids) { await q(S.sb.rpc('marcar_aviso_visto', {p_id: id})); const a = S.avisos.find(x => x.solicitud_id === id); if (a) a.visto = true; } pintar(); }
+        catch (e) { toast(traducirError(e), {err: true}); }
+      };
+      $$('[data-visto]', root).forEach(b => b.onclick = () => marcar([+b.dataset.visto]));
+      const t = $('#avTodos', root); if (t) t.onclick = () => marcar(nuevos.map(a => a.solicitud_id));
       try {
         const aus = await q(S.sb.rpc('ausencias_mi_area', {p_desde: hoy, p_hasta: D.add(hoy, 30)}));
         $('#aus', root).innerHTML = aus.length ? `<div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Agente</th><th>Período</th><th data-label="">Motivo</th></tr></thead><tbody>${aus.map(x => `<tr><td class="cab">${esc(x.agente)}</td><td class="nowrap">${esc(periodoTxt(x))}</td><td><span class="pill" style="--c:${esc(x.color)}">${esc(x.etiqueta)}</span></td></tr>`).join('')}</tbody></table></div>`
@@ -1420,6 +1450,9 @@ function vistaAprobar(params) {
     }
   };
 }
+// ¿Al aprobar el coordinador, el pedido sigue al director? (hay otro director que no es quien pidió ni quien aprueba)
+const pasaAlDirector = s => (s.etapa || 'coordinador') === 'coordinador' && !soyCargo(s.agente_id, 'director')
+  && cargosDe(s.agente_id, 'director').some(x => x.user_id !== S.me?.user_id && x.user_id !== s.creada_por);
 // Aprobar o rechazar (quien: 'jefe' o 'rrhh'). RRHH confirma con su propio diálogo.
 function decidirSol(id, aprueba, quien) {
   const s = S.solicitudes.find(x => x.id === id); if (!s) return;
@@ -1429,14 +1462,15 @@ function decidirSol(id, aprueba, quien) {
     ${s.observacion ? `<p class="small">Comentario del pedido: ${esc(s.observacion)}</p>` : ''}
     <label class="f" for="dcom">${aprueba ? 'Comentario <span class="muted" style="font-weight:400">(opcional)</span>' : 'Motivo del rechazo'}</label>
     <textarea id="dcom" placeholder="${aprueba ? 'Ej.: coordinado con el equipo' : 'Ej.: esa semana hay audiencias; pedilo para la siguiente'}"></textarea>
-    <p class="small muted">${aprueba ? 'La solicitud pasa a Recursos Humanos para la confirmación final.' : 'El agente ve el motivo en «Mis solicitudes».'}</p>`,
+    <p class="small muted">${aprueba ? (pasaAlDirector(s) ? 'La solicitud pasa al director y después a Recursos Humanos.' : 'La solicitud pasa a Recursos Humanos para la confirmación final.') : 'El agente ve el motivo en «Mis solicitudes».'}</p>`,
     botones: `<button class="btn" data-cerrar>Cancelar</button><button class="btn pri ${aprueba ? '' : 'dan'}" id="dok" ${aprueba ? '' : 'disabled'}>${aprueba ? 'Aprobar' : 'Rechazar'}</button>`});
   const c = $('#dcom', d), b = $('#dok', d);
   if (!aprueba) c.oninput = () => b.disabled = !c.value.trim();
   c.focus();
   b.onclick = () => conBoton(b, async () => {
     const r = await q(S.sb.rpc(quien === 'jefe' ? 'decidir_jefe' : 'decidir_rrhh', {p_id: id, p_aprueba: aprueba, p_comentario: c.value.trim() || null}));
-    actualizarSol(r); d.close(); toast(aprueba ? 'Solicitud aprobada: pasa a Recursos Humanos' : 'Solicitud rechazada'); pintar();
+    const n = actualizarSol(r); d.close();
+    toast(!aprueba ? 'Solicitud rechazada' : n.estado === 'pendiente_jefe' ? 'Solicitud aprobada: pasa al director' : 'Solicitud aprobada: pasa a Recursos Humanos'); pintar();
   });
 }
 
@@ -1446,11 +1480,11 @@ function vistaSolicitudes(params) {
   const st = {txt: params.get('q') || ''};
   const y = +S.anio;
   const enAnio = s => solPendiente(s) || s.anio === y;
-  const GR = [['pendiente_rrhh', 'Para confirmar'], ['pendiente_jefe', 'Esperan al jefe'], ['aprobada', 'Aprobadas'], ['rechazada', 'Rechazadas'], ['cancelada', 'Canceladas'], ['todas', 'Todas']];
+  const GR = [['pendiente_rrhh', 'Para confirmar'], ['pendiente_jefe', 'Esperan aprobación'], ['aprobada', 'Aprobadas'], ['rechazada', 'Rechazadas'], ['cancelada', 'Canceladas'], ['todas', 'Todas']];
   const cuenta = k => S.solicitudes.filter(s => enAnio(s) && (k === 'todas' || s.estado === k)).length;
   const acciones = s => !puedeCargar() || !solPendiente(s) ? '' : s.estado === 'pendiente_rrhh'
     ? `<button class="btn sm pri" data-conf="${s.id}">Confirmar</button><button class="btn sm dan" data-rech="${s.id}">Rechazar</button>`
-    : `<button class="btn sm dan" data-rech="${s.id}" title="Todavía no la aprobó el coordinador o director">Rechazar</button>`;
+    : `<button class="btn sm dan" data-rech="${s.id}" title="${s.etapa === 'director' ? 'Todavía no la aprobó el director' : 'Todavía no la aprobó el coordinador'}">Rechazar</button>`;
   return {
     html: encabezado('Solicitudes', `Pedidos de los empleados. Al confirmar, la novedad se carga sola${S.hayAdjuntos ? ' con su certificado' : ''}. Pendientes de todos los años; el resto, de ${y}.`,
       `<button class="btn" id="expSol">${ICON.descarga}Descargar Excel</button><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
@@ -1479,8 +1513,9 @@ function vistaSolicitudes(params) {
 function filaSol(s) {
   const a = S.A[s.agente_id] || {};
   return {ID: s.id, CodAgente: a.cod, Agente: a.apellido_nombre, 'Área': a.area_id ? areaTxt(a.area_id) : '', Tipo: s.tipo, 'Nombre del tipo': S.T[s.tipo]?.nombre,
-    Desde: D.fmt(s.desde), Hasta: D.fmt(s.hasta), 'Días': diasContados(s).length, Horas: s.horas ?? '', Comentario: s.observacion || '', Estado: EST[s.estado]?.[1] || s.estado,
-    'Pedida el': D.stamp(s.creada_el), 'Jefe': s.jefe_por_email || '', 'Jefe el': D.stamp(s.jefe_el), 'Comentario jefe': s.jefe_comentario || '',
+    Desde: D.fmt(s.desde), Hasta: D.fmt(s.hasta), 'Días': diasContados(s).length, Horas: s.horas ?? '', Comentario: s.observacion || '', Estado: estTxt(s),
+    'Pedida el': D.stamp(s.creada_el), 'Coordinador': s.jefe_por_email || '', 'Coordinador el': D.stamp(s.jefe_el), 'Comentario coordinador': s.jefe_comentario || '',
+    'Director': s.dir_por_email || '', 'Director el': D.stamp(s.dir_el), 'Comentario director': s.dir_comentario || '',
     'RRHH': s.rrhh_por_email || '', 'RRHH el': D.stamp(s.rrhh_el), 'Motivo rechazo': s.motivo_rechazo || '', Novedad: s.novedad_id || '',
     Certificados: (S.adjSol.get(s.id) || []).filter(x => !x.anulado).length || ''};
 }
@@ -1492,7 +1527,7 @@ function confirmarSolicitud(id) {
   const d = dialogo({titulo: 'Confirmar solicitud', ancho: '640px', cuerpo: `
     <p style="margin-top:0">${pill(s.tipo)} <b>${esc(agNombre(s.agente_id))}</b> · solicitud #${s.id}</p>
     ${s.observacion ? `<p class="small" style="margin-top:0">Comentario: ${esc(s.observacion)}</p>` : ''}
-    <p class="small muted" style="margin-top:0">${s.jefe_el ? `Aprobada por ${esc(s.jefe_por_email)} el ${esc(D.stamp(s.jefe_el))}` : esc(t?.circuito === 'rrhh' ? 'Va directo a RRHH (no pasa por el jefe).' : (s.jefe_comentario || ''))}
+    <p class="small muted" style="margin-top:0">${s.jefe_el || s.dir_el ? [s.jefe_el ? `Aprobada por ${esc(s.jefe_por_email)} (coordinación) el ${esc(D.stamp(s.jefe_el))}` : '', s.dir_el ? `por ${esc(s.dir_por_email)} (dirección) el ${esc(D.stamp(s.dir_el))}` : ''].filter(Boolean).join(' y ') + '.' : esc(t?.circuito === 'rrhh' ? 'Va directo a RRHH (no pasa por el jefe).' : (s.jefe_comentario || ''))}
       ${t?.admite_adjuntos ? (k ? ` Tiene ${k} ${k === 1 ? 'certificado' : 'certificados'}: se ven con el botón del clip en la lista.` : ' <b>Todavía no tiene certificado.</b>') : ''}</p>
     <div class="row" style="margin-bottom:6px">
       <div><label class="f" for="cDesde">Desde</label><input type="date" id="cDesde" value="${esc(s.desde)}"></div>
@@ -2399,7 +2434,7 @@ async function leerImportacion(file, out) {
 }
 
 /* ---------- Copias de seguridad ---------- */
-const ORIGEN_COPIA = {manual: 'Descargada a mano', automatica: 'Descarga automática en una PC', github: 'Copia semanal de GitHub (cifrada)'};
+const ORIGEN_COPIA = {manual: 'Descargada a mano', automatica: 'Descarga automática en una PC', github: 'Copia de GitHub cada 3 días (cifrada)'};
 async function descargarCopiaCompleta(origen = 'manual') {
   await cargarDatos();
   const registro = []; for (let i = 0; ; i += 1000) { const r = await q(S.sb.from('registro').select('*').order('id').range(i, i + 999)); registro.push(...r); if (r.length < 1000) break; }
@@ -2440,8 +2475,8 @@ ADMIN.copias = () => {
   return {
     html: encabezado('Copias de seguridad', 'El plan gratuito de Supabase no guarda copias automáticas. Acá se combinan tres resguardos.') + `
     <div class="grid2"><div>
-      <div class="card" style="margin-bottom:16px"><h2>Copia semanal de GitHub</h2>
-        <p style="margin-top:0">Todos los domingos, una tarea de GitHub copia la base completa y un Excel legible en un archivo cifrado, dentro del repositorio privado de copias.</p>
+      <div class="card" style="margin-bottom:16px"><h2>Copia de GitHub, cada 3 días</h2>
+        <p style="margin-top:0">Cada 3 días, de madrugada, una tarea de GitHub copia la base completa, un Excel legible y los certificados nuevos, cifrados, en el repositorio privado de copias. Si pasan más de 3 días sin copia, acá aparece un aviso.</p>
         ${gh ? `<div class="msg ok">Última: ${esc(D.stamp(gh.hecha_el))}${gh.detalle ? `, ${esc(gh.detalle)}` : ''}.</div>` : '<div class="msg warn">Todavía no llegó ninguna. Revisá que la tarea esté instalada (ver la guía «RRHH copias»).</div>'}</div>
       <div class="card" style="margin-bottom:16px"><h2>Excel automático en esta computadora (opcional)</h2>
         <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="cpAuto" ${autoCopiaActiva() ? 'checked' : ''}>Descargar solo el Excel completo cada 7 días cuando entro desde esta computadora</label>
@@ -2464,7 +2499,7 @@ ADMIN.tipos = () => ({
     <div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Tipo</th><th>Unidad</th><th>Banco de horas</th><th class="num">Tope anual</th><th>Cuenta</th><th class="num">Horas por día</th><th>Certificados</th>${S.haySolicitudes ? '<th>Lo piden los empleados</th>' : ''}<th>Estado</th><th data-label=""></th></tr></thead><tbody>
     ${S.tipos.map(t => `<tr><td>${pill(t.codigo)}</td><td>${t.unidad}</td><td>${{ninguno: '—', suma: 'Suma al saldo', resta: 'Resta del saldo', ajuste: 'Ajusta (±)'}[t.efecto]}</td>
       <td class="num">${t.tope_anual != null ? fmtN(t.tope_anual) + (t.unidad === 'horas' ? ' h' : ' días') : '—'}</td><td>${t.solo_habiles ? 'Días hábiles' : 'Días corridos'}</td>
-      <td class="num">${t.horas_por_dia != null ? fmtN(t.horas_por_dia) : '—'}</td><td>${t.admite_adjuntos ? 'Sí' : '—'}</td>${S.haySolicitudes ? `<td>${t.solicitable ? (t.circuito === 'rrhh' ? 'Sí, directo a RRHH' : 'Sí, aprueba el jefe') : '—'}</td>` : ''}<td>${t.activo ? 'Activo' : '<span class="muted">Inactivo</span>'}</td>
+      <td class="num">${t.horas_por_dia != null ? fmtN(t.horas_por_dia) : '—'}</td><td>${t.admite_adjuntos ? 'Sí' : '—'}</td>${S.haySolicitudes ? `<td>${t.solicitable ? (t.circuito === 'rrhh' ? 'Sí, directo a RRHH (con aviso)' : 'Sí, coordinador → director → RRHH') : '—'}</td>` : ''}<td>${t.activo ? 'Activo' : '<span class="muted">Inactivo</span>'}</td>
       <td class="acc"><button class="btn sm" data-tt="${esc(t.codigo)}">Editar</button></td></tr>`).join('')}</tbody></table></div>
     <p class="small muted">«Horas por día» sugiere las horas al cargar (por ejemplo, 6 horas por día hábil = una jornada).</p>`,
   mount(root) {
@@ -2491,7 +2526,7 @@ function editarTipo(cod) {
     <label class="chk" style="margin-right:20px"><input type="checkbox" id="ta" ${t.activo ? 'checked' : ''}>Activo</label>
     ${S.hayAdjuntos ? `<label class="chk"><input type="checkbox" id="tadj" ${t.admite_adjuntos ? 'checked' : ''}>Permite adjuntar certificados</label>` : ''}
     ${S.haySolicitudes ? `<div class="row" style="margin-top:14px;align-items:flex-end"><label class="chk" style="flex:0 0 auto;padding-bottom:8px"><input type="checkbox" id="tsol" ${t.solicitable ? 'checked' : ''}>Los empleados lo pueden pedir</label>
-      <div><label class="f" for="tcir">Quién lo aprueba</label><select id="tcir"><option value="jefe" ${t.circuito !== 'rrhh' ? 'selected' : ''}>Coordinador o director, después RRHH</option><option value="rrhh" ${t.circuito === 'rrhh' ? 'selected' : ''}>Directo a RRHH (el jefe no ve el tipo)</option></select></div></div>` : ''}
+      <div><label class="f" for="tcir">Quién lo aprueba</label><select id="tcir"><option value="jefe" ${t.circuito !== 'rrhh' ? 'selected' : ''}>Coordinador, director y después RRHH</option><option value="rrhh" ${t.circuito === 'rrhh' ? 'selected' : ''}>Directo a RRHH, con aviso al coordinador y al director</option></select></div></div>` : ''}
     ${usado ? '<p class="small muted">Unidad, efecto y «lleva horas» no se pueden cambiar porque ya hay novedades de este tipo.</p>' : ''}`,
     botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="tOk">Guardar</button>'});
   $('#tOk', d).onclick = e => conBoton(e.currentTarget, async () => {
@@ -2670,10 +2705,10 @@ ADMIN.areas = () => {
   const aprobs = id => S.aprobadores.filter(p => p.area_id === id && p.activo);
   const fila = (a, sec) => `<div class="area-fila ${sec ? 'sec' : ''} ${a.activo ? '' : 'muted'}">
       <div class="nom"><b>${esc(a.nombre)}</b>${a.activo ? '' : ' (inactiva)'}<div class="small muted">${nAg(a.id)} ${nAg(a.id) === 1 ? 'agente' : 'agentes'}${sec ? '' : ' en la Dirección (sin sector)'}</div>
-        <div>${aprobs(a.id).map(p => `<span class="aprob" title="${esc(p.cargo)}">${esc(p.nombre || 'Sin nombre')} · ${esc(p.cargo)}<button data-qap="${a.id}|${p.user_id}" aria-label="Quitar aprobador">×</button></span>`).join('') || `<span class="small muted">${sec ? 'Sin coordinador: aprueba el director' : 'Sin director asignado'}</span>`}</div></div>
+        <div>${aprobs(a.id).map(p => `<span class="aprob" title="${esc(p.cargo)}">${esc(p.nombre || 'Sin nombre')} · ${esc(p.cargo)}<button data-qap="${a.id}|${p.user_id}" aria-label="Quitar aprobador">×</button></span>`).join('') || `<span class="small muted">${sec ? 'Sin coordinador: los pedidos van directo al director' : 'Sin director: después del coordinador, los pedidos van a RRHH'}</span>`}</div></div>
       <button class="btn sm" data-ap="${a.id}">+ Aprobador</button><button class="btn sm" data-ags="${a.id}">Agentes</button><button class="btn sm" data-ed="${a.id}">Editar</button></div>`;
   return {
-    html: encabezado('Áreas y aprobadores', 'Cada agente pertenece a un sector (o directamente a una Dirección). Sus pedidos los aprueba el coordinador del sector o el director de la Dirección: alcanza con uno. Las licencias por enfermedad van directo a RRHH.',
+    html: encabezado('Áreas y aprobadores', 'Cada agente pertenece a un sector. Sus pedidos los aprueba primero el coordinador del sector, después el director de la Dirección y por último RRHH. Si el sector no tiene coordinador, pasa directo al director. Las licencias por enfermedad van directo a RRHH, con un aviso al coordinador y al director.',
       `<button class="btn pri" id="arNew">${ICON.cargar}Agregar Dirección o sector</button>`) + `
       ${dirs().map(dd => `<div class="area-dir"><div class="card">${fila(dd, false)}${secs(dd.id).map(s => fila(s, true)).join('')}</div></div>`).join('') || '<div class="card empty"><b>Todavía no hay áreas</b></div>'}
       <div class="card" style="margin-top:14px"><h2>Agentes sin área</h2>${(() => { const sin = S.agentes.filter(a => a.activo && !a.area_id); return sin.length
@@ -2752,7 +2787,7 @@ function asignarAgentes(areaId) {
 }
 
 /* ---------- Registro ---------- */
-const CAMPOS = {estado: 'Estado', motivo_rechazo: 'Motivo del rechazo', jefe_comentario: 'Comentario del jefe', rrhh_comentario: 'Comentario de RRHH', area_id: 'Área', email: 'Email', cargo: 'Cargo', padre_id: 'Depende de', solicitable: 'Lo piden los empleados', circuito: 'Circuito', clase: 'Clase de día', anulado: 'Anulado', novedad_id: 'Novedad', admite_adjuntos: 'Permite certificados', agente_id: 'Agente', tipo: 'Tipo', desde: 'Desde', hasta: 'Hasta', horas: 'Horas', observacion: 'Observación', anulada: 'Anulada', motivo_anulacion: 'Motivo', rol: 'Rol', activo: 'Activo', apellido_nombre: 'Nombre', cod: 'Código', legajo: 'Legajo', nombre: 'Nombre', tope_anual: 'Tope', color: 'Color', fecha: 'Fecha'};
+const CAMPOS = {estado: 'Estado', etapa: 'Etapa', dir_comentario: 'Comentario del director', dir_por_email: 'Director', jefe_por_email: 'Coordinador', motivo_rechazo: 'Motivo del rechazo', jefe_comentario: 'Comentario del jefe', rrhh_comentario: 'Comentario de RRHH', area_id: 'Área', email: 'Email', cargo: 'Cargo', padre_id: 'Depende de', solicitable: 'Lo piden los empleados', circuito: 'Circuito', clase: 'Clase de día', anulado: 'Anulado', novedad_id: 'Novedad', admite_adjuntos: 'Permite certificados', agente_id: 'Agente', tipo: 'Tipo', desde: 'Desde', hasta: 'Hasta', horas: 'Horas', observacion: 'Observación', anulada: 'Anulada', motivo_anulacion: 'Motivo', rol: 'Rol', activo: 'Activo', apellido_nombre: 'Nombre', cod: 'Código', legajo: 'Legajo', nombre: 'Nombre', tope_anual: 'Tope', color: 'Color', fecha: 'Fecha'};
 function valCampo(k, v) {
   if (v == null || v === '') return '(vacío)';
   if (k === 'agente_id') return agNombre(+v);
