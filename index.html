@@ -3302,7 +3302,7 @@ function marcarActividad(forzar) {
 }
 const ultimaActividad = () => Math.max(_ultAct, store.get('ultimaActividad', 0));
 function inactivo() { const u = ultimaActividad(); return !!u && Date.now() - u > INACTIVIDAD_MIN * 60000; }
-['pointerdown', 'keydown', 'touchstart', 'wheel', 'mousemove'].forEach(ev => addEventListener(ev, marcarActividad, {passive: true, capture: true}));
+['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, marcarActividad, {passive: true, capture: true}));
 const AVISO_INACTIVIDAD = `<div class="msg info" style="margin-bottom:12px">Por seguridad se cerró la sesión después de ${INACTIVIDAD_MIN} minutos sin uso. Volvé a entrar.</div>`;
 let _cerrando = false;
 async function revisarInactividad() {
