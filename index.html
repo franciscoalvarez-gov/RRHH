@@ -17,7 +17,10 @@
 window.RRHH_CONFIG = {
   supabaseUrl: 'https://yzyutbpzbckdtlczwdhx.supabase.co',
   supabaseKey: 'sb_publishable_mKUMgxh8jP8INeRNo7OQkQ_bA7k03Fn',
-  organismo:   'Organismo de Control Disciplinario'
+  organismo:   'Organismo de Control Disciplinario',
+  // true: los certificados se mandan por mail a RRHH (función «enviar-certificado») y no se guardan en Supabase.
+  // false: se guardan en Supabase Storage, como antes.
+  certificadosPorMail: true
 };
 </script>
 <!-- Librerías externas con verificación de integridad: si el archivo del CDN fuera alterado, el navegador no lo carga.
@@ -306,6 +309,7 @@ input.vh:focus-visible+*,.adj-drop:has(+input.vh:focus-visible){outline:2px soli
 .adj-items li{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px}
 .adj-items li.anul .tx b{text-decoration:line-through;color:var(--ink3)}
 .adj-items .ic{flex:none;width:40px;height:40px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--accentSoft);color:var(--accent2)}
+.adj-items .ic.mail{background:var(--okSoft);color:var(--ok)}
 .adj-items .tx{flex:1;min-width:0;display:flex;flex-direction:column}
 .adj-items .tx b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .adj-items .tx small{color:var(--ink3);font-size:12.5px}
@@ -960,7 +964,7 @@ function formNovedad(F, {enDialogo = false} = {}) {
       <textarea id="fnObs" rows="2" placeholder="Ej.: certificado médico N.º…">${esc(F.observacion || '')}</textarea></div>
     ${enDialogo ? '' : `<div id="fnAdjBox" class="hide" style="margin-bottom:16px">
       <label class="f" for="fnAdj">Certificado <span class="muted" style="font-weight:400">(opcional: PDF o foto, hasta 10 MB)</span></label>
-      <label class="adj-drop" for="fnAdj">${ICON.clip}<span><b>Adjuntar archivo o sacar foto</b><br><small>Podés elegir varios</small></span></label>
+      <label class="adj-drop" for="fnAdj">${ICON.clip}<span><b>Adjuntar archivo o sacar foto</b><br><small>Podés elegir varios${porMail() ? '. Se mandan por mail a RRHH y no quedan guardados en la app' : ''}</small></span></label>
       <input type="file" id="fnAdj" accept="application/pdf,image/*" multiple class="vh">
       <ul id="fnAdjLista" class="adj-lista"></ul></div>`}
     <div id="fnAvisos" style="margin-bottom:14px"></div>
@@ -1056,7 +1060,7 @@ function montarFormNovedad(root, F, {onCambio, onGuardado} = {}) {
         guardada.horas = guardada.horas == null ? null : +guardada.horas;
         S.novedades.push(guardada);
         if (F.archivos?.length && S.T[F.tipo]?.admite_adjuntos) {
-          if (btn) btn.textContent = 'Subiendo certificado…';
+          if (btn) btn.textContent = porMail() ? 'Enviando certificado a RRHH…' : 'Subiendo certificado…';
           const r = await subirAdjuntos(guardada, F.archivos);
           guardada._adjOk = r.ok; guardada._adjFallas = r.fallas;
         }
@@ -1221,6 +1225,24 @@ async function prepararArchivo(f) {
   const ext = (f.name.match(/\.([a-z0-9]{2,5})$/i)?.[1] || (tipo === 'application/pdf' ? 'pdf' : 'jpg')).toLowerCase();
   return {blob: f, tipo, ext, nombre: f.name};
 }
+const porMail = () => !!CFG.certificadosPorMail;
+const esPorMail = a => a?.envio === 'correo';
+// Manda el certificado a la función «enviar-certificado»: lo envía por mail a RRHH y solo anota el envío
+async function enviarPorMail(n, p, kind) {
+  const fd = new FormData();
+  fd.append('archivo', new File([p.blob], p.nombre, {type: p.tipo}));
+  fd.append('clase', kind); fd.append('id', String(n.id));
+  const {data, error} = await S.sb.functions.invoke('enviar-certificado', {body: fd});
+  if (error) {
+    let m = error.message || '';
+    try { const j = await error.context.json(); if (j?.error) m = j.error; } catch {}
+    if (/Failed to send a request|Failed to fetch/i.test(m)) m = 'No se pudo conectar con el servicio de envío. Revisá internet y probá de nuevo.';
+    throw new Error(m);
+  }
+  if (data?.avisoCopia) console.warn('Envío de certificado:', data.avisoCopia);
+  if (data?.registrado === false) toast(data.aviso, {err: true, ms: 15000});
+  return data?.adjunto || null;
+}
 // kind 'nov': certificado de una novedad (carpeta «<id>/»); 'sol': de una solicitud (carpeta «sol/<id>/»)
 async function subirAdjuntos(n, archivos, kind = 'nov') {
   let ok = 0; const fallas = [];
@@ -1228,6 +1250,11 @@ async function subirAdjuntos(n, archivos, kind = 'nov') {
   for (const f of archivos) {
     try {
       const p = await prepararArchivo(f);
+      if (porMail()) {
+        const a = await enviarPorMail(n, p, kind);
+        if (a) (mapa.get(n.id) || mapa.set(n.id, []).get(n.id)).push(a);
+        ok++; continue;
+      }
       const ruta = `${kind === 'sol' ? 'sol/' : ''}${n.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${p.ext}`;
       const {error} = await S.sb.storage.from('adjuntos').upload(ruta, p.blob, {contentType: p.tipo, upsert: false});
       if (error) throw error;
@@ -1255,15 +1282,16 @@ function dialogoAdjuntos(novId, kind = 'nov') {
   const d = dialogo({titulo: 'Certificados', ancho: '640px', cuerpo: `
     <p style="margin-top:0">${pill(n.tipo)} <b>${esc(agNombre(n.agente_id))}</b>, ${esc(periodoTxt(n))}${kind === 'sol' ? ` (solicitud #${n.id})` : ''}.</p>
     ${lista.length ? `<ul class="adj-items">${lista.map(a => `<li class="${a.anulado ? 'anul' : ''}">
-        <span class="ic">${a.tipo_mime === 'application/pdf' ? 'PDF' : 'IMG'}</span>
-        <div class="tx"><b>${esc(a.nombre)}</b><small>${tamTxt(a.tamano)}, subido por ${esc((a.subido_por_email || '').split('@')[0])} el ${esc(D.stamp(a.subido_el))}</small>
+        <span class="ic${esPorMail(a) ? ' mail' : ''}">${esPorMail(a) ? 'MAIL' : a.tipo_mime === 'application/pdf' ? 'PDF' : 'IMG'}</span>
+        <div class="tx"><b>${esc(a.nombre)}</b><small>${tamTxt(a.tamano)}, ${esPorMail(a) ? 'enviado' : 'subido'} por ${esc((a.subido_por_email || '').split('@')[0])} el ${esc(D.stamp(a.subido_el))}</small>
+          ${esPorMail(a) ? `<small>Enviado por mail a ${esc(a.enviado_a || 'RRHH')}: no queda guardado en la app.</small>` : ''}
           ${a.anulado ? `<small class="anu-txt">Anulado: ${esc(a.motivo_anulacion)} (${esc(a.anulado_por || '')})</small>` : ''}</div>
-        <div class="ac"><button class="btn sm" data-ver="${a.id}">Ver</button><button class="btn sm" data-bajar="${a.id}" aria-label="Descargar">${ICON.descarga}</button>
+        <div class="ac">${esPorMail(a) ? '' : `<button class="btn sm" data-ver="${a.id}">Ver</button><button class="btn sm" data-bajar="${a.id}" aria-label="Descargar">${ICON.descarga}</button>`}
           ${puede ? (a.anulado ? `<button class="btn sm" data-res="${a.id}">Restaurar</button>` : `<button class="btn sm dan" data-anu="${a.id}">Anular</button>`) : ''}</div></li>`).join('')}</ul>`
       : '<p class="muted">Todavía no tiene certificados.</p>'}
-    ${puede ? `<label class="adj-drop" for="dAdj" style="margin-top:12px">${ICON.clip}<span><b>Agregar certificado</b><br><small>PDF o foto, hasta 10 MB</small></span></label>
+    ${puede ? `<label class="adj-drop" for="dAdj" style="margin-top:12px">${ICON.clip}<span><b>${porMail() ? 'Enviar certificado a RRHH' : 'Agregar certificado'}</b><br><small>PDF o foto, hasta 10 MB${porMail() ? '. Se manda por mail y no queda guardado en la app' : ''}</small></span></label>
       <input type="file" id="dAdj" accept="application/pdf,image/*" multiple class="vh"><div id="dAdjMsg" class="small muted" style="margin-top:8px"></div>` : ''}
-    <p class="small muted" style="margin-bottom:0">Los certificados no se borran: si uno es incorrecto, se anula y queda registrado.</p>`,
+    <p class="small muted" style="margin-bottom:0">${porMail() ? 'Los certificados nuevos se mandan por mail a Recursos Humanos: la app solo anota el envío. Si uno es incorrecto, se anula la anotación y queda registrado.' : 'Los certificados no se borran: si uno es incorrecto, se anula y queda registrado.'}</p>`,
     botones: '<button class="btn" data-cerrar>Cerrar</button>'});
   const porId = id => lista.find(a => a.id === +id);
   $$('[data-ver]', d).forEach(b => b.onclick = () => abrirAdjunto(porId(b.dataset.ver)));
@@ -1282,9 +1310,10 @@ function dialogoAdjuntos(novId, kind = 'nov') {
   if (inp) inp.onchange = async () => {
     const files = [...inp.files].filter(f => { const e = validarArchivo(f); if (e) toast(e, {err: true}); return !e; });
     if (!files.length) return;
-    $('#dAdjMsg', d).textContent = `Subiendo ${files.length === 1 ? 'el archivo' : files.length + ' archivos'}…`;
+    $('#dAdjMsg', d).textContent = `${porMail() ? 'Enviando' : 'Subiendo'} ${files.length === 1 ? 'el archivo' : files.length + ' archivos'}…`;
+    inp.disabled = true;
     const r = await subirAdjuntos(n, files, kind);
-    toast(r.ok ? `${r.ok === 1 ? 'Certificado agregado' : r.ok + ' certificados agregados'}` : 'No se pudo subir', {err: !r.ok});
+    toast(r.ok ? (porMail() ? `${r.ok === 1 ? 'Certificado enviado' : r.ok + ' certificados enviados'} a RRHH por mail` : `${r.ok === 1 ? 'Certificado agregado' : r.ok + ' certificados agregados'}`) : (porMail() ? 'No se pudo enviar' : 'No se pudo subir'), {err: !r.ok});
     if (r.fallas.length) toast(r.fallas.join('; '), {err: true, ms: 15000});
     dialogoAdjuntos(novId, kind); pintarSuave();
   };
@@ -1401,7 +1430,7 @@ function vistaNuevaSolicitud(params) {
         <textarea id="fnObs" rows="2" placeholder="Ej.: trámite personal, turno médico…">${esc(F.observacion)}</textarea></div>
       <div id="fnAdjBox" class="hide" style="margin-bottom:16px">
         <label class="f" for="fnAdj">Certificado <span class="muted" style="font-weight:400">(PDF o foto, hasta 10 MB; si no lo tenés ahora, lo agregás después)</span></label>
-        <label class="adj-drop" for="fnAdj">${ICON.clip}<span><b>Adjuntar archivo o sacar foto</b><br><small>Solo lo ve Recursos Humanos</small></span></label>
+        <label class="adj-drop" for="fnAdj">${ICON.clip}<span><b>Adjuntar archivo o sacar foto</b><br><small>Solo lo ve Recursos Humanos${porMail() ? ': se le manda por mail y no queda guardado en la app' : ''}</small></span></label>
         <input type="file" id="fnAdj" accept="application/pdf,image/*" multiple class="vh"><ul id="fnAdjLista" class="adj-lista"></ul></div>
       <div id="fnAvisos" style="margin-bottom:14px"></div>
       <div id="fnPreview" class="preview" style="margin-bottom:12px"></div>
@@ -1450,9 +1479,9 @@ function vistaNuevaSolicitud(params) {
             p_horas: S.T[F.tipo].lleva_horas ? val.horas : null, p_observacion: (F.observacion || '').trim() || null})));
           let extra = '';
           if (F.archivos.length && S.T[F.tipo].admite_adjuntos) {
-            if (btn) btn.textContent = 'Subiendo certificado…';
+            if (btn) btn.textContent = porMail() ? 'Enviando certificado a RRHH…' : 'Subiendo certificado…';
             const r = await subirAdjuntos(s, F.archivos, 'sol');
-            if (r.fallas.length) toast('No se pudo subir: ' + r.fallas.join('; ') + '. Podés reintentar desde el botón del clip.', {err: true, ms: 15000});
+            if (r.fallas.length) toast((porMail() ? 'No se pudo enviar el certificado: ' : 'No se pudo subir: ') + r.fallas.join('; ') + '. Podés reintentar desde el botón del clip.', {err: true, ms: 15000});
             else extra = ' con el certificado';
           }
           toast(`Solicitud enviada${extra}. ${s.estado === 'pendiente_jefe' ? (s.etapa === 'director' ? 'Ahora la tiene que aprobar tu director.' : 'Ahora la tiene que aprobar tu coordinador.') : S.T[s.tipo]?.circuito === 'rrhh' ? 'Ahora la revisa Recursos Humanos; tu coordinador y tu director reciben un aviso.' : 'Ahora la revisa Recursos Humanos.'}`, {ms: 8000});
@@ -1640,8 +1669,8 @@ function vistaCargar(params) {
       montarFormNovedad(root, F, {
         onCambio: () => { ctx.innerHTML = contextoAgente(F); },
         onGuardado: g => {
-          toast(`Guardada: ${S.T[g.tipo].nombre} para ${agNombre(g.agente_id)}${g._adjOk ? `, con ${g._adjOk} ${g._adjOk === 1 ? 'adjunto' : 'adjuntos'}` : ''}`, {accion: 'Anular', onAccion: () => anularNovedad(g.id)});
-          if (g._adjFallas?.length) toast('No se pudo subir: ' + g._adjFallas.join('; ') + '. Podés reintentar desde el botón del clip.', {err: true, ms: 15000});
+          toast(`Guardada: ${S.T[g.tipo].nombre} para ${agNombre(g.agente_id)}${g._adjOk ? (porMail() ? `; ${g._adjOk === 1 ? 'certificado enviado' : g._adjOk + ' certificados enviados'} a RRHH por mail` : `, con ${g._adjOk} ${g._adjOk === 1 ? 'adjunto' : 'adjuntos'}`) : ''}`, {accion: 'Anular', onAccion: () => anularNovedad(g.id)});
+          if (g._adjFallas?.length) toast((porMail() ? 'No se pudo enviar el certificado: ' : 'No se pudo subir: ') + g._adjFallas.join('; ') + '. Podés reintentar desde el botón del clip.', {err: true, ms: 15000});
           ir('cargar', {agente: g.agente_id}); pintar();
         }
       });
