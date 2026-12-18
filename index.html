@@ -1286,7 +1286,7 @@ function dialogoAdjuntos(novId, kind = 'nov') {
         <div class="tx"><b>${esc(a.nombre)}</b><small>${tamTxt(a.tamano)}, ${esPorMail(a) ? 'enviado' : 'subido'} por ${esc((a.subido_por_email || '').split('@')[0])} el ${esc(D.stamp(a.subido_el))}</small>
           ${esPorMail(a) ? `<small>Enviado por mail a ${esc(a.enviado_a || 'RRHH')}: no queda guardado en la app.</small>` : ''}
           ${a.anulado ? `<small class="anu-txt">Anulado: ${esc(a.motivo_anulacion)} (${esc(a.anulado_por || '')})</small>` : ''}</div>
-        <div class="ac">${esPorMail(a) ? '' : `<button class="btn sm" data-ver="${a.id}">Ver</button><button class="btn sm" data-bajar="${a.id}" aria-label="Descargar">${ICON.descarga}</button>`}
+        
           ${puede ? (a.anulado ? `<button class="btn sm" data-res="${a.id}">Restaurar</button>` : `<button class="btn sm dan" data-anu="${a.id}">Anular</button>`) : ''}</div></li>`).join('')}</ul>`
       : '<p class="muted">Todavía no tiene certificados.</p>'}
     ${puede ? `<label class="adj-drop" for="dAdj" style="margin-top:12px">${ICON.clip}<span><b>${porMail() ? 'Enviar certificado a RRHH' : 'Agregar certificado'}</b><br><small>PDF o foto, hasta 10 MB${porMail() ? '. Se manda por mail y no queda guardado en la app' : ''}</small></span></label>
