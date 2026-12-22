@@ -514,6 +514,102 @@ table.cal td.d.fq::before{content:'';position:absolute;top:2px;left:2px;width:7p
   .mg-pie .btn{flex:1;justify-content:center}
   .g-filtros label.chk{padding-bottom:0}
 }
+
+/* ---------- Barra de filtros (igual en todas las pantallas) ---------- */
+.fbar{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;margin-bottom:14px}
+.fbar .fcampos{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-start}
+.fbar .fcampos>div{flex:1 1 132px;min-width:0;max-width:260px}
+.fbar .fcampos>div.busca{flex:2 1 220px;max-width:360px}
+.fbar .fcampos>.chk{flex:0 0 auto;min-height:36px;margin-top:25px}
+.fbar .fpie{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line2);font-size:13.5px;color:var(--ink2)}
+.fbar .fpie .btn.link{font-size:13.5px}
+.fbar select.act,.fbar input.act{border-color:var(--accent);background:var(--accentSoft)}
+
+/* ---------- Calendario unificado ---------- */
+.cnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cnav h1{font-size:26px;margin:0 8px 0 4px;font-weight:700;letter-spacing:-.01em;min-width:212px}
+.cnav .flecha{padding:7px 12px;font-size:18px;line-height:1}
+.cnav .der{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.cnav select{width:auto}
+.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.presets button{border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:6px 12px;cursor:pointer;font-weight:500;font-size:14px;color:var(--ink2)}
+.presets button:hover{border-color:var(--accent);color:var(--accent)}
+.presets button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.capas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.capa{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px 4px 9px;font-size:13.5px;cursor:pointer;color:var(--ink);min-height:30px}
+.capa i{width:11px;height:11px;border-radius:3px;background:var(--c);flex:none}
+.capa b{font-weight:600;color:var(--ink3);font-size:12.5px}
+.capa:hover{border-color:var(--ink3)}
+.capa.off{color:var(--ink3);background:#f4f6f8;text-decoration:line-through;text-decoration-color:#0004}
+.capa.off i{background:#fff;box-shadow:inset 0 0 0 1.5px #b9c2ce}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--line);gap:1px}
+.mcal .gh{background:#f6f8fa;font-size:12.5px;font-weight:600;color:var(--ink2);padding:7px 8px}
+.mcal .gx{background:#f6f8fa}
+.mcal .md{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:118px;padding:6px;border:0;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.mcal .md:hover{box-shadow:inset 0 0 0 2px #9db7da}
+.mcal .md:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mcal .md.we{background:var(--weekend)}
+.mcal .md.fe{background:var(--feriado)}.mcal .md.fe.nl{background:var(--nolab)}.mcal .md.fe.as{background:var(--asueto)}
+.mcal .md.hoy .num{background:var(--accent);color:#fff;border-radius:999px;padding:0 7px}
+.mcal .dn{display:flex;align-items:baseline;gap:6px;font-weight:600;font-size:13px;color:var(--ink2);min-width:0;margin-bottom:1px}
+.mcal .dn small{font-weight:500;font-size:11px;color:var(--warn);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;line-height:1.3;padding:2px 6px 2px 2px;border-radius:4px;background:color-mix(in srgb,var(--c) 13%,#fff);color:color-mix(in srgb,var(--c) 60%,#000);min-width:0}
+.ev i{font-style:normal;font-weight:700;font-size:10.5px;background:var(--c);color:#fff;border-radius:3px;padding:0 4px;flex:none}
+.ev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ev.yo{box-shadow:inset 0 0 0 1.5px var(--c);font-weight:700}
+.ev.com{background:#fff4ea;color:#8a3f06}
+.mas{font-size:11.5px;color:var(--accent);font-weight:600;padding-left:3px}
+.trn{font-size:11.5px;color:var(--ink3);margin-top:auto;padding-left:2px}
+.ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin:10px 2px 0;align-items:center}
+.ley span{display:inline-flex;gap:6px;align-items:center}
+.ley em{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;font-size:11px;font-weight:700}
+table.cal td.d.cg{background:#dbe7f7;color:#173c6c;font-weight:700}
+table.cal td.d.cf{background:#d8f0e8;color:#0b5c48;font-weight:700}
+table.cal td.d.ct{color:#8a94a3;font-size:11px}
+table.cal td.d.cc::before{content:'';position:absolute;top:0;right:0;border:4px solid transparent;border-top-color:#e07a1f;border-right-color:#e07a1f}
+table.cal td.d.on.gu::after{content:'';position:absolute;bottom:2px;right:2px;width:7px;height:7px;border-radius:50%;background:#1f4e8c;box-shadow:0 0 0 1.5px #fff}
+table.cal thead th.dh{cursor:pointer}
+table.cal thead th.dh:hover{color:var(--accent)}
+.tira{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;background:var(--accentSoft);color:var(--accent2);border-radius:var(--r2);padding:10px 14px;margin-bottom:14px;font-size:14px}
+.tira.alerta{background:var(--dangerSoft);color:var(--danger)}
+.tira a{font-weight:600;color:inherit}
+.tira .btn{margin-left:auto}
+
+/* ---------- Reglas ---------- */
+.reglas{display:flex;flex-direction:column;gap:18px;max-width:900px}
+.regla{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:6px 24px;align-items:center;padding:12px 0;border-top:1px solid var(--line2)}
+.regla:first-of-type{border-top:0}
+.regla b{font-weight:600}
+.regla p{margin:2px 0 0;font-size:13.5px;color:var(--ink2)}
+.regla .un{display:flex;align-items:center;gap:8px}
+.regla .un input{max-width:110px}
+.regla.camb{box-shadow:-4px 0 0 var(--panel),-7px 0 0 var(--accent)}
+.guardar-barra{position:sticky;bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:var(--r2);padding:10px 14px;box-shadow:0 8px 24px #0003;z-index:8}
+.guardar-barra span{flex:1 1 200px}
+.dias-sem{display:flex;gap:6px;flex-wrap:wrap}
+.dias-sem label{position:relative;cursor:pointer}
+.dias-sem input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.dias-sem span{display:block;border:1.5px solid var(--line);border-radius:var(--r);padding:7px 11px;font-size:14px;background:#fff}
+.dias-sem input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.dias-sem input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.opc{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.opc label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;border:1.5px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer}
+.opc label:has(input:checked){border-color:var(--accent);background:var(--accentSoft)}
+.opc input{margin-top:3px;accent-color:var(--accent)}
+.opc small{grid-column:2;color:var(--ink2);font-size:13px}
+@media (max-width:700px){
+  .cnav h1{font-size:21px;min-width:0;flex:1;white-space:nowrap}.cnav #cMes,.cnav .der>.btn{display:none}
+  .cnav .der{width:100%;margin:0}.cnav .der>*{flex:1}.cnav .seg a{flex:1;text-align:center}
+  .cnav .flecha{padding:8px 13px}
+  .fbar .fcampos>div,.fbar .fcampos>div.busca{flex:1 1 calc(50% - 6px);max-width:none}
+  .fbar .fcampos>div.busca{flex-basis:100%}
+  .capas{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-right:-14px;padding-right:14px}.capa{flex:none}
+  .presets button{flex:1 1 auto;padding:8px 10px}
+  .regla{grid-template-columns:1fr}
+  .tira .btn{margin-left:0;flex:1 1 100%;justify-content:center}
+  .gdia .ev{font-size:14px;padding:3px 8px 3px 3px}.gdia .ev i{font-size:12px;padding:1px 5px}.gdia .trn{font-size:13px}
+}
+@media (min-width:701px){table.t td.cab{min-width:170px}table.t.resp td.acc{text-align:right}}
 </style>
 </head>
 <body>
@@ -601,7 +697,7 @@ const ICON = {
 const S = {
   sb: null, session: null, me: null, booted: false,
   tipos: [], T: {}, agentes: [], A: {}, adj: new Map(), adjSol: new Map(), hayAdjuntos: false, feriados: new Map(), feClase: new Map(), novedades: [], cerrados: new Map(), copias: [],
-  crono: [], cronoF: new Map(), cronoAg: new Map(), hayCrono: false,
+  crono: [], cronoF: new Map(), cronoAg: new Map(), hayCrono: false, reglas: {}, fijas: [], comp: [], hayComp: false,
   solicitudes: [], haySolicitudes: false, areas: [], AR: {}, aprobadores: [], misAreas: new Set(), avisos: [],
   anio: store.get('anio', new Date().getFullYear()), cargadoEl: 0
 };
@@ -628,7 +724,7 @@ function traducirError(e) {
   if (/agentes_email_uq/.test(m)) return 'Ese email ya lo tiene otro agente.';
   if (/operadores_agente_uq/.test(m)) return 'Ese agente ya está vinculado a otra cuenta.';
   if (/aprobadores_pkey/.test(m)) return 'Esa persona ya es aprobadora de esa área.';
-  if (/Could not find the function|function .* does not exist/i.test(m)) return 'Falta actualizar la base: hay que volver a correr 01_esquema.sql en Supabase.';
+  if (/Could not find the function|function .* does not exist/i.test(m)) return 'Falta actualizar la base: hay que volver a correr los archivos .sql en Supabase, en orden.';
   if (/Failed to fetch|NetworkError|Load failed/.test(m)) return 'No hay conexión con el servidor. Revisá internet y probá de nuevo.';
   if (/JWT expired|invalid JWT/i.test(m)) return 'La sesión venció. Volvé a entrar.';
   return m.replace(/^ERROR:\s*/, '');
@@ -685,10 +781,11 @@ async function cargarDatos() {
     S.avisos = [];
     if (mias.size) { try { S.avisos = await q(S.sb.rpc('avisos_mi_area')); } catch (e) { console.warn('Avisos no disponibles:', e.message); } }
   } catch (e) { S.solicitudes = []; S.areas = []; S.AR = {}; S.aprobadores = []; S.misAreas = new Set(); S.haySolicitudes = false; console.warn('Solicitudes no disponibles:', e.message); }
+  await cargarComp();
   try { indexarCrono(await traerTodo('cronograma', 'id')); S.hayCrono = true; }
   catch (e) { indexarCrono([]); S.hayCrono = false; console.warn('Guardias no disponibles:', e.message); }
   S.cargadoEl = Date.now();
-  invalidar();
+  _cache = {};
 }
 // clases CSS de un día no hábil (feriado, día no laborable o asueto)
 const CLASE_DIA = {feriado: 'Feriado', no_laborable: 'Día no laborable', asueto: 'Asueto o receso'};
@@ -707,7 +804,7 @@ function efectoSaldo(n) {
   return t.efecto === 'suma' ? n.horas : t.efecto === 'resta' ? -n.horas : t.efecto === 'ajuste' ? n.horas : 0;
 }
 let _cache = {};
-function invalidar() { _cache = {}; }
+function invalidar() { _cache = {}; refrescarComp(); }
 // Totales del año por agente: { saldo, por: {EP:{horas,dias,cant}} }
 function totales(anio) {
   if (_cache['tot' + anio]) return _cache['tot' + anio];
@@ -735,7 +832,7 @@ function porDia(anio) {
   }
   return _cache['dia' + anio] = m;
 }
-const agNombre = id => S.A[id]?.apellido_nombre || '¿agente ' + id + '?';
+const agNombre = id => S.A[id] ? titulo(S.A[id].apellido_nombre) : '¿agente ' + id + '?';
 const pill = (cod, conNombre = true) => { const t = S.T[cod]; return `<span class="pill" style="--c:${esc(t?.color || '#888')}"><i>${esc(cod)}</i>${conNombre ? esc(t?.nombre || cod) : ''}</span>`; };
 const saldoCls = v => Math.abs(v) < 0.005 ? 'saldo-cero' : v > 0 ? 'saldo-pos' : 'saldo-neg';
 const fmtSaldo = v => (v > 0.005 ? '+' : '') + fmtH(v).replace('-', '−');
@@ -809,18 +906,20 @@ const VISTAS = [
   {id: 'mis', t: 'Mis solicitudes', i: 'solicitud', si: tieneMis},
   {id: 'mi-ficha', t: 'Mis saldos', i: 'saldo', si: () => esEmpleado() && !!miAgente()},
   {id: 'aprobar', t: 'Para aprobar', i: 'aprobar', si: esAprobador, n: () => pendJefe().length + avisosNuevos()},
-  {grp: 'Recursos Humanos', si: () => esPersonal() && tieneMis()},
-  {id: 'solicitudes', t: 'Solicitudes', i: 'bandeja', si: () => esPersonal() && S.haySolicitudes, n: () => pendRRHH().length},
+  {grp: 'Todos los días', si: esPersonal},
   {id: 'cargar', t: 'Cargar novedad', i: 'cargar', si: puedeCargar},
-  {id: 'tablero', t: 'Tablero', i: 'tablero', si: esPersonal},
+  {id: 'solicitudes', t: 'Solicitudes', i: 'bandeja', si: () => esPersonal() && S.haySolicitudes, n: () => pendRRHH().length},
+  {id: 'calendario', t: 'Calendario', i: 'cal', si: () => esPersonal() || S.hayCrono},
+  {id: 'compensaciones', t: 'Compensaciones', i: 'guardia', si: () => S.hayComp && (esPersonal() || esAprobador() || !!miAgente()), n: () => compAlertas().length},
   {id: 'novedades', t: 'Novedades', i: 'lista', si: esPersonal},
-  {id: 'calendario', t: 'Calendario', i: 'cal', si: esPersonal},
+  {grp: 'Control', si: esPersonal},
+  {id: 'tablero', t: 'Tablero', i: 'tablero', si: esPersonal},
   {id: 'saldos', t: 'Saldos y topes', i: 'saldo', si: esPersonal},
   {id: 'anual', t: 'Resumen anual', i: 'anual', si: esPersonal},
   {id: 'agentes', t: 'Agentes', i: 'personas', si: esPersonal},
-  {id: 'guardias', t: 'Guardias y turnos', i: 'guardia', si: () => S.hayCrono},
   {id: 'feriados', t: 'Feriados y días no hábiles', i: 'feriado'},
   {grp: 'Administración', si: esAdmin},
+  {id: 'admin/reglas', t: 'Reglas y criterios', si: esAdmin},
   {id: 'admin/areas', t: 'Áreas y aprobadores', si: () => esAdmin() && S.haySolicitudes},
   {id: 'admin/operadores', t: 'Usuarios', si: esAdmin},
   {id: 'admin/tipos', t: 'Tipos de novedad', si: esAdmin},
@@ -839,7 +938,7 @@ const ir = (path, params) => { location.hash = '#/' + path + (params ? '?' + new
 
 function aniosDisponibles() {
   const s = new Set([new Date().getFullYear(), S.anio]);
-  S.novedades.forEach(n => s.add(n.anio));
+  S.novedades.forEach(n => s.add(n.anio)); S.crono.forEach(c => s.add(+c.fecha.slice(0, 4)));
   return [...s].sort((a, b) => b - a);
 }
 function pintarSide() {
@@ -856,7 +955,8 @@ function pintarSide() {
     <div class="yo"><b title="${esc(yo.email)}">${esc(yo.nombre || yo.email)}</b>
       <span>${ROLES[yo.rol] || yo.rol}${esAprobador() ? ' · aprueba solicitudes' : ''}</span>
       <div class="acc"><button id="btnPass">Cambiar contraseña</button><button id="btnSalir">Salir</button></div></div>`;
-  $('#selAnio').onchange = e => { S.anio = +e.target.value; store.set('anio', S.anio); pintar(); };
+  $('#selAnio').onchange = e => { S.anio = +e.target.value; store.set('anio', S.anio); const u = ruta(), mm = (u.params.get('mes') || '').match(/^\d{4}-(\d{2})$/);
+    if (u.path === 'calendario' && mm) { u.params.set('mes', `${S.anio}-${mm[1]}`); location.hash = '#/calendario?' + u.params; } else pintar(); };
   $('#btnSalir').onclick = async () => { await S.sb.auth.signOut(); location.hash = ''; };
   $('#btnPass').onclick = cambiarPassword;
   $$('#side nav a').forEach(a => a.onclick = () => menu(false));
@@ -865,7 +965,7 @@ function pintarSide() {
   $('#tbMenu').onclick = () => menu(true);
   const tabs = !esPersonal()
     ? [['mis', 'Solicitudes', 'solicitud'], ['mis/nueva', 'Pedir', 'cargar']].filter(() => tieneMis())
-        .concat(miAgente() ? [['mi-ficha', 'Saldos', 'saldo']] : [], esAprobador() ? [['aprobar', 'Aprobar', 'aprobar', pendJefe().length + avisosNuevos()]] : [], S.hayCrono ? [['guardias', 'Guardias', 'guardia']] : [], [['feriados', 'Feriados', 'feriado']])
+        .concat(miAgente() ? [['mi-ficha', 'Saldos', 'saldo']] : [], esAprobador() ? [['aprobar', 'Aprobar', 'aprobar', pendJefe().length + avisosNuevos()]] : [], S.hayCrono ? [['calendario', 'Calendario', 'cal']] : [], S.hayComp && miAgente() ? [['compensaciones', 'Compens.', 'guardia', compAlertas().length]] : [], [['feriados', 'Feriados', 'feriado']])
     : (puedeCargar() ? [['cargar', 'Cargar', 'cargar']] : [['tablero', 'Tablero', 'tablero']])
         .concat(S.haySolicitudes ? [['solicitudes', 'Solicitudes', 'bandeja', pendRRHH().length]] : [], [['novedades', 'Lista', 'lista'], ['calendario', 'Calendario', 'cal']]);
   $('#tabs').classList.remove('hide');
@@ -887,8 +987,8 @@ function bannerCopia() {
 }
 function pintar() {
   if (!S.me) return;
-  pintarSide();
   const {path, params} = ruta();
+  pintarSide();
   const main = $('#main');
   const [base, sub] = path.split('/');
   let html;
@@ -899,12 +999,14 @@ function pintar() {
     else if (base === 'aprobar' && esAprobador()) html = vistaAprobar(params);
     else if (base === 'solicitudes' && esPersonal() && S.haySolicitudes) html = vistaSolicitudes(params);
     else if (base === 'feriados') html = vistaFeriados(params);
-    else if (base === 'guardias') html = sub === 'importar' ? vistaGuardiasImportar(params) : vistaGuardias(params);
+    else if (base === 'guardias' && sub === 'importar') html = vistaGuardiasImportar(params);
+    else if (base === 'guardias') { location.replace('#/calendario?vista=mes'); return; }
+    else if (base === 'calendario' && (esPersonal() || S.hayCrono)) html = vistaCalendario(params);
+    else if (base === 'compensaciones' && S.hayComp && (esPersonal() || esAprobador() || miAgente())) html = vistaCompensaciones(params);
     else if (base === 'agente' && (esPersonal() || +sub === miAgente())) html = vistaFicha(+sub);
     else if (!esPersonal()) html = null;
     else if (base === 'tablero') html = vistaTablero(params);
     else if (base === 'novedades') html = vistaNovedades(params);
-    else if (base === 'calendario') html = vistaCalendario(params);
     else if (base === 'saldos') html = vistaSaldos(params);
     else if (base === 'anual') html = vistaAnual(params);
     else if (base === 'agentes') html = vistaAgentes(params);
@@ -983,7 +1085,7 @@ function montarFormNovedad(root, F, {onCambio, onGuardado} = {}) {
     const base = S.agentes.filter(a => a.activo || a.id === F.agente_id);
     opciones = (qv ? base.filter(a => norm(a.apellido_nombre + ' ' + a.cod + ' ' + (a.legajo || '')).includes(qv)) : base).slice(0, 60);
     act = 0;
-    list.innerHTML = opciones.length ? opciones.map((a, i) => `<li role="option" data-i="${i}" class="${i === act ? 'act' : ''}">${esc(a.apellido_nombre)}<small>${esc(a.cod)}${a.legajo ? ' · leg. ' + esc(a.legajo) : ''}</small></li>`).join('')
+    list.innerHTML = opciones.length ? opciones.map((a, i) => `<li role="option" data-i="${i}" class="${i === act ? 'act' : ''}">${esc(titulo(a.apellido_nombre))}<small>${esc(a.cod)}${a.legajo ? ' · leg. ' + esc(a.legajo) : ''}</small></li>`).join('')
       : `<li class="muted">No hay agentes con «${esc(inp.value)}»</li>`;
     list.classList.remove('hide'); inp.setAttribute('aria-expanded', 'true');
   };
@@ -1124,11 +1226,18 @@ function validarNovedad(F) {
       if (usado + suma > +t.tope_anual) avisos.push(`Supera el tope anual de ${esc(t.nombre)}: con esta carga quedaría en ${fmtN(usado + suma)}${u} de ${fmtN(t.tope_anual)}${u}.`);
     }
   }
+  let aFavor = '';
+  if (a && t?.codigo === 'CG' && S.hayComp && !F.editId && dias && F.desde >= (regla('comp_desde') || '') && !errores.length) {
+    const hay = compLibres(a.id, F.hasta), ya = ruta().path !== 'mis/nueva' ? 0 : S.solicitudes.filter(s => s.agente_id === a.id && s.tipo === 'CG' && solPendiente(s)).reduce((n, s) => n + diasContados(s).length, 0);   // lo pedido y pendiente solo descuenta al pedir
+    const exige = String(regla('comp_exige_saldo')) !== 'false', falta = dias > hay.length - ya;
+    const txt = hay.length ? `Días de compensación a favor para esa fecha: <b>${hay.length}</b>${ya ? ` (${ya} ya ${ya === 1 ? 'pedido' : 'pedidos'})` : ''}.` : 'No hay días de compensación a favor para esa fecha.';
+    if (falta && exige) errores.push(`<span>${txt}</span>`); else if (falta) avisos.push(`<span>${txt}</span>`); else aFavor = ' ' + txt;
+  }
   let resumen = '';
   if (a && t && F.desde && F.hasta && F.hasta >= F.desde) {
-    resumen = `<b>${esc(t.nombre)}</b> para <b>${esc(a.apellido_nombre)}</b>, ${F.desde === F.hasta ? 'el ' + D.largo(F.desde) : `del ${D.largo(F.desde, false)} al ${D.largo(F.hasta)}`}`
+    resumen = `<b>${esc(t.nombre)}</b> para <b>${esc(titulo(a.apellido_nombre))}</b>, ${F.desde === F.hasta ? 'el ' + D.largo(F.desde) : `del ${D.largo(F.desde, false)} al ${D.largo(F.hasta)}`}`
       + (dias != null ? ` (${dias} ${t.solo_habiles ? (dias === 1 ? 'día hábil' : 'días hábiles') : (dias === 1 ? 'día' : 'días')})` : '')
-      + (t.lleva_horas && horas != null && !isNaN(horas) ? `, <b>${esc(hmin(horas))}</b>` : '') + '.';
+      + (t.lleva_horas && horas != null && !isNaN(horas) ? `, <b>${esc(hmin(horas))}</b>` : '') + '.' + aFavor;
   }
   const ok = !errores.length && !!a && !!t && !!F.desde && !!F.hasta && (!t.lleva_horas || (horas != null && !isNaN(horas)));
   if (!a) pendientes.unshift('Falta elegir el agente.');
@@ -1390,8 +1499,8 @@ function vistaMis(params) {
   const pend = mias.filter(solPendiente), resto = mias.filter(s => !solPendiente(s));
   const a = S.A[ag], ap = aprobadoresDe(ag);
   return {
-    html: encabezado('Mis solicitudes', 'Pedí artículos, vacaciones, compensación de horas o licencias por enfermedad, y seguí en qué paso está cada pedido.',
-      `<a class="btn pri big" href="#/mis/nueva">${ICON.cargar}Nueva solicitud</a><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
+    html: encabezado('Mis solicitudes', 'Pedí artículos, vacaciones, compensaciones o licencias por enfermedad, y seguí en qué paso está cada pedido.',
+      `<a class="btn pri big" href="#/mis/nueva">${ICON.cargar}Nueva solicitud</a><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + cardComp(ag, true) + `
       <div class="msg info" style="margin-bottom:16px"><div>${a.area_id ? `Tu área: <b>${esc(areaTxt(a.area_id))}</b>. ` : 'Todavía no tenés un área asignada. '}${ap.length ? circuitoTxt({circuito: 'jefe'}, ag).replace('Primero la aprueba', 'Tus pedidos los aprueba primero').replace(/^La aprueba/, 'Tus pedidos los aprueba') : 'Tus pedidos van directo a Recursos Humanos.'} Las licencias por enfermedad van directo a RRHH, con un aviso a tu coordinador y a tu director.</div></div>
       ${pend.length ? `<h2 style="font-size:17px;margin:0 0 10px">En trámite</h2>${listaSols(pend, s => ({agente: false, acciones: `<button class="btn sm dan" data-cancelar="${s.id}">Cancelar</button>`}))}` : ''}
       <h2 style="font-size:17px;margin:${pend.length ? '24px' : '0'} 0 10px">${pend.length ? 'Anteriores' : 'Tus solicitudes'}</h2>
@@ -1568,7 +1677,7 @@ function decidirSol(id, aprueba, quien) {
 /* ---------- Bandeja de RRHH ---------- */
 function vistaSolicitudes(params) {
   const est = params.get('estado') || 'pendiente_rrhh';
-  const st = {txt: params.get('q') || ''};
+  const st = {txt: params.get('q') || '', area: params.get('area') || '', tipo: params.get('tipo') || ''};
   const y = +S.anio;
   const enAnio = s => solPendiente(s) || s.anio === y;
   const GR = [['pendiente_rrhh', 'Para confirmar'], ['pendiente_jefe', 'Esperan aprobación'], ['aprobada', 'Aprobadas'], ['rechazada', 'Rechazadas'], ['cancelada', 'Canceladas'], ['todas', 'Todas']];
@@ -1579,22 +1688,30 @@ function vistaSolicitudes(params) {
   return {
     html: encabezado('Solicitudes', `Pedidos de los empleados. Al confirmar, la novedad se carga sola${S.hayAdjuntos ? ' con su certificado' : ''}. Pendientes de todos los años; el resto, de ${y}.`,
       `<button class="btn" id="expSol">${ICON.descarga}Descargar Excel</button><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
-      <div class="tabs-est">${GR.map(([k, n]) => `<a href="#/solicitudes?estado=${k}" class="${est === k ? 'on' : ''}">${n}<b>${cuenta(k)}</b></a>`).join('')}</div>
-      <div style="max-width:360px;margin-bottom:12px"><input type="search" id="sTxt" placeholder="Buscar agente, tipo o comentario…" value="${esc(st.txt)}"></div>
+      <div class="tabs-est">${GR.map(([k, n]) => `<a href="#/solicitudes?${new URLSearchParams(Object.entries({estado: k, q: st.txt, area: st.area, tipo: st.tipo}).filter(([, v]) => v))}" class="${est === k ? 'on' : ''}">${n}<b>${cuenta(k)}</b></a>`).join('')}</div>
+      <div class="fbar"><div class="fcampos"><div class="busca"><label class="f" for="sTxt">Buscar</label><input type="search" id="sTxt" placeholder="Persona o comentario" value="${esc(st.txt)}"></div>${selArea('sArea', st.area)}
+        <div><label class="f" for="sTipo">Tipo</label><select id="sTipo"><option value="">Todos</option>${S.tipos.filter(t => t.solicitable || S.solicitudes.some(s => s.tipo === t.codigo)).map(t => `<option value="${esc(t.codigo)}" ${st.tipo === t.codigo ? 'selected' : ''}>${esc(t.nombre)}</option>`).join('')}</select></div></div>${fpie()}</div>
       <div id="sL"></div>`,
     mount(root) {
       const filtrar = () => {
         const qv = norm(st.txt);
-        const f = S.solicitudes.filter(s => enAnio(s) && (est === 'todas' || s.estado === est)
+        const f = S.solicitudes.filter(s => enAnio(s) && (est === 'todas' || s.estado === est) && enArea(s.agente_id, st.area) && (!st.tipo || s.tipo === st.tipo)
           && (!qv || norm(agNombre(s.agente_id) + ' ' + s.tipo + ' ' + (S.T[s.tipo]?.nombre || '') + ' ' + (s.observacion || '')).includes(qv)))
           .sort((a, b) => solPendiente(a) ? a.desde.localeCompare(b.desde) || a.id - b.id : b.id - a.id);
         $('#sL', root).innerHTML = f.length ? listaSols(f.slice(0, 300), s => ({acciones: acciones(s)}))
           : `<div class="card empty"><b>${est === 'pendiente_rrhh' ? 'No hay solicitudes para confirmar' : 'No hay solicitudes en este grupo'}</b></div>`;
+        pintarPie(root, deTantos(f.length, cuenta(est), 'solicitud', 'solicitudes') + '.', st.txt || st.area || st.tipo);
+        $$('.tabs-est a', root).forEach(a => { const u = new URLSearchParams(a.hash.split('?')[1]); [['q', st.txt], ['area', st.area], ['tipo', st.tipo]].forEach(([k, v]) => v ? u.set(k, v) : u.delete(k)); a.hash = '#/solicitudes?' + u; });
+        urlFiltros('solicitudes', {estado: est, q: st.txt, area: st.area, tipo: st.tipo});
         $$('[data-conf]', root).forEach(b => b.onclick = () => confirmarSolicitud(+b.dataset.conf));
         $$('[data-rech]', root).forEach(b => b.onclick = () => decidirSol(+b.dataset.rech, false, 'rrhh'));
         return f;
       };
       $('#sTxt', root).oninput = e => { st.txt = e.target.value; filtrar(); };
+      const sA = $('#sArea', root), sT = $('#sTipo', root);
+      if (sA) sA.onchange = () => { st.area = sA.value; filtrar(); };
+      sT.onchange = () => { st.tipo = sT.value; filtrar(); };
+      $('[data-limpiar]', root).onclick = () => { st.txt = st.area = st.tipo = ''; $('#sTxt', root).value = ''; sT.value = ''; if (sA) sA.value = ''; filtrar(); };
       $('#rec', root).onclick = recargar;
       $('#expSol', root).onclick = () => descargarXLSX(`Solicitudes ${y}.xlsx`, [['Solicitudes', filtrar().map(filaSol)]]);
       filtrar();
@@ -1656,7 +1773,7 @@ function vistaCargar(params) {
   if (F.agente_id && !S.A[F.agente_id]) F.agente_id = null;
   const mias = S.novedades.filter(n => n.origen === 'app').sort((a, b) => b.id - a.id).slice(0, 8);
   return {
-    html: encabezado('Cargar novedad', 'Una fila por novedad: el agente, qué tipo es y desde cuándo hasta cuándo. Los saldos, topes y el calendario se calculan solos.') + bannerCopia()
+    html: encabezado('Cargar novedad', 'Una fila por novedad: el agente, qué tipo es y desde cuándo hasta cuándo. Los saldos, topes y el calendario se calculan solos.') + bannerCopia() + bannerComp()
       + (pendRRHH().length ? `<div class="msg info banner"><div>Hay <b>${pendRRHH().length}</b> ${pendRRHH().length === 1 ? 'solicitud' : 'solicitudes'} de empleados para confirmar. <a href="#/solicitudes">Ver solicitudes</a></div></div>` : '') + `
     <div class="grid2">
       <div class="card">${formNovedad(F)}</div>
@@ -1687,7 +1804,7 @@ function contextoAgente(F) {
   const ym = (F.desde || D.hoy()).slice(0, 7);
   const meses = [ym]; if (F.hasta && F.hasta.slice(0, 7) !== ym && F.hasta.slice(0, 4) === ym.slice(0, 4)) meses.push(F.hasta.slice(0, 7));
   return `<div class="card">
-    <h2 style="display:flex;justify-content:space-between;gap:10px">${esc(a.apellido_nombre)} <a class="small" href="#/agente/${a.id}" style="font-weight:400">Ver ficha</a></h2>
+    <h2 style="display:flex;justify-content:space-between;gap:10px">${esc(titulo(a.apellido_nombre))} <a class="small" href="#/agente/${a.id}" style="font-weight:400">Ver ficha</a></h2>
     <div class="kpis" style="margin-bottom:16px">
       <div class="kpi"><div class="l">Saldo de horas a compensar ${anio}</div><div class="n ${saldoCls(tot.saldo)}">${fmtSaldo(tot.saldo)}</div><div class="s">${esc(hmin(tot.saldo))}</div></div>
       ${kp}</div>
@@ -1732,18 +1849,6 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-dia][data-ag]'); if (!s) return;
   verDia(+s.dataset.ag, s.dataset.dia);
 });
-function verDia(agId, iso) {
-  const evs = (porDia(+iso.slice(0, 4)).get(agId)?.get(iso) || []);
-  const filas = evs.map(e => e.n);
-  const d = dialogo({titulo: `${agNombre(agId)}, ${D.largo(iso)}`, ancho: '720px',
-    cuerpo: (S.feriados.has(iso) ? `<div class="msg info" style="margin-bottom:12px">${esc(feTxt(iso))}</div>` : '') +
-      (() => { const cr = S.cronoAg.get(agId)?.get(iso) || [], g = guardiasDia(iso, cr)[0], f = cr.find(c => c.clase === 'franco');
-        return g || f ? `<div class="msg info" style="margin-bottom:12px"><div>${g ? `Guardia ${esc(g.horario)} (${fmtH(g.horas)}). Compensa ${esc(compensaTxt(g)) || '—'}.` : ''}${f ? `${g ? '<br>' : ''}Franco fijo${f.fecha_guardia ? ` por la guardia del ${esc(D.largo(f.fecha_guardia))}` : ''}.` : ''} <a href="#/guardias?mes=${iso.slice(0, 7)}" data-cerrar>Ver guardias</a></div></div>` : ''; })() +
-      (filas.length ? tablaNovedades(filas, {sinAgente: true}) : '<p class="muted">Sin novedades este día.</p>'),
-    botones: (puedeCargar() && !anioCerrado(+iso.slice(0, 4)) ? `<a class="btn pri" href="#/cargar?agente=${agId}&desde=${iso}" id="dlgCargar">Cargar novedad este día</a>` : '') + '<button class="btn" data-cerrar>Cerrar</button>'});
-  const c = $('#dlgCargar', d); if (c) c.onclick = () => d.close();
-}
-
 /* =====================================================================
    Vista: Novedades (lista)
    ===================================================================== */
@@ -1756,41 +1861,45 @@ function tablaNovedades(filas, {compacta = false, sinAgente = false} = {}) {
       <td class="nowrap">${esc(periodoTxt(n))}</td>
       <td class="num nowrap">${esc(cantidadTxt(n))}</td>
       ${compacta ? '' : `<td class="${n.observacion || n.anulada ? '' : 'solo-pc'}">${esc(n.observacion || '')}${n.anulada ? `<div class="small keep" style="color:var(--danger);text-decoration:none">Anulada: ${esc(n.motivo_anulacion)} (${esc(n.anulada_por || '')}, ${esc(D.stamp(n.anulada_el))})</div>` : ''}</td>`}
-      <td class="small muted nowrap" title="${esc(n.cargado_por_email || '')}">${esc((n.cargado_por_email || '').split('@')[0])}<br class="solo-pc"> ${esc(D.stamp(n.cargado_el))}</td>
+      <td class="small muted nowrap" title="${esc((n.cargado_por_email || '') + ', ' + D.stamp(n.cargado_el))}">${esc((n.cargado_por_email || '').split('@')[0])}<br class="solo-pc"> ${esc(D.stamp(n.cargado_el).split(' ')[0])}</td>
       <td class="keep nowrap acc">${accionesNovedad(n)}</td></tr>`).join('')}
     </tbody></table></div>`;
 }
 function vistaNovedades(params) {
-  const st = {txt: params.get('q') || '', tipo: params.get('tipo') || '', mes: params.get('mes') || '', anuladas: params.get('anuladas') === '1', cert: params.get('cert') || ''};
+  const st = {q: params.get('q') || '', area: params.get('area') || '', tipo: params.get('tipo') || '', mes: params.get('mes') || '', cert: params.get('cert') || '', orig: params.get('orig') || '', anuladas: params.get('anuladas') || ''};
   const base = S.novedades.filter(n => n.anio === +S.anio);
+  const ORIG = {app: 'Cargadas a mano', solicitud: 'Por solicitud', guardia: 'Solo francos automáticos', importacion: 'Importadas', cierre: 'Por cierre de año'};
+  const origs = Object.keys(ORIG).filter(o => base.some(n => n.origen === o));
+  const cert = n => { const k = (S.adj.get(n.id) || []).filter(a => !a.anulado).length; return st.cert === 'con' ? k > 0 : k === 0 && S.T[n.tipo]?.admite_adjuntos; };
+  const op = (v, t, sel) => `<option value="${esc(v)}" ${sel === v ? 'selected' : ''}>${esc(t)}</option>`;
   return {
-    html: encabezado(`Novedades ${S.anio}`, 'Todas las cargas del año. Lo anulado no se borra: aparece tachado si activás «Ver anuladas».',
+    html: encabezado(`Novedades ${S.anio}`, 'Todas las cargas del año. Lo anulado no se borra: se ve tachado al elegirlo en «Estado».',
       `<button class="btn" id="expNov">${ICON.descarga}Descargar Excel</button><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
-      <div class="card" style="padding:14px;margin-bottom:14px"><div class="row" style="align-items:flex-end">
-        <div style="flex:2 1 240px"><label class="f" for="fTxt">Buscar</label><input type="search" id="fTxt" placeholder="Agente, código, observación…" value="${esc(st.txt)}"></div>
-        <div><label class="f" for="fTipo">Tipo</label><select id="fTipo"><option value="">Todos</option>${S.tipos.map(t => `<option value="${esc(t.codigo)}" ${st.tipo === t.codigo ? 'selected' : ''}>${esc(t.codigo)}: ${esc(t.nombre)}</option>`).join('')}</select></div>
-        <div><label class="f" for="fMes">Mes</label><select id="fMes"><option value="">Todo el año</option>${MESES.map((m, i) => `<option value="${i + 1}" ${+st.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
-        ${S.hayAdjuntos ? `<div><label class="f" for="fCert">Certificado</label><select id="fCert"><option value="">Todos</option><option value="con" ${st.cert === 'con' ? 'selected' : ''}>Con certificado</option><option value="sin" ${st.cert === 'sin' ? 'selected' : ''}>Sin certificado (tipos que lo admiten)</option></select></div>` : ''}
-        <div style="flex:0 0 auto;padding-bottom:8px"><label class="chk"><input type="checkbox" id="fAnu" ${st.anuladas ? 'checked' : ''}>Ver anuladas (${base.filter(n => n.anulada).length})</label></div>
-      </div></div><div id="lista"></div>`,
+      <div class="fbar"><div class="fcampos">
+        <div class="busca"><label class="f" for="f_q">Buscar</label><input type="search" id="f_q" placeholder="Persona, código u observación" value="${esc(st.q)}"></div>
+        ${selArea('f_area', st.area)}
+        <div><label class="f" for="f_tipo">Tipo</label><select id="f_tipo"><option value="">Todos</option>${S.tipos.map(t => op(t.codigo, `${t.nombre} (${t.codigo})`, st.tipo)).join('')}</select></div>
+        <div><label class="f" for="f_mes">Mes</label><select id="f_mes"><option value="">Todo el año</option>${MESES.map((m, i) => op(String(i + 1), cap(m), st.mes)).join('')}</select></div>
+        ${S.hayAdjuntos ? `<div><label class="f" for="f_cert">Certificado</label><select id="f_cert"><option value="">Todos</option>${op('con', 'Con certificado', st.cert)}${op('sin', 'Falta el certificado', st.cert)}</select></div>` : ''}
+        ${origs.length > 1 ? `<div><label class="f" for="f_orig">Cómo se cargó</label><select id="f_orig">${origs.includes('guardia') ? `<option value="">Sin francos automáticos</option>${op('todas', 'Todas', st.orig)}` : '<option value="">Todas</option>'}${origs.map(o => op(o, ORIG[o], st.orig)).join('')}</select></div>` : ''}
+        <div><label class="f" for="f_anuladas">Estado</label><select id="f_anuladas"><option value="">Vigentes</option>${op('1', 'Vigentes y anuladas', st.anuladas)}${op('solo', 'Solo anuladas', st.anuladas)}</select></div>
+      </div>${fpie()}</div><div id="lista"></div>`,
     mount(root) {
       const filtrar = () => {
-        const qv = norm(st.txt);
-        let f = base.filter(n => (st.anuladas || !n.anulada) && (!st.tipo || n.tipo === st.tipo)
-          && (!st.mes || (+n.desde.slice(5, 7) <= +st.mes && +n.hasta.slice(5, 7) >= +st.mes))
-          && (!qv || norm(agNombre(n.agente_id) + ' ' + (S.A[n.agente_id]?.cod || '') + ' ' + (n.observacion || '')).includes(qv))
-          && (!st.cert || (() => { const k = (S.adj.get(n.id) || []).filter(a => !a.anulado).length; return st.cert === 'con' ? k > 0 : (k === 0 && S.T[n.tipo]?.admite_adjuntos); })()));
+        const qv = norm(st.q).split(/\s+/).filter(Boolean);
+        const f = base.filter(n => (st.anuladas === '1' || (st.anuladas === 'solo') === !!n.anulada) && (!st.tipo || n.tipo === st.tipo) && (st.orig ? st.orig === 'todas' || n.origen === st.orig : n.origen !== 'guardia') && enArea(n.agente_id, st.area)
+          && (!st.mes || (+n.desde.slice(5, 7) <= +st.mes && +n.hasta.slice(5, 7) >= +st.mes)) && (!st.cert || cert(n))
+          && qv.every(w => norm(agNombre(n.agente_id) + ' ' + (S.A[n.agente_id]?.cod || '') + ' ' + (n.observacion || '')).includes(w)));
         f.sort((a, b) => b.desde.localeCompare(a.desde) || b.id - a.id);
-        $('#lista', root).innerHTML = f.length ? `<p class="small muted" style="margin:0 0 8px">${f.length} ${f.length === 1 ? 'novedad' : 'novedades'}</p>` + tablaNovedades(f)
+        $('#lista', root).innerHTML = f.length ? tablaNovedades(f.slice(0, 400)) + (f.length > 400 ? '<p class="small muted">Se muestran las 400 más recientes. Usá los filtros para ver el resto, o descargá el Excel.</p>' : '')
           : `<div class="card empty"><b>No hay novedades con estos filtros</b>${puedeCargar() ? '<a href="#/cargar">Cargar una novedad</a>' : ''}</div>`;
-        history.replaceState(null, '', '#/novedades?' + new URLSearchParams(Object.entries({q: st.txt, tipo: st.tipo, mes: st.mes, anuladas: st.anuladas ? '1' : '', cert: st.cert}).filter(([, v]) => v)));
+        const dd = f.reduce((s, n) => s + diasContados(n).length, 0), hh = f.reduce((s, n) => s + (n.horas || 0), 0);
+        pintarPie(root, `${deTantos(f.length, base.length, 'novedad', 'novedades')}${f.length ? `: ${fmtN(dd)} ${dd === 1 ? 'día' : 'días'}${st.tipo && hh ? `, ${fmtH(hh)}` : ''}` : ''}.`, Object.values(st).some(Boolean));
+        urlFiltros('novedades', st);
         return f;
       };
-      $('#fTxt', root).oninput = e => { st.txt = e.target.value; filtrar(); };
-      $('#fTipo', root).onchange = e => { st.tipo = e.target.value; filtrar(); };
-      $('#fMes', root).onchange = e => { st.mes = e.target.value; filtrar(); };
-      $('#fAnu', root).onchange = e => { st.anuladas = e.target.checked; filtrar(); };
-      const fc = $('#fCert', root); if (fc) fc.onchange = e => { st.cert = e.target.value; filtrar(); };
+      Object.keys(st).forEach(k => { const e = $('#f_' + k, root); if (e) e.oninput = () => { st[k] = e.value.trim(); filtrar(); }; });
+      $('[data-limpiar]', root).onclick = () => { Object.keys(st).forEach(k => { st[k] = ''; const e = $('#f_' + k, root); if (e) e.value = ''; }); filtrar(); };
       $('#rec', root).onclick = recargar;
       $('#expNov', root).onclick = () => descargarXLSX(`Novedades ${S.anio}.xlsx`, [['Novedades', filtrar().map(filaExport)]]);
       filtrar();
@@ -1807,81 +1916,495 @@ function filaExport(n) {
 }
 
 /* =====================================================================
-   Vista: Calendario mensual (la grilla de colores)
+   Filtros comunes: por área, contador de resultados y «Limpiar filtros»
    ===================================================================== */
+const hayAreas = () => S.haySolicitudes && S.areas.length > 0;
+function selArea(id, v = '') {
+  if (!hayAreas()) return '';
+  const op = (a, sangria) => `<option value="${a.id}" ${String(v) === String(a.id) ? 'selected' : ''}>${sangria ? '&nbsp;&nbsp;&nbsp;' : ''}${esc(a.nombre)}</option>`;
+  return `<div><label class="f" for="${id}">Área</label><select id="${id}" class="${v ? 'act' : ''}"><option value="">Todas</option>${S.areas.filter(a => !a.padre_id).map(d => op(d) + S.areas.filter(a => a.padre_id === d.id).map(a => op(a, true)).join('')).join('')}<option value="sin" ${v === 'sin' ? 'selected' : ''}>Sin área asignada</option></select></div>`;
+}
+function enArea(agId, v) {
+  if (!v) return true;
+  const ar = S.A[agId]?.area_id;
+  return v === 'sin' ? !ar : ar === +v || S.AR[ar]?.padre_id === +v;
+}
+const urlFiltros = (path, o) => history.replaceState(null, '', '#/' + path + (Object.values(o).some(Boolean) ? '?' + new URLSearchParams(Object.entries(o).filter(([, v]) => v)) : ''));
+const fpie = () => '<div class="fpie"><span data-cuenta></span><button type="button" class="btn link hide" data-limpiar>Limpiar filtros</button></div>';
+function pintarPie(root, txt, hayFiltros) {
+  const c = $('[data-cuenta]', root); if (c) c.innerHTML = txt;
+  $('[data-limpiar]', root)?.classList.toggle('hide', !hayFiltros);
+  $$('.fbar select, .fbar input[type=search]', root).forEach(e => e.classList.toggle('act', !!e.value && !e.dataset.neutro));
+}
+const deTantos = (n, tot, uno, varios) => n === tot ? `<b>${n}</b> ${n === 1 ? uno : varios}` : `<b>${n}</b> de ${tot} ${varios}`;
+
+/* =====================================================================
+   Reglas, guardias fijas y compensaciones: datos
+   ===================================================================== */
+const DIAS_SEM = ['', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const isoDow = iso => D.dow(iso) || 7;
+const regla = k => S.reglas[k]?.valor;
+const guardiaFija = ag => S.fijas.find(f => f.agente_id === ag && f.activo) || null;
+const lista = (xs, y = 'y') => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ` ${y} ` + xs[xs.length - 1];
+async function cargarComp() {
+  try {
+    const [r, f, c] = await Promise.all([traerTodo('reglas', 'codigo'), traerTodo('guardias_fijas', 'id'), traerTodo('compensaciones_ver', 'id')]);
+    S.reglas = Object.fromEntries(r.map(x => [x.codigo, x])); S.fijas = f; S.comp = c; S.hayComp = true;
+  } catch (e) { S.reglas = {}; S.fijas = []; S.comp = []; S.hayComp = false; console.warn('Compensaciones no disponibles:', e.message); }
+}
+// Después de cargar, editar o anular una compensación la base ya recalculó los días: se traen de nuevo
+let _tComp = null;
+function refrescarComp() {
+  if (!S.hayComp || !S.booted) return;
+  clearTimeout(_tComp);
+  _tComp = setTimeout(async () => {
+    try { S.comp = await traerTodo('compensaciones_ver', 'id'); indexarCrono(S.crono); pintarSide(); if (/^(compensaciones|agente|mis|mi-ficha|calendario)/.test(ruta().path) && !$('#dlg').open) pintar(); } catch {}
+  }, 250);
+}
+const ESTC = {vencida: ['re', 'Vencido'], tomada_tarde: ['re', 'Tomado fuera de plazo'], pendiente: ['pr', 'A favor'], mantenida: ['pr', 'A favor (mantenido)'], programada: ['ca', 'Con fecha'], tomada: ['ok', 'Tomado'], anulada: ['ca', 'Anulado']};
+const diasEntre = (a, b) => Math.round((D.parse(b) - D.parse(a)) / 864e5);
+const compFavor = c => ['pendiente', 'mantenida'].includes(c.estado);
+const compPorVencer = c => c.estado === 'pendiente' && c.clase === 'movil' && c.vence && diasEntre(D.hoy(), c.vence) <= +(regla('comp_aviso_dias') ?? 15);
+const compAlertas = () => S.comp.filter(c => c.alerta);
+const compDe = ag => S.comp.filter(c => c.agente_id === ag && c.estado !== 'anulada');
+const compLibres = (ag, fecha) => S.comp.filter(c => c.agente_id === ag && c.estado !== 'anulada' && !c.novedad_id && !c.fecha_prevista && c.guardia_fecha <= fecha && (c.clase === 'fijo' || !c.vence || c.vence > fecha || c.decision === 'mantener'));
+const ultimoDia = c => c.vence ? D.add(c.vence, -1) : null;
+function compEstadoTxt(c) {
+  if (c.estado === 'tomada') return `tomado el ${D.fmt(c.fecha)}`;
+  if (c.estado === 'tomada_tarde') return `tomado el ${D.fmt(c.fecha)}, fuera de plazo`;
+  if (c.estado === 'programada') return `el ${D.largo(c.fecha_prevista)}`;
+  if (c.estado === 'vencida') return `vencido: había que tomarlo hasta el ${D.fmt(ultimoDia(c))}`;
+  if (c.estado === 'pendiente' && c.vence) return `a favor hasta el ${D.fmt(ultimoDia(c))}`;
+  return 'a favor';
+}
+// Qué corresponde por una guardia, en palabras
+function reglaGuardiaTxt(ag) {
+  const f = guardiaFija(ag);
+  if (f) return `Guardia fija de los ${DIAS_SEM[f.dia_guardia]}${f.dia_guardia > 5 ? 's' : ''}: se devuelven ${lista(f.dias_devuelve.map(d => DIAS_SEM[d]))}.`;
+  const a = +(regla('comp_fijos') ?? 1), b = +(regla('comp_moviles') ?? 1);
+  return `${a} ${a === 1 ? 'día fijo' : 'días fijos'}${b ? ` y ${b} ${b === 1 ? 'móvil' : 'móviles'}` : ''} por guardia.`;
+}
+function compGuardiaTxt(ag, fecha) {
+  const cs = S.comp.filter(c => c.agente_id === ag && c.guardia_fecha === fecha && c.estado !== 'anulada').sort((a, b) => a.clase.localeCompare(b.clase) || a.nro - b.nro);
+  return cs.length ? cs.map(c => `${c.clase === 'fijo' ? 'Fijo' : 'Móvil'}: ${compEstadoTxt(c)}`).join(' · ') : fecha > D.hoy() ? reglaGuardiaTxt(ag) : '';
+}
+// Francos de las guardias fijas (el Excel no los trae): se calculan con la regla
+function francosFijas() {
+  const out = [];
+  for (const f of S.fijas.filter(x => x.activo)) {
+    const gs = [...new Map(S.crono.filter(c => !c.anulado && c.clase === 'guardia' && c.agente_id === f.agente_id && c.fecha >= (regla('comp_desde') || '9999')).map(c => [c.fecha, c])).values()];
+    for (const g of gs) {
+      const cs = S.comp.filter(c => c.agente_id === f.agente_id && c.guardia_fecha === g.fecha && c.estado !== 'anulada');
+      let fechas = [];
+      if (cs.length) fechas = cs.map(c => c.fecha || c.fecha_prevista).filter(Boolean);
+      else if (isoDow(g.fecha) === f.dia_guardia) for (const d of f.dias_devuelve) {
+        let x = D.add(g.fecha, ((d - isoDow(g.fecha) + 6) % 7) + 1);
+        if (regla('comp_feriado') === 'siguiente') while (fechas.includes(x) || !esHabil(x)) x = D.add(x, 1);
+        fechas.push(x);
+      }
+      fechas.forEach(x => out.push({clase: 'franco', fecha: x, nombre: g.nombre, agente_id: f.agente_id, fecha_guardia: g.fecha, virtual: true}));
+    }
+  }
+  return out;
+}
+
+/* =====================================================================
+   Vista: Calendario (novedades, guardias, francos, turnos y comentarios)
+   ===================================================================== */
+const CAPAS = [['_g', 'Guardias', '#1f4e8c'], ['_f', 'Francos', '#0b7a5f'], ['_t', 'Turnos', '#7b8594'], ['_c', 'Comentarios', '#e07a1f']];
+const titulo = s => String(s).toLowerCase().replace(/(^|[\s'.-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+// Nombre corto y claro: «Celiz, C.»
+function nomAg(ag, alt = '') {
+  const a = S.A[ag]; if (!a) return titulo(alt);
+  const n = a.apellido_nombre.replace(/\s+,/g, ',');
+  if (n.includes(',')) { const [ap, no] = n.split(','); return `${titulo(ap.trim())}, ${(no.trim()[0] || '').toUpperCase()}.`; }
+  const p = n.trim().split(/\s+/); return p.length > 1 ? `${titulo(p[p.length - 1])}, ${p[0][0].toUpperCase()}.` : titulo(n);
+}
+const esFrancoCron = (n, iso) => n.origen === 'guardia' && (S.cronoAg.get(n.agente_id)?.get(iso) || []).some(c => c.clase === 'franco');
+const letraTurno = c => c.remoto ? 'R' : c.turno === 'T1' ? 'M' : c.turno === 'T2' ? 'T' : '•';
+
 function vistaCalendario(params) {
   const hoy = D.hoy();
-  let mes = +params.get('mes') || (+hoy.slice(0, 4) === +S.anio ? +hoy.slice(5, 7) : 1);
-  const y = +S.anio;
-  const ocultos = new Set((params.get('ocultar') || '').split(',').filter(Boolean));
-  const txt = params.get('q') || '';
+  let ym = params.get('mes') || '';
+  if (/^\d{1,2}$/.test(ym)) ym = `${S.anio}-${ym.padStart(2, '0')}`;
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) ym = +hoy.slice(0, 4) === +S.anio ? hoy.slice(0, 7) : `${S.anio}-01`;
+  const [y, m] = ym.split('-').map(Number);
+  const movil = esMovil(), miAg = miAgente(), todoRRHH = esPersonal();
+  const vistaP = params.get('vista');
+  const st = {vista: ['mes', 'agente'].includes(vistaP) ? vistaP : vistaP === 'grilla' ? 'agente' : store.get('calVista', 'mes'),
+    q: params.get('q') || '', area: params.get('area') || '', solo: params.get('solo') === '1',
+    oc: new Set((params.get('ocultar') || '').split(',').filter(Boolean))};
+  const TIPOS = todoRRHH || miAg ? S.tipos : [];
+  const claves = [...CAPAS.map(c => c[0]), ...TIPOS.map(t => t.codigo)];
+  const ausencia = t => t.efecto === 'ninguno' && t.codigo !== 'CG';
+  const PRESETS = [['todo', 'Todo', () => true], ['aus', 'Ausencias', k => TIPOS.some(t => t.codigo === k && ausencia(t))],
+    ['gua', 'Guardias y francos', k => ['_g', '_f', 'CG'].includes(k)], ['tur', 'Turnos', k => ['_t', '_c'].includes(k)]].filter(([k]) => (S.hayCrono || !['gua', 'tur'].includes(k)) && (TIPOS.length || k !== 'aus'));
+  const ocDe = p => new Set(claves.filter(k => !p[2](k)));
+  const igual = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
+  const ve = k => !st.oc.has(k);
+
+  const dias = Array.from({length: D.diasMes(y, m)}, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`);
   const pd = porDia(y);
-  const nd = D.diasMes(y, mes);
-  const dias = Array.from({length: nd}, (_, i) => `${y}-${String(mes).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`);
-  const agentes = S.agentes.filter(a => a.activo || pd.has(a.id));
-  const head = dias.map(d => { const w = D.dow(d); return `<th class="${w === 0 || w === 6 ? 'we' : ''} ${feCls(d)} ${d === hoy ? 'hoy' : ''}" title="${esc(feTxt(d))}">${+d.slice(8)}<small>${DINI[w]}</small></th>`; }).join('');
-  const filas = agentes.map(a => {
-    const ad = pd.get(a.id) || new Map();
-    const sum = {};
-    const tds = dias.map(d => {
-      const w = D.dow(d);
-      const evs = (ad.get(d) || []).filter(e => !e.n.anulada && !ocultos.has(e.n.tipo));
-      const anu = (ad.get(d) || []).some(e => e.n.anulada);
-      evs.forEach(e => { const s = sum[e.n.tipo] || (sum[e.n.tipo] = {h: 0, d: 0}); s.d++; s.h += e.hd || 0; });
-      const cr = S.cronoAg.get(a.id)?.get(d) || [], gu = guardiasDia(d, cr)[0], fq = cr.some(c => c.clase === 'franco');
-      const cls = ['d', w === 0 || w === 6 ? 'we' : '', feCls(d), evs.length ? 'on' : '', !evs.length && anu ? 'anu' : '', gu ? 'gu' : '', fq ? 'fq' : ''].join(' ');
-      let style = '', txtc = '', tit = `${a.apellido_nombre}, ${D.largo(d)}` + (gu ? ` · Guardia ${gu.horario}` : '') + (fq ? ' · Franco fijo' : '');
-      if (evs.length) {
-        const cols = evs.map(e => S.T[e.n.tipo]?.color);
-        style = `background:${cols.length > 1 ? `linear-gradient(135deg,${cols.map((c, i) => `${c} ${i / cols.length * 100}% ${(i + 1) / cols.length * 100}%`).join(',')})` : cols[0]}`;
-        const e0 = evs[0]; txtc = evs.length > 1 ? evs.length : (S.T[e0.n.tipo]?.efecto !== 'ninguno' && e0.hd != null ? fmtN(e0.hd) : e0.n.tipo);
-        tit += ': ' + evs.map(e => S.T[e.n.tipo]?.nombre + (e.hd != null ? ' ' + fmtH(e.hd) : '')).join(' + ');
-      } else if (S.feriados.has(d)) tit += ': ' + feTxt(d);
-      return `<td class="${cls}" style="${style}" data-ag="${a.id}" data-d="${d}" title="${esc(tit)}">${txtc}</td>`;
-    }).join('');
-    const tot = Object.entries(sum).map(([k, s]) => `<span class="pill" style="--c:${esc(S.T[k]?.color)}"><i>${esc(k)}</i>${S.T[k]?.lleva_horas ? fmtH(s.h) : s.d + ' d'}</span>`).join(' ');
-    return {a, html: `<tr data-nom="${esc(norm(a.apellido_nombre + ' ' + a.cod))}"><td class="ag"><a href="#/agente/${a.id}" title="${esc(a.apellido_nombre)}">${esc(a.apellido_nombre)}</a></td>${tds}<td class="tot">${tot}</td></tr>`};
-  });
-  const nav = (m) => { const p = new URLSearchParams(params); p.set('mes', m); return '#/calendario?' + p; };
-  const modo = params.get('vista') || (esMovil() ? 'lista' : 'grilla');
-  const conModo = v => { const p = new URLSearchParams(params); p.set('mes', mes); p.set('vista', v); return '#/calendario?' + p; };
-  const lista = (qv = '') => {
-    const porFecha = dias.map(d => ({d, items: agentes.filter(a => !qv || norm(a.apellido_nombre + ' ' + a.cod).includes(qv))
-      .flatMap(a => (pd.get(a.id)?.get(d) || []).filter(e => !e.n.anulada && !ocultos.has(e.n.tipo)).map(e => ({a, e})))})).filter(x => x.items.length);
-    return porFecha.length ? porFecha.map(({d, items}) => `<div class="cl-dia"><h3>${D.largo(d)}${S.feriados.has(d) ? `<small>${esc(S.feriados.get(d))}</small>` : ''}</h3><div class="cl-items">
-      ${items.map(({a, e}) => `<button data-cl-ag="${a.id}" data-cl-d="${d}">${pill(e.n.tipo, false)}<b>${esc(a.apellido_nombre)}</b>${e.hd != null ? `<span class="h">${fmtH(e.hd)}</span>` : ''}</button>`).join('')}</div></div>`).join('')
-      : `<div class="card empty"><b>Sin novedades en ${MESES[mes - 1]}</b>${puedeCargar() && !anioCerrado(y) ? '<a href="#/cargar">Cargar una novedad</a>' : ''}</div>`;
+  // personas: agentes activos o con algo cargado, y nombres del Excel todavía sin agente
+  const P = new Map();
+  const per = (ag, nombre) => {
+    const k = ag ? 'a' + ag : 'n' + nombre; let p = P.get(k);
+    if (!p) { const a = S.A[ag]; P.set(k, p = {k, ag, corto: nomAg(ag, nombre), largo: a ? a.apellido_nombre : nombre, busca: norm((a ? a.apellido_nombre + ' ' + a.cod : '') + ' ' + (nombre || '')), yo: !!ag && ag === miAg}); }
+    else if (nombre && !p.busca.includes(norm(nombre))) p.busca += ' ' + norm(nombre);
+    return p;
+  };
+  S.agentes.filter(a => a.activo).forEach(a => per(a.id));
+  // todo el mes, por día
+  const M = new Map(dias.map(iso => {
+    const fs = S.cronoF.get(iso) || [];
+    const x = {iso, g: guardiasDia(iso).map(g => ({p: per(g.agente_id, g.nombre), g})), f: fs.filter(c => c.clase === 'franco').map(c => ({p: per(c.agente_id, c.nombre), c})),
+      t: fs.filter(c => c.clase === 'turno').map(c => ({p: per(c.agente_id, c.nombre), c})), c: fs.filter(c => c.comentario).map(c => ({p: per(c.agente_id, c.nombre), c})), n: [], feria: fs.some(c => c.feria)};
+    return [iso, x];
+  }));
+  for (const [ag, ds] of pd) for (const iso of dias) for (const e of ds.get(iso) || []) if (!e.n.anulada && !esFrancoCron(e.n, iso)) M.get(iso).n.push({p: per(ag), e});
+  for (const x of M.values()) for (const k of ['g', 'f', 'n', 'c']) x[k].sort((a, b) => k === 'g' ? a.g.horario.localeCompare(b.g.horario) || a.p.corto.localeCompare(b.p.corto) : k === 'n' ? a.e.n.tipo.localeCompare(b.e.n.tipo) || a.p.corto.localeCompare(b.p.corto) : a.p.corto.localeCompare(b.p.corto));
+
+  const mover = d => { const t = new Date(Date.UTC(y, m - 1 + d, 1)); return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`; };
+  const qs = (o = {}) => Object.fromEntries(Object.entries({mes: ym, vista: st.vista, q: st.q, area: st.area, solo: st.solo ? '1' : '', ocultar: [...st.oc].join(','), ...o}).filter(([, v]) => v));
+  const href = o => '#/calendario?' + new URLSearchParams(qs(o));
+
+  const tiraMia = () => {
+    if (!miAg || !S.cronoAg.get(miAg) && !compDe(miAg).length) return '';
+    const m2 = S.cronoAg.get(miAg) || new Map(), al = compDe(miAg).filter(c => c.alerta), fa = compDe(miAg).filter(compFavor);
+    const prox = [...m2.keys()].filter(f => f >= hoy && m2.get(f).some(c => c.clase === 'guardia')).sort()[0], fr = [...m2.keys()].filter(f => f >= hoy && m2.get(f).some(c => c.clase === 'franco')).sort()[0];
+    return `<div class="tira ${al.length ? 'alerta' : ''}"><span>${prox ? `Tu próxima guardia: <b>${esc(D.largo(prox))}</b>, ${esc(guardiasDia(prox, m2.get(prox))[0].horario)}` : 'No tenés guardias asignadas por ahora'}</span>${fr ? `<span>Próximo franco: <b>${esc(D.largo(fr))}</b></span>` : ''}
+      ${S.hayComp ? `<span>${al.length ? `Tenés <b>${al.length}</b> ${al.length === 1 ? 'día móvil vencido' : 'días móviles vencidos'} sin resolver. ` : ''}${fa.length ? `Días a favor: <b>${fa.length}</b>` : ''}</span><a href="#/compensaciones">Ver mis compensaciones</a>` : ''}</div>`;
   };
   return {
-    html: encabezado(`Calendario ${MESES[mes - 1]} ${y}`, 'Cada fila es un agente y cada columna un día. Tocá una celda para ver el detalle o cargar una novedad ese día.',
-      `<span class="seg"><a href="${conModo('grilla')}" class="${modo === 'grilla' ? 'on' : ''}">Grilla</a><a href="${conModo('lista')}" class="${modo === 'lista' ? 'on' : ''}">Lista</a></span>
-       <a class="btn" href="${mes > 1 ? nav(mes - 1) : nav(1)}" aria-label="Mes anterior" style="flex:0 0 auto">‹<span class="solo-pc"> Mes anterior</span></a>
-       <select id="cMes" style="width:auto">${MESES.map((m, i) => `<option value="${i + 1}" ${i + 1 === mes ? 'selected' : ''}>${m}</option>`).join('')}</select>
-       <a class="btn" href="${mes < 12 ? nav(mes + 1) : nav(12)}" aria-label="Mes siguiente" style="flex:0 0 auto"><span class="solo-pc">Mes siguiente </span>›</a>`) + `
-      <div class="row" style="align-items:center;margin-bottom:12px;gap:12px">
-        <div style="flex:1 1 220px;max-width:320px"><input type="search" id="cTxt" placeholder="Filtrar agentes…" value="${esc(txt)}"></div>
-        <div class="legend" style="flex:1 1 auto">${S.tipos.map(t => `<button data-tg="${esc(t.codigo)}" class="${ocultos.has(t.codigo) ? 'off' : ''}" title="Mostrar u ocultar ${esc(t.nombre)}">${pill(t.codigo)}</button>`).join('')}
-          <span class="small muted solo-pc">Gris claro: fin de semana. Ocre: feriado. Celeste: día no laborable. Lila: asueto.${S.crono.length ? ' Punto azul: guardia. Círculo: franco fijo.' : ''}</span></div>
+    html: `<div class="cnav">
+        <a class="btn flecha" data-o='${JSON.stringify({mes: mover(-1)})}' href="#" aria-label="Mes anterior">‹</a>
+        <a class="btn flecha" data-o='${JSON.stringify({mes: mover(1)})}' href="#" aria-label="Mes siguiente">›</a>
+        <h1>${cap(MESES[m - 1])} ${y}</h1>
+        <select id="cMes" aria-label="Ir a otro mes">${MESES.map((t, i) => `<option value="${y}-${String(i + 1).padStart(2, '0')}" ${i + 1 === m ? 'selected' : ''}>${cap(t)}</option>`).join('')}</select>
+        ${ym === hoy.slice(0, 7) ? '' : `<a class="btn" data-o='${JSON.stringify({mes: hoy.slice(0, 7)})}' href="#">Hoy</a>`}
+        <div class="der"><span class="seg" role="group" aria-label="Forma de ver"><a data-o='${JSON.stringify({vista: 'mes'})}' href="#" class="${st.vista === 'mes' ? 'on' : ''}">Mes</a><a data-o='${JSON.stringify({vista: 'agente'})}' href="#" class="${st.vista === 'agente' ? 'on' : ''}">Por agente</a></span>
+          ${puedeCargar() && S.hayCrono ? '<a class="btn" href="#/guardias/importar">Importar turnos</a>' : ''}</div></div>
+      ${tiraMia()}
+      <div class="fbar">
+        <div class="fcampos">
+          <div class="busca"><label class="f" for="cTxt">Persona</label><input type="search" id="cTxt" placeholder="Apellido, nombre o código" value="${esc(st.q)}"></div>
+          ${todoRRHH ? selArea('cArea', st.area) : ''}
+          ${miAg ? `<label class="chk"><input type="checkbox" id="cSolo" ${st.solo ? 'checked' : ''}>Solo lo mío</label>` : ''}
+          <div style="flex:3 1 380px;max-width:none"><span class="f" style="display:block;font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:5px">Mostrar</span><div class="presets">${PRESETS.map(p => `<button type="button" data-pre="${p[0]}">${p[1]}</button>`).join('')}</div></div>
+        </div>
+        <div class="capas" id="cCapas" role="group" aria-label="Qué se muestra"></div>
+        ${fpie()}
       </div>
-      ${modo === 'lista' ? `<div id="cLista">${lista(norm(txt))}</div>` : agentes.length ? `<div class="cal-wrap"><table class="cal"><thead><tr><th class="ag">Agente</th>${head}<th class="tot">Total del mes</th></tr></thead><tbody>${filas.map(f => f.html).join('')}</tbody></table></div>`
-        : `<div class="card empty"><b>No hay agentes cargados</b><a href="#/agentes">Agregar agentes</a> o <a href="#/admin/importar">importar la planilla</a>.</div>`}`,
+      <div id="cCuerpo"></div>`,
     mount(root) {
-      $('#cMes', root).onchange = e => { location.hash = nav(+e.target.value); };
-      const ft = () => { const qv = norm($('#cTxt', root).value); if (modo === 'lista') { $('#cLista', root).innerHTML = lista(qv); return; } $$('tbody tr', root).forEach(tr => tr.classList.toggle('hide', !!qv && !tr.dataset.nom.includes(qv))); };
-      root.addEventListener('click', e => { const b = e.target.closest('[data-cl-ag]'); if (b) verDia(+b.dataset.clAg, b.dataset.clD); });
-      $('#cTxt', root).oninput = ft; ft();
-      $$('[data-tg]', root).forEach(b => b.onclick = () => {
-        ocultos.has(b.dataset.tg) ? ocultos.delete(b.dataset.tg) : ocultos.add(b.dataset.tg);
-        const p = new URLSearchParams(params); p.set('mes', mes); p.set('vista', modo); p.set('ocultar', [...ocultos].join(',')); p.set('q', $('#cTxt', root).value);
-        location.hash = '#/calendario?' + p;
-      });
-      $('table.cal tbody', root)?.addEventListener('click', e => {
-        const td = e.target.closest('td.d'); if (!td) return;
-        const has = (pd.get(+td.dataset.ag)?.get(td.dataset.d) || []).length || td.classList.contains('gu') || td.classList.contains('fq');
-        if (has) verDia(+td.dataset.ag, td.dataset.d);
-        else if (puedeCargar() && !anioCerrado(y)) ir('cargar', {agente: td.dataset.ag, desde: td.dataset.d});
-      });
+      const pasa = p => (!st.q || norm(st.q).split(/\s+/).every(w => p.busca.includes(w))) && (!st.area || (p.ag ? enArea(p.ag, st.area) : st.area === 'sin')) && (!st.solo || p.yo);
+      const chip = (c, cod, p, extra = '') => `<div class="ev ${p.yo ? 'yo' : ''}" style="--c:${esc(c)}" title="${esc(p.largo + extra)}"><i>${esc(cod)}</i><span>${esc(p.corto)}</span></div>`;
+      const contenido = (x, max, foco) => {
+        const it = [];
+        if (ve('_g')) x.g.filter(o => pasa(o.p)).forEach(o => it.push(chip('#1f4e8c', o.g.horario, o.p, ', guardia ' + o.g.horario)));
+        if (ve('_f')) x.f.filter(o => pasa(o.p)).forEach(o => it.push(chip('#0b7a5f', 'Franco', o.p, o.c.fecha_guardia ? `, franco por la guardia del ${D.fmt(o.c.fecha_guardia)}` : ', franco')));
+        x.n.filter(o => ve(o.e.n.tipo) && pasa(o.p)).forEach(o => it.push(chip(S.T[o.e.n.tipo]?.color || '#888', o.e.n.tipo, o.p, `, ${S.T[o.e.n.tipo]?.nombre || ''}${o.e.hd != null ? ' ' + fmtH(o.e.hd) : ''}`)));
+        if (ve('_c')) x.c.filter(o => pasa(o.p)).forEach(o => it.push(`<div class="ev com" style="--c:#e07a1f" title="${esc(o.c.comentario)}"><i>Nota</i><span>${esc(o.c.comentario)}</span></div>`));
+        const tu = ve('_t') ? x.t.filter(o => pasa(o.p)) : [];
+        let pie = '';
+        if (tu.length && foco) tu.forEach(o => it.push(chip('#7b8594', turnoTxt(o.c), o.p)));
+        else if (tu.length) { const n = f => tu.filter(o => f(o.c)).length, a = n(c => !c.remoto && c.turno === 'T1'), b = n(c => !c.remoto && c.turno === 'T2'), r = n(c => c.remoto);
+          pie = `<div class="trn" title="Personas con turno">${[a && `Mañana ${a}`, b && `Tarde ${b}`, r && `Remoto ${r}`].filter(Boolean).join(' · ')}</div>`; }
+        const sobra = it.length > max ? it.length - max + 1 : 0;
+        return {n: it.length + (pie ? 1 : 0), h: (sobra ? it.slice(0, max - 1).join('') + `<div class="mas">y ${sobra} más</div>` : it.join('')) + pie};
+      };
+      const vistaMes = foco => {
+        if (movil) {
+          const ds = dias.map(iso => ({iso, x: M.get(iso), c: contenido(M.get(iso), 99, foco)})).filter(d => d.c.n || S.feriados.has(d.iso));
+          return ds.length ? ds.map(({iso, x, c}) => `<button class="gdia ${iso === hoy ? 'hoy' : ''}" data-dd="${iso}"><h3>${esc(cap(D.largo(iso)))}${S.feriados.has(iso) ? `<small>${esc(S.feriados.get(iso))}</small>` : x.feria ? '<small>Feria</small>' : ''}</h3><div class="gl">${c.h}</div></button>`).join('') : '';
+        }
+        return `<div class="mcal">${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map(d => `<div class="gh">${d}</div>`).join('')}${'<div class="gx"></div>'.repeat((D.dow(dias[0]) + 6) % 7)}
+          ${dias.map(iso => { const x = M.get(iso), w = D.dow(iso); return `<button class="md ${w === 0 || w === 6 ? 'we' : ''} ${feCls(iso)} ${iso === hoy ? 'hoy' : ''}" data-dd="${iso}" aria-label="${esc(D.largo(iso))}"><span class="dn"><span class="num">${+iso.slice(8)}</span>${S.feriados.has(iso) ? `<small title="${esc(feTxt(iso))}">${esc(S.feriados.get(iso))}</small>` : x.feria ? '<small>Feria</small>' : ''}</span>${contenido(x, 7, foco).h}</button>`; }).join('')}
+          ${'<div class="gx"></div>'.repeat((7 - (((D.dow(dias[0]) + 6) % 7) + dias.length) % 7) % 7)}</div>`;
+      };
+      const vistaAg = ps => {
+        const idx = new Map(ps.map(p => [p.k, {}]));
+        for (const x of M.values()) for (const k of ['g', 'f', 't', 'c', 'n']) for (const o of x[k]) { const r = idx.get(o.p.k); if (!r) continue; const d = r[x.iso] || (r[x.iso] = {}); (d[k] || (d[k] = [])).push(o); }
+        const filas = ps.map(p => {
+          const r = idx.get(p.k), sum = {}; let ng = 0, nf = 0;
+          const tds = dias.map(iso => {
+            const o = r[iso] || {}, w = D.dow(iso);
+            const ev = (o.n || []).filter(z => ve(z.e.n.tipo)), g = ve('_g') && o.g?.[0], f = ve('_f') && o.f?.[0], t = ve('_t') && o.t?.[0], c = ve('_c') && o.c?.[0];
+            const cls = ['d', w === 0 || w === 6 ? 'we' : '', feCls(iso)], tit = [`${p.largo}, ${D.largo(iso)}`]; let tx = '', sty = '';
+            if (g) { ng++; tit.push(`guardia ${g.g.horario}`); } if (f) { nf++; tit.push('franco'); } if (t) tit.push(turnoTxt(t.c)); if (c) tit.push(c.c.comentario);
+            if (ev.length) {
+              const col = ev.map(z => S.T[z.e.n.tipo]?.color || '#888'); cls.push('on'); if (g) cls.push('gu');
+              sty = `background:${col.length > 1 ? `linear-gradient(135deg,${col.map((q, i) => `${q} ${i / col.length * 100}% ${(i + 1) / col.length * 100}%`).join(',')})` : col[0]}`;
+              const e0 = ev[0].e; tx = ev.length > 1 ? ev.length : S.T[e0.n.tipo]?.efecto !== 'ninguno' && e0.hd != null ? fmtN(e0.hd) : e0.n.tipo;
+              ev.forEach(z => { const s = sum[z.e.n.tipo] || (sum[z.e.n.tipo] = {d: 0, h: 0}); s.d++; s.h += z.e.hd || 0; tit.push(S.T[z.e.n.tipo]?.nombre + (z.e.hd != null ? ' ' + fmtH(z.e.hd) : '')); });
+            } else if (g) { cls.push('cg'); tx = 'G'; } else if (f) { cls.push('cf'); tx = 'F'; } else if (t) { cls.push('ct'); tx = letraTurno(t.c); }
+            if (c) cls.push('cc');
+            return `<td class="${cls.join(' ')}" style="${sty}" data-p="${esc(p.k)}" data-d="${iso}" title="${esc(tit.join(' · '))}">${esc(tx)}</td>`;
+          }).join('');
+          const tot = (ng ? `<span class="pill" style="--c:#1f4e8c"><i>G</i>${ng}</span> ` : '') + (nf ? `<span class="pill" style="--c:#0b7a5f"><i>F</i>${nf}</span> ` : '') + Object.entries(sum).map(([k, s]) => `<span class="pill" style="--c:${esc(S.T[k]?.color)}"><i>${esc(k)}</i>${S.T[k]?.lleva_horas ? fmtH(s.h) : s.d + ' d'}</span>`).join(' ');
+          return `<tr><td class="ag">${p.ag && (todoRRHH || p.yo) ? `<a href="#/${todoRRHH ? 'agente/' + p.ag : 'mi-ficha'}" title="${esc(p.largo)}">${esc(titulo(p.largo))}</a>` : `<span title="${esc(p.largo)}">${esc(titulo(p.largo))}</span>`}</td>${tds}<td class="tot">${tot}</td></tr>`;
+        }).join('');
+        return `<div class="cal-wrap"><table class="cal"><thead><tr><th class="ag">Persona</th>${dias.map(d => { const w = D.dow(d); return `<th class="dh ${w === 0 || w === 6 ? 'we' : ''} ${feCls(d)} ${d === hoy ? 'hoy' : ''}" data-dd="${d}" title="${esc(D.largo(d) + (S.feriados.has(d) ? ': ' + S.feriados.get(d) : ''))}">${+d.slice(8)}<small>${DINI[w]}</small></th>`; }).join('')}<th class="tot">Total del mes</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+      };
+      const leyenda = () => `<div class="ley">${st.vista === 'agente' ? `${ve('_g') ? '<span><em style="background:#dbe7f7;color:#173c6c">G</em>Guardia</span>' : ''}${ve('_f') ? '<span><em style="background:#d8f0e8;color:#0b5c48">F</em>Franco</span>' : ''}${ve('_t') ? '<span><em style="color:#8a94a3;border:1px solid var(--line)">M</em>Mañana</span><span><em style="color:#8a94a3;border:1px solid var(--line)">T</em>Tarde</span><span><em style="color:#8a94a3;border:1px solid var(--line)">R</em>Remoto</span>' : ''}` : ''}
+        <span><i class="sw fe" style="margin:0"></i>Feriado</span><span><i class="sw nl" style="margin:0"></i>No laborable</span><span><i class="sw as" style="margin:0"></i>Asueto o receso</span><span class="muted">Tocá un día para ver el detalle${puedeCargar() ? ' o cargar una novedad' : ''}.</span></div>`;
+      const render = () => {
+        $$('[data-o]', root).forEach(e => e.setAttribute('href', href(JSON.parse(e.dataset.o))));   // los enlaces conservan los filtros
+        const cu = {}; claves.forEach(k => cu[k] = 0);
+        for (const x of M.values()) { x.g.forEach(o => pasa(o.p) && cu._g++); x.f.forEach(o => pasa(o.p) && cu._f++); x.t.forEach(o => pasa(o.p) && cu._t++); x.c.forEach(o => pasa(o.p) && cu._c++); x.n.forEach(o => pasa(o.p) && cu[o.e.n.tipo]++); }
+        const hayDe = k => cu[k] || st.oc.has(k) && [...M.values()].some(x => x.n.some(o => o.e.n.tipo === k));
+        $('#cCapas', root).innerHTML = [...(S.hayCrono ? CAPAS : []).filter(([k]) => cu[k]).map(([k, n, c]) => [k, n, c]), ...TIPOS.filter(t => hayDe(t.codigo)).map(t => [t.codigo, t.nombre, t.color])]
+          .map(([k, n, c]) => `<button type="button" class="capa ${ve(k) ? '' : 'off'}" data-capa="${esc(k)}" style="--c:${esc(c)}" aria-pressed="${ve(k)}" title="${ve(k) ? 'Ocultar' : 'Mostrar'} ${esc(n)}"><i></i>${esc(n)}<b>${cu[k]}</b></button>`).join('') || '<span class="small muted">Este mes no hay nada cargado con estos filtros.</span>';
+        $$('[data-pre]', root).forEach(b => { const on = igual(new Set([...st.oc].filter(k => claves.includes(k))), ocDe(PRESETS.find(p => p[0] === b.dataset.pre))); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        const ps = [...P.values()].filter(pasa).sort((a, b) => a.largo.localeCompare(b.largo));
+        const foco = !!(st.solo || st.q && ps.length <= 6);
+        const h = !ps.length ? '' : st.vista === 'mes' ? vistaMes(foco) : vistaAg(ps);
+        $('#cCuerpo', root).innerHTML = h ? h + leyenda() : `<div class="card empty"><b>${ps.length ? `Sin nada cargado en ${MESES[m - 1]}` : 'Nadie coincide con estos filtros'}</b>${ps.length && puedeCargar() ? '<a href="#/cargar">Cargar una novedad</a>' : ''}</div>`;
+        const ocultas = [...st.oc].filter(k => claves.includes(k)).length;
+        pintarPie(root, `Mostrando ${deTantos(ps.length, P.size, 'persona', 'personas')}${ocultas ? ', con algunos tipos ocultos' : ''}.`, st.q || st.area || st.solo || ocultas);
+        history.replaceState(null, '', href());
+      };
+      $('#cMes', root).onchange = e => { location.hash = href({mes: e.target.value}); };
+      $('#cTxt', root).oninput = e => { st.q = e.target.value.trim(); render(); };
+      const ar = $('#cArea', root); if (ar) ar.onchange = e => { st.area = e.target.value; render(); };
+      const so = $('#cSolo', root); if (so) so.onchange = e => { st.solo = e.target.checked; render(); };
+      $$('[data-pre]', root).forEach(b => b.onclick = () => { st.oc = ocDe(PRESETS.find(p => p[0] === b.dataset.pre)); render(); });
+      $('#cCapas', root).onclick = e => { const b = e.target.closest('[data-capa]'); if (!b) return; const k = b.dataset.capa; st.oc.has(k) ? st.oc.delete(k) : st.oc.add(k); render(); $(`[data-capa="${CSS.escape(k)}"]`, root)?.focus(); };
+      $('[data-limpiar]', root).onclick = () => { st.q = st.area = ''; st.solo = false; st.oc = new Set(); $('#cTxt', root).value = ''; if (ar) ar.value = ''; if (so) so.checked = false; render(); };
+      $('#cCuerpo', root).onclick = e => {
+        const d = e.target.closest('[data-dd]'); if (d) return verDiaCal(d.dataset.dd);
+        const td = e.target.closest('td.d'); if (td) verDiaCal(td.dataset.d, P.get(td.dataset.p));
+      };
+      store.set('calVista', st.vista);
+      render();
     }
+  };
+}
+// Detalle de un día: de todos, o de una persona
+function verDiaCal(iso, p = null) {
+  const suyo = c => !p || (p.ag ? c.agente_id === p.ag : c.nombre === p.largo);
+  const fs = (S.cronoF.get(iso) || []).filter(suyo), gs = guardiasDia(iso, fs), fr = fs.filter(c => c.clase === 'franco'), tu = fs.filter(c => c.clase === 'turno'), co = fs.filter(c => c.comentario);
+  const novs = S.novedades.filter(n => !n.anulada && (!p || n.agente_id === p.ag) && n.desde <= iso && n.hasta >= iso && diasContados(n).includes(iso) && !esFrancoCron(n, iso)).sort((a, b) => a.tipo.localeCompare(b.tipo) || agNombre(a.agente_id).localeCompare(agNombre(b.agente_id)));
+  const quien = c => { const a = S.A[c.agente_id], yo = c.agente_id && c.agente_id === miAgente();
+    return `<span class="${yo ? 'yo-txt' : ''}">${a && esPersonal() ? `<a href="#/agente/${a.id}" data-cerrar>${esc(titulo(a.apellido_nombre))}</a>` : esc(titulo(a ? a.apellido_nombre : c.nombre))}</span>${esPersonal() && !a ? '<div class="small" style="color:var(--warn)">Sin agente asignado</div>' : ''}`; };
+  const verComp = c => S.hayComp && c.agente_id && (esPersonal() || S.comp.some(x => x.agente_id === c.agente_id));
+  const grupo = (t, f) => { const l = tu.filter(f); return l.length ? `<div class="tgrp"><b>${t}${p ? '' : ` (${l.length})`}</b><span>${l.map(c => `<span class="${c.agente_id && c.agente_id === miAgente() ? 'yo-txt' : ''}">${esc(nomAg(c.agente_id, c.nombre))}</span>`).join(p ? '' : ' · ')}</span></div>` : ''; };
+  const cargar = puedeCargar() && !anioCerrado(+iso.slice(0, 4)) && (!p || p.ag);
+  const d = dialogo({titulo: (p ? titulo(p.largo) + ', ' : '') + (p ? D.largo(iso) : cap(D.largo(iso))), ancho: '720px', cuerpo:
+    (S.feriados.has(iso) ? `<div class="msg info" style="margin-bottom:12px"><div>${esc(feTxt(iso))}</div></div>` : '') + (fs.some(c => c.feria) ? '<p class="small muted" style="margin:0 0 10px">Día de feria.</p>' : '')
+    + (gs.length ? `<h3 class="dsub">Guardias</h3><div class="tbl-wrap"><table class="t resp"><thead><tr>${p ? '' : '<th data-label="">Persona</th>'}<th>Horario</th>${gs.some(verComp) ? '<th data-label="">Compensación</th>' : ''}</tr></thead><tbody>${gs.map(x => `<tr>${p ? '' : `<td class="cab">${quien(x)}</td>`}<td class="nowrap">${esc(x.horario)} <span class="muted small">(${fmtH(x.horas)})</span></td>${gs.some(verComp) ? `<td class="small">${verComp(x) ? esc(compGuardiaTxt(x.agente_id, iso)) || '<span class="muted">—</span>' : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '')
+    + (fr.length ? `<h3 class="dsub">Francos</h3><div class="tbl-wrap"><table class="t resp"><thead><tr>${p ? '' : '<th data-label="">Persona</th>'}<th>Por la guardia del</th></tr></thead><tbody>${fr.map(c => `<tr>${p ? '' : `<td class="cab">${quien(c)}</td>`}<td class="nowrap">${c.fecha_guardia ? esc(D.largo(c.fecha_guardia)) : (() => { const k = S.comp.find(x => x.agente_id === c.agente_id && (x.fecha === iso || x.fecha_prevista === iso)); return k ? esc(D.largo(k.guardia_fecha)) : '—'; })()}</td></tr>`).join('')}</tbody></table></div>` : '')
+    + (novs.length ? `<h3 class="dsub">Novedades</h3>${tablaNovedades(novs, {sinAgente: !!p, compacta: !p})}` : '')
+    + (co.length ? `<h3 class="dsub">Comentarios del cronograma</h3><ul class="gi-lista">${co.map(c => `<li>${esc(c.comentario)}</li>`).join('')}</ul>` : '')
+    + (tu.length ? `<h3 class="dsub">Turnos</h3>${grupo('Mañana', c => !c.remoto && c.turno === 'T1')}${grupo('Tarde', c => !c.remoto && c.turno === 'T2')}${grupo('Remoto', c => c.remoto)}${grupo('Sin horario', c => !c.remoto && !c.turno)}` : '')
+    + (!fs.length && !novs.length ? '<p class="muted" style="margin:0">No hay nada cargado este día.</p>' : ''),
+    botones: (cargar ? `<a class="btn pri" href="#/cargar?${new URLSearchParams({...(p ? {agente: p.ag} : {}), desde: iso})}" data-cerrar>Cargar novedad este día</a>` : '') + '<button class="btn" data-cerrar>Cerrar</button>'});
+  etiquetar(d);
+}
+const verDia = (agId, iso) => verDiaCal(iso, {ag: agId, largo: agNombre(agId)});
+
+/* =====================================================================
+   Vista: Compensaciones por guardia
+   ===================================================================== */
+const puedeResolver = c => puedeCargar() || (regla('comp_jefe_resuelve') === 'true' || regla('comp_jefe_resuelve') === true) && c.agente_id !== miAgente() && (soyCargo(c.agente_id, 'coordinador') || soyCargo(c.agente_id, 'director'));
+function bannerComp() {
+  if (!S.hayComp) return '';
+  const al = compAlertas(); if (!al.length) return '';
+  const mias = al.filter(c => c.agente_id === miAgente()).length, varias = al.length > 1;
+  return `<div class="msg warn banner"><div>${esPersonal() || esAprobador() ? `Hay <b>${al.length}</b> ${varias ? 'días móviles vencidos' : 'día móvil vencido'} sin resolver: llegó la siguiente guardia y no se ${varias ? 'tomaron' : 'tomó'}.` : `Tenés <b>${mias}</b> ${mias === 1 ? 'día móvil vencido' : 'días móviles vencidos'}. Recursos Humanos va a definir qué se hace.`} <a href="#/compensaciones?ver=alerta">Ver compensaciones</a></div></div>`;
+}
+function vistaCompensaciones(params) {
+  const todos = S.comp.filter(c => c.estado !== 'anulada' || c.decision === 'pierde');
+  const varios = esPersonal() || esAprobador();
+  const GR = [['alerta', 'A resolver', c => c.alerta], ['vencer', 'Por vencer', compPorVencer], ['favor', 'A favor', compFavor], ['programada', 'Con fecha', c => c.estado === 'programada'], ['tomada', 'Tomados', c => ['tomada', 'tomada_tarde'].includes(c.estado)], ['perdido', 'Perdidos', c => c.decision === 'pierde'], ['todas', 'Todos', () => true]];
+  const st = {ver: params.get('ver') || (compAlertas().length ? 'alerta' : 'favor'), modo: params.get('modo') || 'dia', q: params.get('q') || '', area: params.get('area') || '', clase: params.get('clase') || ''};
+  if (!GR.some(g => g[0] === st.ver)) st.ver = 'todas';
+  return {
+    html: encabezado('Compensaciones por guardia', `${varios ? reglaGuardiaTxt(null) : reglaGuardiaTxt(miAgente())} ${{proxima_guardia: 'El día móvil se toma antes de la guardia siguiente.', dias: `El día móvil se toma dentro de los ${regla('comp_movil_dias')} días.`, nunca: 'El día móvil no vence.'}[regla('comp_movil_vence')] || ''} Van aparte del banco de horas.${esAdmin() ? ' <a href="#/admin/reglas">Cambiar las reglas</a>' : ''}`,
+      `${tieneMis() && S.T.CG?.solicitable ? `<a class="btn pri" href="#/mis/nueva?tipo=CG">${ICON.solicitud}Pedir un día</a>` : ''}<button class="btn" id="cpXls">${ICON.descarga}Descargar Excel</button>`) + `
+      ${varios ? `<div style="margin-bottom:12px"><span class="seg"><a href="#" data-modo="dia">Día por día</a><a href="#" data-modo="persona">Resumen por persona</a></span></div>` : ''}
+      <div class="tabs-est" id="cpTabs"></div>
+      ${varios ? `<div class="fbar"><div class="fcampos"><div class="busca"><label class="f" for="cpQ">Persona</label><input type="search" id="cpQ" placeholder="Apellido, nombre o código" value="${esc(st.q)}"></div>${selArea('cpA', st.area)}
+        <div id="cpCbox"><label class="f" for="cpC">Clase de día</label><select id="cpC"><option value="">Fijos y móviles</option><option value="movil" ${st.clase === 'movil' ? 'selected' : ''}>Solo móviles</option><option value="fijo" ${st.clase === 'fijo' ? 'selected' : ''}>Solo fijos</option></select></div></div>${fpie()}</div>` : ''}
+      <div id="cpL"></div>`,
+    mount(root) {
+      const base = () => todos.filter(c => (!st.q || norm(agNombre(c.agente_id) + ' ' + (S.A[c.agente_id]?.cod || '')).includes(norm(st.q))) && enArea(c.agente_id, st.area) && (!st.clase || c.clase === st.clase));
+      const detalle = c => c.resuelto ? `<div class="small muted">${c.decision === 'mantener' ? 'Se mantuvo' : 'Se dio por perdido'}: ${esc(c.resolucion)} (${esc(nomCorto(c.resuelto_por))}, ${esc(D.stamp(c.resuelto_el))})</div>` : '';
+      const acc = c => c.alerta && puedeResolver(c) ? `<button class="btn sm pri" data-res-comp="${c.id}">Resolver</button>` : compFavor(c) && puedeCargar() ? `<a class="btn sm" href="#/cargar?agente=${c.agente_id}&tipo=CG">Cargar día</a>` : compFavor(c) && c.agente_id === miAgente() && S.T.CG?.solicitable ? '<a class="btn sm" href="#/mis/nueva?tipo=CG">Pedir día</a>' : '';
+      const est = c => { if (c.decision === 'pierde') return '<span class="est ca">Perdido</span>'; const v = compPorVencer(c); return `<span class="est ${v ? 'pj' : ESTC[c.estado][0]}">${v ? 'Por vencer' : ESTC[c.estado][1]}</span>`; };
+      const cuando = c => ['tomada', 'tomada_tarde'].includes(c.estado) ? D.largo(c.fecha) : c.estado === 'programada' ? D.largo(c.fecha_prevista) : '';
+      const limite = c => c.clase === 'movil' && c.vence ? D.largo(ultimoDia(c)) : c.clase === 'movil' ? 'Sin guardia siguiente' : '';
+      const render = () => {
+        const B = base(), persona = st.modo === 'persona' && varios;
+        $$('[data-modo]', root).forEach(a => a.classList.toggle('on', a.dataset.modo === st.modo));
+        $('#cpTabs', root).classList.toggle('hide', persona); $('#cpCbox', root)?.classList.toggle('hide', persona);
+        $('#cpTabs', root).innerHTML = GR.filter(g => g[0] !== 'perdido' || B.some(g[2])).map(([k, t, f]) => `<a href="#" data-ver="${k}" class="${st.ver === k ? 'on' : ''}">${t}<b>${B.filter(f).length}</b></a>`).join('');
+        let h, cta;
+        if (persona) {
+          const m = new Map(); B.forEach(c => { const r = m.get(c.agente_id) || m.set(c.agente_id, {g: new Set(), t: 0, f: 0, v: 0, a: 0, x: 0, p: 0}).get(c.agente_id); r.g.add(c.guardia_fecha); if (c.alerta) r.a++; if (['tomada', 'tomada_tarde'].includes(c.estado)) r.t++; if (compFavor(c)) r.f++; if (compPorVencer(c)) r.v++; if (c.estado === 'programada') r.x++; });
+          const fs = [...m].sort((a, b) => b[1].a - a[1].a || agNombre(a[0]).localeCompare(agNombre(b[0])));
+          cta = deTantos(fs.length, new Set(todos.map(c => c.agente_id)).size, 'persona', 'personas');
+          h = fs.length ? `<div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Persona</th><th class="num">Guardias</th><th class="num">Días tomados</th><th class="num">Con fecha</th><th class="num">A favor</th><th class="num">Por vencer</th><th class="num">A resolver</th></tr></thead><tbody>${fs.map(([id, r]) => `<tr><td class="cab"><a href="#/${esPersonal() ? 'agente/' + id : 'compensaciones?ver=todas&q=' + encodeURIComponent(agNombre(id))}">${esc(titulo(agNombre(id)))}</a>${guardiaFija(id) ? `<div class="small muted" style="font-weight:400">${esc(reglaGuardiaTxt(id))}</div>` : ''}</td>${[r.g.size, r.t, r.x, r.f].map(n => `<td class="num ${n ? '' : 'vacio'}">${n || '<span class="muted">0</span>'}</td>`).join('')}<td class="num ${r.v ? '' : 'vacio'}" style="${r.v ? 'color:var(--warn);font-weight:700' : ''}">${r.v || '<span class="muted">0</span>'}</td><td class="num ${r.a ? '' : 'vacio'}" style="${r.a ? 'color:var(--danger);font-weight:700' : ''}">${r.a || '<span class="muted">0</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="card empty"><b>Nadie coincide con estos filtros</b></div>';
+        } else {
+          const f = B.filter(GR.find(g => g[0] === st.ver)[2]).sort((a, b) => ['alerta', 'vencer', 'favor'].includes(st.ver) ? String(a.vence || '9').localeCompare(String(b.vence || '9')) || a.guardia_fecha.localeCompare(b.guardia_fecha) : b.guardia_fecha.localeCompare(a.guardia_fecha) || a.clase.localeCompare(b.clase));
+          cta = deTantos(f.length, todos.filter(GR.find(g => g[0] === st.ver)[2]).length, 'día', 'días');
+          const conLim = f.some(limite), conFec = f.some(cuando);
+          h = f.length ? `<div class="tbl-wrap"><table class="t resp"><thead><tr>${varios ? '<th data-label="">Persona</th>' : ''}<th>Día</th><th>Por la guardia del</th>${conLim ? '<th>Tomarlo hasta</th>' : ''}${conFec ? '<th>Se toma el</th>' : ''}<th data-label="">Estado</th><th data-label=""></th></tr></thead><tbody>${f.map(c => `<tr>${varios ? `<td class="cab">${esPersonal() ? `<a href="#/agente/${c.agente_id}">${esc(titulo(agNombre(c.agente_id)))}</a>` : esc(titulo(agNombre(c.agente_id)))}</td>` : ''}<td>${c.clase === 'fijo' ? 'Fijo' : 'Móvil'}</td><td class="nowrap">${esc(D.largo(c.guardia_fecha))}</td>${conLim ? `<td class="nowrap ${limite(c) ? '' : 'solo-pc'}">${esc(limite(c))}</td>` : ''}${conFec ? `<td class="nowrap ${cuando(c) ? '' : 'solo-pc'}">${esc(cuando(c))}</td>` : ''}<td>${est(c)}${detalle(c)}</td><td class="nowrap acc">${acc(c)}</td></tr>`).join('')}</tbody></table></div>`
+            : `<div class="card empty"><b>${{alerta: 'No hay nada para resolver', vencer: 'No hay días por vencer', favor: 'No hay días a favor'}[st.ver] || 'No hay días en este grupo'}</b>${st.q || st.area || st.clase ? 'Probá limpiando los filtros.' : ''}</div>`;
+        }
+        $('#cpL', root).innerHTML = h;
+        if (varios) pintarPie(root, cta + '.', st.q || st.area || st.clase);
+        urlFiltros('compensaciones', {ver: persona ? '' : st.ver, modo: st.modo === 'dia' ? '' : st.modo, q: st.q, area: st.area, clase: st.clase});
+      };
+      root.querySelector('#cpTabs').onclick = e => { const a = e.target.closest('[data-ver]'); if (a) { e.preventDefault(); st.ver = a.dataset.ver; render(); } };
+      $$('[data-modo]', root).forEach(a => a.onclick = e => { e.preventDefault(); st.modo = a.dataset.modo; render(); });
+      if (varios) {
+        $('#cpQ', root).oninput = e => { st.q = e.target.value.trim(); render(); };
+        const A = $('#cpA', root); if (A) A.onchange = e => { st.area = e.target.value; render(); };
+        $('#cpC', root).onchange = e => { st.clase = e.target.value; render(); };
+        $('[data-limpiar]', root).onclick = () => { st.q = st.area = st.clase = ''; $('#cpQ', root).value = ''; if (A) A.value = ''; $('#cpC', root).value = ''; render(); };
+      }
+      $('#cpL', root).onclick = e => { const b = e.target.closest('[data-res-comp]'); if (b) resolverComp(+b.dataset.resComp); };
+      $('#cpXls', root).onclick = () => descargarXLSX('Compensaciones por guardia.xlsx', [['Compensaciones', base().map(c => ({CodAgente: S.A[c.agente_id]?.cod, Agente: agNombre(c.agente_id), 'Área': S.A[c.agente_id]?.area_id ? areaTxt(S.A[c.agente_id].area_id) : '', Clase: c.clase === 'fijo' ? 'Fijo' : 'Móvil', Guardia: D.fmt(c.guardia_fecha), 'Tomar hasta': c.vence ? D.fmt(ultimoDia(c)) : '', Estado: c.decision === 'pierde' ? 'Perdido' : ESTC[c.estado][1], 'Fecha del día': D.fmt(c.fecha || c.fecha_prevista), 'A resolver': c.alerta ? 'Sí' : '', 'Resolución': c.resolucion || '', 'Resuelto por': c.resuelto_por || '', 'Resuelto el': D.stamp(c.resuelto_el)}))]]);
+      render();
+    }
+  };
+}
+function resolverComp(id) {
+  const c = S.comp.find(x => x.id === id); if (!c) return;
+  const tarde = c.estado === 'tomada_tarde', rrhh = puedeCargar();
+  const d = dialogo({titulo: 'Resolver día móvil vencido', ancho: '580px', cuerpo: `
+    <p style="margin-top:0"><b>${esc(titulo(agNombre(c.agente_id)))}</b>. Guardia del ${esc(D.largo(c.guardia_fecha))}. ${tarde ? `Se tomó el ${esc(D.largo(c.fecha))}, fuera de plazo` : 'No figura tomado'}: el último día era el ${esc(D.largo(ultimoDia(c)))}.</p>
+    <div class="opc">
+      ${rrhh && !tarde ? '<label><input type="radio" name="rc" value="tomo"><b>Ya lo tomó</b><small>Se carga la fecha y queda como tomado.</small></label>' : ''}
+      <label><input type="radio" name="rc" value="mantener"><b>${tarde ? 'Dar por válido' : 'Mantenerlo a favor'}</b><small>${tarde ? 'Se acepta aunque haya sido fuera de plazo.' : 'Lo puede tomar más adelante, sin vencimiento.'}</small></label>
+      ${tarde ? '' : '<label><input type="radio" name="rc" value="pierde"><b>Se pierde</b><small>Deja de contar. Queda registrado con el motivo.</small></label>'}</div>
+    <div id="rcF" class="hide" style="margin-bottom:12px"><label class="f" for="rcFecha">¿Qué día lo tomó?</label><input type="date" id="rcFecha" style="max-width:200px" min="${c.guardia_fecha}"><div class="hint" id="rcH"></div></div>
+    <label class="f" for="rcC">Qué se resolvió y por qué</label><textarea id="rcC" placeholder="Ej.: estaba de licencia, se acordó que lo tome en enero"></textarea>`,
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="rcOk" disabled>Guardar</button>'});
+  const v = () => $('input[name=rc]:checked', d)?.value, ok = $('#rcOk', d), fe = $('#rcFecha', d), co = $('#rcC', d);
+  const act = () => {
+    $('#rcF', d).classList.toggle('hide', v() !== 'tomo');
+    const f = fe.value; let h = '';
+    if (f) h = !esHabil(f) ? 'Ese día no es hábil.' : f >= c.vence ? 'Es posterior al vencimiento: se guarda como tomado fuera de plazo y aceptado.' : '';
+    $('#rcH', d).textContent = h;
+    ok.disabled = !v() || !co.value.trim() || (v() === 'tomo' && (!f || f < c.guardia_fecha || !esHabil(f)));
+  };
+  d.querySelectorAll('input,textarea').forEach(e => e.oninput = act);
+  ok.onclick = () => conBoton(ok, async () => {
+    if (v() === 'tomo') {
+      if (fe.value >= c.vence) await q(S.sb.rpc('resolver_compensacion', {p_id: id, p_decision: 'mantener', p_comentario: co.value.trim()}));
+      await q(S.sb.from('novedades').insert({agente_id: c.agente_id, tipo: 'CG', desde: fe.value, hasta: fe.value, observacion: `Día móvil por la guardia del ${D.fmt(c.guardia_fecha)}. ${co.value.trim()}`}).select());
+    } else await q(S.sb.rpc('resolver_compensacion', {p_id: id, p_decision: v(), p_comentario: co.value.trim()}));
+    await cargarDatos(); d.close(); toast('Alerta resuelta'); pintar();
+  });
+}
+// Tarjeta para la ficha y para «Mis solicitudes»
+function cardComp(ag, propia = false) {
+  const m = S.cronoAg.get(ag), cs = compDe(ag);
+  if (!S.hayComp || (!m && !cs.length)) return '';
+  const hoy = D.hoy(), al = cs.filter(c => c.alerta), fa = cs.filter(compFavor), pr = [...(m?.keys() || [])].filter(f => f >= hoy).sort();
+  const gu = pr.filter(f => m.get(f).some(c => c.clase === 'guardia')).slice(0, 4), fr = pr.filter(f => m.get(f).some(c => c.clase === 'franco')).slice(0, 4);
+  return `<div class="card mis-g" style="${al.length ? 'border-left-color:var(--danger)' : ''}"><h2>${propia ? 'Mis guardias y compensaciones' : 'Guardias y compensaciones'}</h2>
+    <p class="small muted" style="margin:0 0 12px">${esc(reglaGuardiaTxt(ag))}</p>
+    ${al.length ? `<div class="msg err" style="margin-bottom:12px"><div>${al.length} ${al.length === 1 ? 'día móvil vencido' : 'días móviles vencidos'} sin resolver: ${al.map(c => `guardia del ${esc(D.fmt(c.guardia_fecha))}`).join(', ')}.</div></div>` : ''}
+    <div class="mg-cols"><div><h3>Próximas guardias</h3>${gu.length ? `<ul class="mg">${gu.map(f => `<li><b>${esc(D.largo(f))}</b>, ${esc(guardiasDia(f, m.get(f))[0].horario)}</li>`).join('')}</ul>` : '<p class="small muted">Sin guardias asignadas.</p>'}</div>
+      <div><h3>Próximos francos</h3>${fr.length ? `<ul class="mg">${fr.map(f => `<li><b>${esc(D.largo(f))}</b></li>`).join('')}</ul>` : '<p class="small muted">Sin francos próximos.</p>'}</div>
+      <div><h3>Días a favor</h3>${fa.length ? `<ul class="mg">${fa.slice(0, 6).map(c => `<li><b>${c.clase === 'fijo' ? 'Fijo' : 'Móvil'}</b>${c.vence && c.estado === 'pendiente' ? `, hasta el ${esc(D.largo(ultimoDia(c)))}` : ', sin vencimiento'}</li>`).join('')}${fa.length > 6 ? `<li class="muted">y ${fa.length - 6} más</li>` : ''}</ul>` : '<p class="small muted">No hay días a favor.</p>'}</div></div>
+    <div class="mg-pie"><a href="#/compensaciones?${new URLSearchParams({ver: 'todas', ...(propia && !esPersonal() ? {} : {q: agNombre(ag)})})}">Ver el historial de compensaciones</a>${propia && fa.length && tieneMis() && S.T.CG?.solicitable ? `<a class="btn pri" href="#/mis/nueva?tipo=CG">${ICON.solicitud}Pedir un día</a>` : ''}</div></div>`;
+}
+
+/* =====================================================================
+   Administración: Reglas y criterios
+   ===================================================================== */
+const ADMIN = {};   // pantallas de administración
+const REGLAS = [
+  {t: 'Compensaciones por guardia', d: 'Se cuentan en días y van aparte del banco de horas.', r: [
+    ['comp_desde', 'Contar las guardias desde', 'Las guardias anteriores a esta fecha no dan días de compensación.', 'date'],
+    ['comp_fijos', 'Días fijos por guardia', 'El franco que figura en el Excel de turnos.', 'num', 'días', 0, 10],
+    ['comp_moviles', 'Días móviles por guardia', 'Los que el agente elige y pide con una solicitud.', 'num', 'días', 0, 10],
+    ['comp_movil_vence', 'Hasta cuándo se puede tomar el móvil', 'Si se pasa, queda como alerta a resolver.', 'sel', [['proxima_guardia', 'Antes de la guardia siguiente'], ['dias', 'Una cantidad de días'], ['nunca', 'No vence']]],
+    ['comp_movil_dias', 'Días para tomar el móvil', 'Contados desde la guardia.', 'num', 'días', 1, 730, o => o.comp_movil_vence === 'dias'],
+    ['comp_aviso_dias', 'Avisar que un móvil está por vencer', 'Aparece en «Por vencer» con esta anticipación.', 'num', 'días antes', 0, 365, o => o.comp_movil_vence !== 'nunca'],
+    ['comp_exige_saldo', 'No permitir pedir más días de los que hay a favor', 'Si lo desactivás, se puede pedir igual y lo decide quien aprueba.', 'si'],
+    ['comp_jefe_resuelve', 'Coordinadores y directores pueden resolver alertas', 'Si está desactivado, las ven pero solo las resuelve Recursos Humanos.', 'si']]},
+  {t: 'Personas con guardia fija', d: 'Trabajan siempre el mismo día y se les devuelven siempre los mismos. No tienen día móvil.', fijas: true, r: [
+    ['comp_feriado', 'Si el día que se devuelve cae en feriado', '', 'sel', [['igual', 'Queda ese mismo día'], ['siguiente', 'Pasa al día hábil siguiente']]],
+    ['comp_fija_otro_dia', 'Si hacen una guardia otro día', 'Por ejemplo, un feriado en la semana. Quedan a favor, sin fecha, por cada turno trabajado.', 'num', 'días por turno', 0, 10]]},
+  {t: 'Horas positivas', d: 'Horas fuera del horario, viajes o trabajo extra. No incluyen las guardias.', r: [
+    ['hp_arrastre', 'El saldo de horas pasa al año siguiente', 'Es la opción que viene marcada al hacer el cierre de año. Para corregir el saldo de una persona, cargale un «Ajuste de horas».', 'si']]}
+];
+ADMIN.reglas = () => {
+  if (!S.hayComp) return encabezado('Reglas y criterios') + '<div class="card empty"><b>Falta actualizar la base</b>Hay que correr <b>04_compensaciones.sql</b> en el SQL Editor de Supabase.</div>';
+  const V = Object.fromEntries(Object.entries(S.reglas).map(([k, r]) => [k, String(r.valor)])), N = {...V};
+  const todas = REGLAS.flatMap(g => g.r), nomR = k => todas.find(r => r[0] === k)?.[1] || k;
+  const ult = Object.values(S.reglas).filter(r => r.modificado_el).sort((a, b) => b.modificado_el.localeCompare(a.modificado_el))[0];
+  const campo = ([k, t, d, tipo, a, min, max]) => `<div class="regla" data-regla="${k}"><div><label for="r_${k}"><b>${esc(t)}</b></label>${d ? `<p>${esc(d)}</p>` : ''}</div><div>${
+    tipo === 'date' ? `<input type="date" id="r_${k}" data-r="${k}" value="${esc(V[k])}">`
+    : tipo === 'num' ? `<div class="un"><input type="number" id="r_${k}" data-r="${k}" min="${min}" max="${max}" step="1" value="${esc(V[k])}"><span class="small muted">${esc(a)}</span></div>`
+    : tipo === 'sel' ? `<select id="r_${k}" data-r="${k}">${a.map(([v, x]) => `<option value="${v}" ${V[k] === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`
+    : `<select id="r_${k}" data-r="${k}"><option value="true" ${V[k] === 'true' ? 'selected' : ''}>Sí</option><option value="false" ${V[k] !== 'true' ? 'selected' : ''}>No</option></select>`}</div></div>`;
+  const fijas = () => `<div class="tbl-wrap" style="margin-bottom:10px"><table class="t resp"><thead><tr><th data-label="">Persona</th><th>Trabaja los</th><th>Se le devuelve</th><th data-label=""></th></tr></thead><tbody>${S.fijas.length ? S.fijas.map(f => `<tr class="${f.activo ? '' : 'anul'}"><td class="cab">${esc(titulo(agNombre(f.agente_id)))}${f.activo ? '' : ' <span class="small keep">(sin uso)</span>'}</td><td>${DIAS_SEM[f.dia_guardia]}${f.dia_guardia > 5 ? 's' : ''}</td><td>${lista(f.dias_devuelve.map(d => DIAS_SEM[d]))}</td><td class="acc keep"><button class="btn sm" data-fija="${f.id}">Editar</button></td></tr>`).join('') : '<tr><td colspan="4" class="muted">Nadie tiene guardia fija.</td></tr>'}</tbody></table></div><button class="btn sm" data-fija="nueva">${ICON.cargar}Agregar persona</button>`;
+  return {
+    html: encabezado('Reglas y criterios', `Los criterios con los que la app calcula las compensaciones, las horas y los topes. Cada cambio queda en el registro.${ult ? ` Último cambio: ${esc(D.stamp(ult.modificado_el))}, ${esc(nomCorto(ult.modificado_por))}.` : ''}`) + `
+      <div class="reglas">${REGLAS.map(g => `<section class="card"><h2 style="margin-bottom:2px">${esc(g.t)}</h2><p class="small muted" style="margin:0 0 10px">${esc(g.d)}</p>${g.fijas ? fijas() : ''}${g.r.map(campo).join('')}</section>`).join('')}
+        <section class="card"><h2 style="margin-bottom:2px">Topes por año</h2><p class="small muted" style="margin:0 0 10px">Se cuentan por año calendario: el 1 de enero arrancan de cero.</p>
+          <div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Tipo</th><th class="num">Tope anual</th><th>Lo piden los empleados</th><th data-label=""></th></tr></thead><tbody>${S.tipos.filter(t => t.activo && t.efecto === 'ninguno').map(t => `<tr><td>${pill(t.codigo)}</td><td class="num">${t.tope_anual != null ? fmtN(t.tope_anual) + (t.unidad === 'horas' ? ' h' : ' días') : '<span class="muted">sin tope</span>'}</td><td>${t.solicitable ? 'Sí' + (t.circuito === 'rrhh' ? ', directo a RRHH' : '') : 'No'}</td><td class="acc"><button class="btn sm" data-tipo="${esc(t.codigo)}">Editar</button></td></tr>`).join('')}</tbody></table></div></section>
+        <div class="guardar-barra hide" id="rBarra"><span></span><button class="btn" id="rNo">Descartar</button><button class="btn pri" id="rSi">Guardar cambios</button></div></div>`,
+    mount(root) {
+      const cambios = () => Object.keys(N).filter(k => N[k] !== V[k]);
+      const act = () => {
+        todas.forEach(r => { const el = $(`[data-regla="${r[0]}"]`, root); el.classList.toggle('camb', N[r[0]] !== V[r[0]]); if (r[7]) el.classList.toggle('hide', !r[7](N)); });
+        const c = cambios(); $('#rBarra', root).classList.toggle('hide', !c.length); $('#rBarra span', root).textContent = c.length === 1 ? `Cambiaste: ${nomR(c[0]).toLowerCase()}.` : `${c.length} cambios sin guardar.`;
+      };
+      $$('[data-r]', root).forEach(e => e.oninput = () => { N[e.dataset.r] = e.value.trim(); act(); });
+      $('#rNo', root).onclick = () => pintar();
+      $$('[data-tipo]', root).forEach(b => b.onclick = () => editarTipo(b.dataset.tipo));
+      $$('[data-fija]', root).forEach(b => b.onclick = () => editarFija(b.dataset.fija === 'nueva' ? null : +b.dataset.fija));
+      $('#rSi', root).onclick = () => {
+        const c = cambios(), mal = $$('[data-r]', root).find(e => N[e.dataset.r] !== V[e.dataset.r] && (!e.value.trim() || !e.checkValidity()));
+        if (mal) { mal.focus(); return toast(`Revisá «${nomR(mal.dataset.r)}»: el valor no es válido.`, {err: true}); }
+        const guardar = async () => { for (const k of c) { const tipo = todas.find(r => r[0] === k)[3]; const r = await q(S.sb.from('reglas').update({valor: tipo === 'num' ? +N[k] : tipo === 'si' ? N[k] === 'true' : N[k]}).eq('codigo', k).select()); if (!r.length) throw new Error('No se pudo guardar: sin permiso.'); } };
+        aplicarReglas(c.map(k => nomR(k)), c.some(k => ['comp_desde', 'comp_fijos', 'comp_moviles', 'comp_feriado', 'comp_fija_otro_dia'].includes(k)), guardar);
+      };
+      act();
+    }
+  };
+};
+// Pregunta si el cambio vale solo para adelante o también para lo ya calculado
+function aplicarReglas(nombres, recalcula, guardar, titulo_ = 'Guardar cambios') {
+  const d = dialogo({titulo: titulo_, ancho: '560px', cuerpo: `<p style="margin-top:0">${nombres.map(n => `<b>${esc(n)}</b>`).join(', ')}.</p>
+    ${recalcula ? `<div class="opc"><label><input type="radio" name="ap" value="0" checked><b>Desde ahora</b><small>Vale para las guardias que todavía no pasaron. Lo ya calculado queda igual.</small></label>
+      <label><input type="radio" name="ap" value="1"><b>También para guardias anteriores</b><small>Se vuelven a calcular desde la fecha que elijas. Lo que ya se tomó o se resolvió no se toca, salvo los días de guardias fijas que cambien de fecha.</small></label></div>
+      <div id="apF" class="hide"><label class="f" for="apD">Recalcular desde</label><input type="date" id="apD" style="max-width:200px" value="${esc(regla('comp_desde'))}"></div>` : '<p class="small muted" style="margin-bottom:0">El cambio vale en el momento, para todos.</p>'}`,
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="apOk">Guardar</button>'});
+  d.querySelectorAll('input[name=ap]').forEach(r => r.onchange = () => $('#apF', d).classList.toggle('hide', $('input[name=ap]:checked', d).value !== '1'));
+  $('#apOk', d).onclick = e => conBoton(e.currentTarget, async () => {
+    const rec = recalcula && $('input[name=ap]:checked', d).value === '1', f = rec ? $('#apD', d).value : null;
+    if (rec && !f) throw new Error('Elegí desde qué fecha recalcular.');
+    await guardar();
+    await q(rec ? S.sb.rpc('recalcular_compensaciones', {p_desde: f}) : S.sb.rpc('procesar_cronograma'));
+    await cargarDatos(); d.close(); toast(rec ? 'Reglas guardadas y compensaciones recalculadas' : 'Reglas guardadas'); pintar();
+  });
+}
+function editarFija(id) {
+  const f = S.fijas.find(x => x.id === id) || {agente_id: null, dia_guardia: 6, dias_devuelve: [1, 2], activo: true};
+  const libres = S.agentes.filter(a => a.activo && !S.fijas.some(x => x.agente_id === a.id));
+  const d = dialogo({titulo: id ? titulo(agNombre(f.agente_id)) : 'Agregar persona con guardia fija', ancho: '560px', cuerpo: `
+    ${id ? '' : `<div style="margin-bottom:14px"><label class="f" for="gfA">Persona</label><select id="gfA"><option value="">Elegí</option>${libres.map(a => `<option value="${a.id}">${esc(titulo(a.apellido_nombre))}</option>`).join('')}</select></div>`}
+    <div style="margin-bottom:14px"><span class="f" style="display:block;font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:5px">Trabaja los</span><div class="dias-sem">${DIAS_SEM.slice(1).map((n, i) => `<label><input type="radio" name="gfG" value="${i + 1}" ${f.dia_guardia === i + 1 ? 'checked' : ''}><span>${cap(n)}</span></label>`).join('')}</div></div>
+    <div style="margin-bottom:14px"><span class="f" style="display:block;font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:5px">Se le devuelven</span><div class="dias-sem">${DIAS_SEM.slice(1).map((n, i) => `<label><input type="checkbox" name="gfD" value="${i + 1}" ${f.dias_devuelve.includes(i + 1) ? 'checked' : ''}><span>${cap(n)}</span></label>`).join('')}</div></div>
+    ${id ? `<label class="chk"><input type="checkbox" id="gfAct" ${f.activo ? 'checked' : ''}>Tiene guardia fija (si lo destildás, pasa al régimen general)</label>` : ''}`,
+    botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="gfOk">Continuar</button>'});
+  $('#gfOk', d).onclick = () => {
+    const ag = id ? f.agente_id : +$('#gfA', d).value, dg = +$('input[name=gfG]:checked', d).value, dd = $$('input[name=gfD]:checked', d).map(x => +x.value), act = id ? $('#gfAct', d).checked : true;
+    if (!ag) return toast('Elegí la persona.', {err: true});
+    if (!dd.length) return toast('Marcá al menos un día para devolver.', {err: true});
+    aplicarReglas([titulo(agNombre(ag)), act ? `trabaja los ${DIAS_SEM[dg]}${dg > 5 ? 's' : ''} y se le devuelve ${lista(dd.map(x => DIAS_SEM[x]))}` : 'pasa al régimen general'], true, async () => {
+      const fila = {dia_guardia: dg, dias_devuelve: dd, activo: act};
+      const r = id ? await q(S.sb.from('guardias_fijas').update(fila).eq('id', id).select()) : await q(S.sb.from('guardias_fijas').insert({agente_id: ag, ...fila}).select());
+      if (!r.length) throw new Error('No se pudo guardar: sin permiso.');
+    }, 'Guardia fija');
   };
 }
 
@@ -1956,12 +2479,11 @@ function leerCronograma(wb) {
    Guardias y turnos (cronograma importado del Excel «turnos asignados»)
    Lo ven todos. RRHH importa el Excel y une cada nombre con su agente.
    ===================================================================== */
-const GUARDIAS_DESDE = '2027-01-01';   // igual que guardias_desde() en 02_guardias.sql
 const TURNO_TXT = {T1: 'Mañana', T2: 'Tarde'};
 const hor = h => String(h || '').replace('-', '–');
 function indexarCrono(rows) {
   S.crono = rows; S.cronoF = new Map(); S.cronoAg = new Map();
-  for (const c of rows) {
+  for (const c of rows.concat(francosFijas())) {
     if (c.anulado) continue;
     (S.cronoF.get(c.fecha) || S.cronoF.set(c.fecha, []).get(c.fecha)).push(c);
     if (c.agente_id) {
@@ -1984,122 +2506,6 @@ function guardiasDia(iso, filas = S.cronoF.get(iso) || []) {
   }).sort((a, b) => a.horario.localeCompare(b.horario) || a.nombre.localeCompare(b.nombre));
 }
 const turnoTxt = c => (c.remoto ? 'Remoto' + (c.turno ? ` (${TURNO_TXT[c.turno].toLowerCase()})` : '') : TURNO_TXT[c.turno] || 'Turno') + (c.horario ? ' ' + hor(c.horario) : '');
-const regimenTxt = r => r === 'simple' ? 'lo trabajado' : 'doble';
-function compensaTxt(x) {
-  const a = S.A[x.agente_id]; if (!a) return '';
-  const h = a.guardia_regimen === 'simple' ? x.horas : x.horas * 2, j = h / 6;
-  return `${fmtH(h)} (${fmtN(j)} ${j === 1 ? 'jornada' : 'jornadas'}, ${regimenTxt(a.guardia_regimen)})`;
-}
-const misNombresCrono = () => { const ag = miAgente(); return new Set(ag ? (S.crono || []).filter(c => c.agente_id === ag).map(c => c.nombre) : []); };
-
-function cardMisGuardias() {
-  const ag = miAgente(), m = ag && S.cronoAg.get(ag);
-  if (!m) return '';
-  const hoy = D.hoy(), filas = [...m.values()].flat();
-  const fechas = [...new Set(filas.filter(c => c.clase === 'guardia' && c.fecha >= hoy).map(c => c.fecha))].sort().slice(0, 4);
-  const prox = fechas.map(f => ({f, x: guardiasDia(f, m.get(f))[0]}));
-  const francos = filas.filter(c => c.clase === 'franco' && c.fecha >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 4);
-  const reg = S.A[ag]?.guardia_regimen || 'doble';
-  const saldo = totales(+hoy.slice(0, 4)).get(ag)?.saldo || 0;
-  const puedePedir = tieneMis() && S.T.HC?.solicitable && S.T.HC?.activo;
-  return `<div class="card mis-g"><h2>Mis guardias</h2>
-    <p class="small" style="margin:0 0 12px">${reg === 'simple'
-      ? 'Tus guardias se compensan con lo trabajado (una guardia de 12 h son 2 jornadas de 6 h; una de 6 h, 1 jornada). Los días los pedís con una solicitud.'
-      : 'Cada guardia se compensa doble: un día fijo (el franco que figura en el cronograma) y un día móvil que pedís con una solicitud.'}
-      Desde el ${D.fmt(GUARDIAS_DESDE)}, las horas se suman solas el día de la guardia y el franco fijo se descuenta solo.</p>
-    <div class="mg-cols">
-      <div><h3>Próximas guardias</h3>${prox.length ? `<ul class="mg">${prox.map(({f, x}) => `<li><b>${esc(D.largo(f))}</b> ${esc(x.horario)} <span class="muted">(${fmtH(x.horas)})</span></li>`).join('')}</ul>` : '<p class="small muted">No tenés guardias asignadas por ahora.</p>'}</div>
-      <div><h3>Francos fijos</h3>${francos.length ? `<ul class="mg">${francos.map(c => `<li><b>${esc(D.largo(c.fecha))}</b>${c.fecha_guardia ? ` <span class="muted">por la guardia del ${esc(D.fmt(c.fecha_guardia, false))}</span>` : ''}</li>`).join('')}</ul>` : '<p class="small muted">Sin francos fijos próximos.</p>'}</div>
-    </div>
-    <div class="mg-pie"><span>Saldo de horas a compensar: <b class="${saldoCls(saldo)}">${esc(fmtSaldo(saldo))}</b></span>
-      ${puedePedir ? `<a class="btn pri" href="#/mis/nueva?tipo=HC&obs=${encodeURIComponent('Día móvil por guardia')}">${ICON.solicitud}Pedir día móvil</a>` : ''}</div></div>`;
-}
-
-function vistaGuardias(params) {
-  if (!S.hayCrono) return {html: encabezado('Guardias y turnos') + `<div class="card empty"><b>Falta actualizar la base</b>Para usar las guardias hay que correr <b>02_guardias.sql</b> en el SQL Editor de Supabase.</div>`};
-  const hoy = D.hoy();
-  const ym = /^\d{4}-\d{2}$/.test(params.get('mes') || '') ? params.get('mes') : hoy.slice(0, 7);
-  const [y, m] = ym.split('-').map(Number);
-  const quien = params.get('p') || '';
-  const verTurnos = params.get('turnos') !== '0';
-  const vivos = S.crono.filter(c => !c.anulado);
-  const meses = [...new Set(vivos.map(c => c.fecha.slice(0, 7)).concat(ym, hoy.slice(0, 7)))].sort();
-  const nombres = [...new Set(vivos.map(c => c.nombre))].sort();
-  const mios = misNombresCrono();
-  const con = p => { const u = new URLSearchParams(params); u.set('mes', ym); Object.entries(p).forEach(([k, v]) => v === '' || v == null ? u.delete(k) : u.set(k, v)); return '#/guardias?' + u; };
-  const iMes = meses.indexOf(ym);
-  const dias = Array.from({length: D.diasMes(y, m)}, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`);
-  const marca = nom => (quien && nom !== quien ? ' dim' : '') + (mios.has(nom) ? ' yo' : '') + (quien && nom === quien ? ' sel' : '');
-  const contenido = iso => {
-    const fs = S.cronoF.get(iso) || [];
-    const tu = fs.filter(c => c.clase === 'turno');
-    let h = guardiasDia(iso).map(x => `<span class="gchip${marca(x.nombre)}"><i>${esc(x.horario)}</i>${esc(x.nombre)}</span>`).join('')
-      + fs.filter(c => c.clase === 'franco').map(c => `<span class="gchip fr${marca(c.nombre)}"><i>Franco</i>${esc(c.nombre)}</span>`).join('');
-    if (verTurnos && tu.length) {
-      if (quien) { const t = tu.find(c => c.nombre === quien); if (t) h += `<span class="tline sel">${esc(turnoTxt(t))}</span>`; }
-      else {
-        const yo = tu.find(c => mios.has(c.nombre));
-        const n = k => tu.filter(k).length;
-        h += `<span class="tline" title="Mañana, tarde y remoto">M ${n(c => !c.remoto && c.turno === 'T1')} · T ${n(c => !c.remoto && c.turno === 'T2')}${n(c => c.remoto) ? ' · R ' + n(c => c.remoto) : ''}</span>`
-          + (yo ? `<span class="tline yo">Vos: ${esc(turnoTxt(yo).toLowerCase())}</span>` : '');
-      }
-    }
-    return {h, feria: fs.some(c => c.feria), hay: fs.length > 0, mia: fs.some(c => mios.has(c.nombre) && c.clase !== 'turno'), sel: !!quien && fs.some(c => c.nombre === quien)};
-  };
-  const movil = esMovil();
-  let cuerpo;
-  if (movil) {
-    const items = dias.map(iso => ({iso, c: contenido(iso)})).filter(x => x.c.hay && (!quien || x.c.sel));
-    cuerpo = items.length ? items.map(({iso, c}) => `<button class="gdia ${iso === hoy ? 'hoy' : ''}" data-gd="${iso}"><h3>${esc(D.largo(iso))}${S.feriados.has(iso) ? `<small>${esc(S.feriados.get(iso))}</small>` : ''}${c.feria ? '<small>Feria</small>' : ''}</h3><div class="gl">${c.h}</div></button>`).join('')
-      : `<div class="card empty"><b>Sin guardias ni turnos en ${MESES[m - 1]}</b>${puedeCargar() ? '<a href="#/guardias/importar">Importar el Excel</a>' : ''}</div>`;
-  } else {
-    const off = (D.dow(dias[0]) + 6) % 7;
-    cuerpo = `<div class="gcal" role="grid">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<div class="gh">${x}</div>`).join('')}${'<div class="gx"></div>'.repeat(off)}
-      ${dias.map(iso => { const c = contenido(iso), w = D.dow(iso);
-        return `<button class="gd ${w === 0 || w === 6 ? 'we' : ''} ${feCls(iso)} ${iso === hoy ? 'hoy' : ''} ${c.mia ? 'mia' : ''} ${c.sel ? 'sel' : ''}" data-gd="${iso}" aria-label="${esc(D.largo(iso))}">
-          <span class="gn">${+iso.slice(8)}${S.feriados.has(iso) ? `<small title="${esc(feTxt(iso))}">${esc(S.feriados.get(iso))}</small>` : c.feria ? '<small>Feria</small>' : ''}</span>${c.h}</button>`; }).join('')}</div>`;
-  }
-  return {
-    html: encabezado(`Guardias ${MESES[m - 1]} ${y}`, 'Guardias de fines de semana y feriados, francos y turnos de cada día. Tocá un día para ver el detalle.',
-      `${puedeCargar() ? `<a class="btn" href="#/guardias/importar">Importar Excel</a>` : ''}
-       <a class="btn" href="${iMes > 0 ? con({mes: meses[iMes - 1]}) : con({})}" aria-label="Mes anterior" style="flex:0 0 auto">‹<span class="solo-pc"> Mes anterior</span></a>
-       <select id="gMes" style="width:auto">${meses.map(k => `<option value="${k}" ${k === ym ? 'selected' : ''}>${cap(MESES[+k.slice(5) - 1])} ${k.slice(0, 4)}</option>`).join('')}</select>
-       <a class="btn" href="${iMes < meses.length - 1 ? con({mes: meses[iMes + 1]}) : con({})}" aria-label="Mes siguiente" style="flex:0 0 auto"><span class="solo-pc">Mes siguiente </span>›</a>`) + `
-      ${cardMisGuardias()}
-      <div class="row g-filtros">
-        <div style="flex:1 1 220px;max-width:320px"><label class="f" for="gQuien">Persona</label>
-          <select id="gQuien"><option value="">Todas</option>${nombres.map(n => `<option ${n === quien ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
-        <label class="chk" style="flex:0 0 auto;align-self:flex-end;padding-bottom:8px"><input type="checkbox" id="gTurnos" ${verTurnos ? 'checked' : ''}>Ver turnos de los días hábiles</label>
-        <div class="legend small muted solo-pc" style="flex:1 1 auto;align-self:flex-end;padding-bottom:8px"><span class="gchip"><i>08–14</i>Guardia</span> <span class="gchip fr"><i>Franco</i>fijo</span> M mañana · T tarde · R remoto</div>
-      </div>
-      ${vivos.length ? cuerpo : `<div class="card empty"><b>Todavía no hay guardias cargadas</b>${puedeCargar() ? '<a href="#/guardias/importar">Importar el Excel de turnos asignados</a>' : 'Recursos Humanos las va a cargar desde el Excel de turnos.'}</div>`}`,
-    mount(root) {
-      $('#gMes', root).onchange = e => { location.hash = con({mes: e.target.value}); };
-      $('#gQuien', root).onchange = e => { location.hash = con({p: e.target.value}); };
-      $('#gTurnos', root).onchange = e => { location.hash = con({turnos: e.target.checked ? '' : '0'}); };
-      root.addEventListener('click', e => { const b = e.target.closest('[data-gd]'); if (b) verDiaGuardias(b.dataset.gd); });
-    }
-  };
-}
-
-function verDiaGuardias(iso) {
-  const fs = S.cronoF.get(iso) || [], gs = guardiasDia(iso), fr = fs.filter(c => c.clase === 'franco'), tu = fs.filter(c => c.clase === 'turno');
-  const mios = misNombresCrono(), ver = esPersonal();
-  const persona = (nom, ag) => `<span class="${mios.has(nom) ? 'yo-txt' : ''}">${esc(nom)}</span>${ver && ag && S.A[ag] ? `<div class="small"><a href="#/agente/${ag}">${esc(S.A[ag].apellido_nombre)}</a></div>` : ver && !ag ? '<div class="small" style="color:var(--warn)">Sin agente asignado</div>' : ''}`;
-  const grupo = (tit, f) => { const l = tu.filter(f); return l.length ? `<div class="tgrp"><b>${tit} (${l.length})</b><span>${l.map(c => `<span class="${mios.has(c.nombre) ? 'yo-txt' : ''}">${esc(c.nombre)}</span>${c.comentario ? ` <small class="muted">(${esc(c.comentario)})</small>` : ''}`).join(', ')}</span></div>` : ''; };
-  const d = dialogo({titulo: D.largo(iso), ancho: '640px', cuerpo:
-    (S.feriados.has(iso) ? `<div class="msg info" style="margin-bottom:12px"><div>${esc(feTxt(iso))}</div></div>` : '')
-    + (fs.some(c => c.feria) ? '<p class="small muted" style="margin:0 0 10px">Día de feria.</p>' : '')
-    + (gs.length ? `<h3 class="dsub">Guardias</h3><div class="tbl-wrap"><table class="t resp"><thead><tr><th>Horario</th><th data-label="">Persona</th>${ver ? '<th>Compensa</th>' : ''}</tr></thead><tbody>
-        ${gs.map(x => `<tr><td class="nowrap">${esc(x.horario)} <span class="muted small">(${fmtH(x.horas)})</span></td><td>${persona(x.nombre, x.agente_id)}</td>${ver ? `<td class="small">${esc(compensaTxt(x)) || '—'}${x.filas.some(c => c.novedad_id) ? '<div class="muted">Horas ya sumadas al saldo</div>' : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '')
-    + (fr.length ? `<h3 class="dsub">Francos fijos</h3><div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Persona</th><th>Por la guardia del</th></tr></thead><tbody>
-        ${fr.map(c => `<tr><td>${persona(c.nombre, c.agente_id)}</td><td class="nowrap">${c.fecha_guardia ? esc(D.largo(c.fecha_guardia)) : '—'}${ver && c.novedad_id ? '<div class="small muted">Ya descontado del saldo</div>' : ''}</td></tr>`).join('')}</tbody></table></div>` : '')
-    + (tu.length ? `<h3 class="dsub">Turnos</h3>${grupo('Mañana', c => !c.remoto && c.turno === 'T1')}${grupo('Tarde', c => !c.remoto && c.turno === 'T2')}${grupo('Remoto', c => c.remoto)}${grupo('Sin turno', c => !c.remoto && !c.turno)}` : '')
-    + (!fs.length ? '<p class="muted">No hay guardias, francos ni turnos este día.</p>' : ''),
-    botones: '<button class="btn" data-cerrar>Cerrar</button>'});
-  etiquetar(d);
-}
-
 /* ---------- Importar el Excel y unir nombres con agentes (RRHH) ---------- */
 function sugerirAgente(nombre) {
   const n = norm(nombre);
@@ -2122,17 +2528,17 @@ function sugerirAgente(nombre) {
 
 function vistaGuardiasImportar() {
   if (!puedeCargar()) return null;
-  if (!S.hayCrono) return vistaGuardias(new URLSearchParams());
+  if (!S.hayCrono) return encabezado('Importar guardias y turnos') + '<div class="card empty"><b>Falta actualizar la base</b>Hay que correr <b>02_guardias.sql</b> en el SQL Editor de Supabase.</div>';
   const st = {leido: null, previa: null, archivo: '', alias: new Map(), cargado: false};
   return {
-    html: encabezado('Importar guardias y turnos', 'Subí el Excel «turnos asignados». Primero ves qué cambia; no se guarda nada hasta que tocás «Importar».', '<a class="btn" href="#/guardias">Volver a Guardias</a>') + `
+    html: encabezado('Importar guardias y turnos', 'Subí el Excel «turnos asignados». Primero ves qué cambia; no se guarda nada hasta que tocás «Importar».', '<a class="btn" href="#/calendario">Volver al calendario</a>') + `
       <div class="card" style="margin-bottom:20px">
         <label class="adj-drop" for="giArch">${ICON.descarga}<span><b>Elegir el Excel</b><br><small>.xlsx con las columnas Fecha, Fecha O, Turno, Persona, Persona O y Archivo</small></span></label>
         <input type="file" id="giArch" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="vh">
         <div id="giRes"></div></div>
       <div class="card"><h2 style="margin-top:0">Nombres del Excel y agentes</h2>
-        <p class="small muted" style="margin:0 0 12px">Cada nombre del Excel se une una sola vez con su agente y la app lo recuerda para las próximas importaciones. Mientras un nombre no tenga agente, sus guardias se ven pero no suman horas.
-          «Compensa» se guarda en el agente: <b>doble</b> (la mayoría) o <b>lo trabajado</b> (Alicia y Silvina, que hacen las guardias desde su casa).</p>
+        <p class="small muted" style="margin:0 0 12px">Cada nombre del Excel se une una sola vez con su agente y la app lo recuerda para las próximas importaciones. Mientras un nombre no tenga agente, sus guardias se ven pero no dan días de compensación.
+          ${esAdmin() ? 'Qué corresponde por cada guardia se cambia en <a href="#/admin/reglas">Reglas y criterios</a>.' : ''}</p>
         <div id="giNom"><p class="muted">Cargando…</p></div></div>`,
     async mount(root) {
       const pintarNombres = () => {
@@ -2154,9 +2560,9 @@ function vistaGuardiasImportar() {
           <div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Nombre en el Excel</th><th>Agente</th><th>Compensa</th></tr></thead><tbody>
           ${filas.map(f => { const sel = f.ag || f.sug?.id || ''; const a = S.A[f.ag];
             return `<tr class="${f.ag ? '' : 'pend'}"><td><b>${esc(f.nom)}</b><div class="small muted">${[f.k.guardia && `${f.k.guardia} ${f.k.guardia === 1 ? 'turno' : 'turnos'} de guardia`, f.k.franco && `${f.k.franco} ${f.k.franco === 1 ? 'franco' : 'francos'}`, f.k.turno && `${f.k.turno} ${f.k.turno === 1 ? 'día hábil' : 'días hábiles'}`].filter(Boolean).join(' · ') || 'sin filas'}</div></td>
-              <td><select data-al="${esc(f.nom)}" aria-label="Agente de ${esc(f.nom)}"><option value="">Sin asignar</option>${agentes.map(a => `<option value="${a.id}" ${+sel === a.id ? 'selected' : ''}>${esc(a.apellido_nombre)}</option>`).join('')}</select>
+              <td><select data-al="${esc(f.nom)}" aria-label="Agente de ${esc(f.nom)}"><option value="">Sin asignar</option>${agentes.map(a => `<option value="${a.id}" ${+sel === a.id ? 'selected' : ''}>${esc(titulo(a.apellido_nombre))}</option>`).join('')}</select>
                 ${f.sug ? '<div class="small" style="color:var(--warn)">Sugerido, sin guardar</div>' : ''}</td>
-              <td>${a ? `<select data-reg="${a.id}" aria-label="Compensación de ${esc(a.apellido_nombre)}"><option value="doble" ${a.guardia_regimen !== 'simple' ? 'selected' : ''}>Doble</option><option value="simple" ${a.guardia_regimen === 'simple' ? 'selected' : ''}>Lo trabajado</option></select>` : '<span class="small muted">Primero elegí el agente</span>'}</td></tr>`; }).join('')}
+              <td class="small">${a ? esc(reglaGuardiaTxt(a.id)) : '<span class="muted">Primero elegí el agente</span>'}</td></tr>`; }).join('')}
           </tbody></table></div>`;
         etiquetar($('#giNom', root));
         const guardar = async pares => {
@@ -2168,22 +2574,14 @@ function vistaGuardiasImportar() {
         $$('[data-al]', root).forEach(s => s.onchange = async () => {
           s.disabled = true;
           try { const gen = await guardar([[s.dataset.al, s.value ? +s.value : null]]);
-            toast(s.value ? `${s.dataset.al} → ${agNombre(+s.value)}${gen ? `. Se cargaron ${gen} novedades de guardia.` : ''}` : `${s.dataset.al} quedó sin agente.`); }
-          catch (e) { toast(traducirError(e), {err: true}); }
-          pintarNombres();
-        });
-        $$('[data-reg]', root).forEach(s => s.onchange = async () => {
-          s.disabled = true;
-          try { await q(S.sb.from('agentes').update({guardia_regimen: s.value}).eq('id', +s.dataset.reg).select());
-            S.A[+s.dataset.reg].guardia_regimen = s.value;
-            toast(`${agNombre(+s.dataset.reg)}: compensa ${regimenTxt(s.value)}. Vale para las guardias que se carguen desde ahora.`); }
+            toast(s.value ? `${s.dataset.al} → ${agNombre(+s.value)}${gen ? `. Se cargaron ${gen} días de compensación.` : ''}` : `${s.dataset.al} quedó sin agente.`); }
           catch (e) { toast(traducirError(e), {err: true}); }
           pintarNombres();
         });
         const bs = $('#giSug', root);
         if (bs) bs.onclick = () => conBoton(bs, async () => {
           const gen = await guardar(sugs.map(f => [f.nom, f.sug.id]));
-          toast(`Se guardaron ${sugs.length} asignaciones${gen ? ` y se cargaron ${gen} novedades de guardia` : ''}.`);
+          toast(`Se guardaron ${sugs.length} asignaciones${gen ? ` y se cargaron ${gen} días de compensación` : ''}.`);
           pintarNombres();
         });
       };
@@ -2198,9 +2596,9 @@ function vistaGuardiasImportar() {
             <li>Turnos de días hábiles: <b>${pc.turno?.filas || 0}</b>${rng('turno')}</li></ul>
           <p style="margin:10px 0">${p.nuevas} nuevas · ${p.cambian} con cambios · ${p.quitar} ya no figuran (se anulan, no se borran)${p.filas - p.nuevas - p.cambian > 0 ? ` · ${p.filas - p.nuevas - p.cambian} sin cambios` : ''}.</p>
           ${L.ignoradas ? `<div class="msg warn"><div>Se saltearon ${L.ignoradas} filas sin fecha, sin persona o de un grupo desconocido en la columna «Archivo».${L.errores.length ? '<br>' + L.errores.map(esc).join('<br>') : ''}</div></div>` : ''}
-          ${p.quitar_con_horas ? `<div class="msg warn"><div>${p.quitar_con_horas} de las que ya no figuran ya habían sumado o restado horas: esas novedades se anulan solas.</div></div>` : ''}
+          ${p.quitar_con_horas ? `<div class="msg warn"><div>${p.quitar_con_horas} de las que ya no figuran ya tenían un día de compensación cargado: esos días se anulan solos.</div></div>` : ''}
           ${p.sin_agente.length ? `<div class="msg info"><div>${p.sin_agente.length} nombres todavía no tienen agente. Podés importar igual y asignarlos abajo cuando quieras.</div></div>` : ''}
-          <p class="small muted">Las horas se cargan solas desde el ${D.fmt(GUARDIAS_DESDE)}, el día de cada guardia o franco: el doble de lo trabajado, o lo trabajado para quienes tienen «Lo trabajado».</p>
+          <p class="small muted">Las guardias dan días de compensación desde el ${D.fmt(regla('comp_desde') || '')}. Los francos se cargan solos el día que corresponde.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="giOk">Importar</button><button class="btn" id="giNo">Cancelar</button></div></div>`;
         $('#giNo', root).onclick = () => { st.leido = st.previa = null; $('#giRes', root).innerHTML = ''; pintarNombres(); };
         $('#giOk', root).onclick = e => conBoton(e.currentTarget, async () => {
@@ -2208,7 +2606,7 @@ function vistaGuardiasImportar() {
           await cargarDatos();
           const gen = (r?.generadas?.hp || 0) + (r?.generadas?.hc || 0);
           toast(`Cronograma importado: ${r.nuevas} nuevas, ${r.cambian} con cambios, ${r.quitar} anuladas${gen ? `, ${gen} novedades de horas` : ''}.`, {ms: 9000});
-          st.leido = st.previa = null; $('#giRes', root).innerHTML = '<div class="msg ok" style="margin-top:14px"><div>Listo. <a href="#/guardias">Ver el cronograma</a></div></div>';
+          st.leido = st.previa = null; $('#giRes', root).innerHTML = '<div class="msg ok" style="margin-top:14px"><div>Listo. <a href="#/calendario">Ver el calendario</a></div></div>';
           pintarNombres();
         });
       };
@@ -2236,7 +2634,7 @@ function vistaGuardiasImportar() {
    ===================================================================== */
 function filasSaldos(anio) {
   const tot = totales(anio);
-  const conTope = S.tipos.filter(t => t.tope_anual != null || t.efecto === 'ninguno');
+  const conTope = S.tipos.filter(t => (t.tope_anual != null || t.efecto === 'ninguno') && t.codigo !== 'CG');
   return S.agentes.filter(a => a.activo || tot.has(a.id)).map(a => {
     const r = tot.get(a.id) || {saldo: 0, por: {}};
     return {a, saldo: r.saldo, por: r.por, vals: Object.fromEntries(conTope.map(t => [t.codigo, usadoTope(t, r.por[t.codigo])]))};
@@ -2244,9 +2642,10 @@ function filasSaldos(anio) {
 }
 function vistaSaldos(params) {
   const anio = +S.anio;
-  const conTope = S.tipos.filter(t => t.tope_anual != null || t.efecto === 'ninguno');
+  const conTope = S.tipos.filter(t => (t.tope_anual != null || t.efecto === 'ninguno') && t.codigo !== 'CG');
   let orden = params.get('orden') || 'nombre', dir = params.get('dir') === 'desc' ? -1 : 1;
   const filas = filasSaldos(anio);
+  filas.forEach(f => { const c = compDe(f.a.id); f.vals._cg = c.filter(compFavor).length; f.al = c.filter(x => x.alerta).length; });
   const totalSaldo = filas.reduce((s, f) => s + f.saldo, 0);
   const excedidos = filas.filter(f => conTope.some(t => t.tope_anual != null && f.vals[t.codigo] > +t.tope_anual)).length;
   return {
@@ -2257,28 +2656,36 @@ function vistaSaldos(params) {
         <div class="kpi"><div class="l">Suma de saldos de horas</div><div class="n ${saldoCls(totalSaldo)}">${fmtSaldo(totalSaldo)}</div></div>
         <div class="kpi" style="--c:var(--danger)"><div class="l">Con algún tope superado</div><div class="n">${excedidos}</div></div>
       </div>
-      <div class="row" style="margin-bottom:12px"><div style="flex:0 1 320px"><input type="search" id="sTxt" placeholder="Filtrar agentes…"></div></div>
+      <div class="fbar"><div class="fcampos"><div class="busca"><label class="f" for="sTxt">Persona</label><input type="search" id="sTxt" placeholder="Apellido, nombre o código" value="${esc(params.get('q') || '')}"></div>${selArea('sArea', params.get('area') || '')}
+        <div><label class="f" for="sVer">Mostrar</label><select id="sVer">${[['', 'Todos los agentes'], ['mov', 'Solo con algo cargado'], ['pos', 'Con horas a favor'], ['neg', 'Con horas en contra'], ['cerca', 'Cerca de un tope (80 % o más)'], ['sup', 'Con un tope superado'], ...(S.hayComp ? [['cg', 'Compensaciones a favor'], ['al', 'Compensaciones a resolver']] : [])].map(([v, t]) => `<option value="${v}" ${params.get('ver') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>${fpie()}</div>
       <div class="row solo-movil" style="margin-bottom:10px"><div><label class="f" for="sOrd">Ordenar por</label><select id="sOrd"><option value="nombre">Apellido</option><option value="saldo">Saldo de horas (mayor primero)</option>${conTope.map(t => `<option value="${esc(t.codigo)}">${esc(t.nombre)} (mayor primero)</option>`).join('')}</select></div></div>
       <div class="tbl-wrap"><table class="t resp" id="tS"><thead><tr>
         <th class="sort" data-o="nombre" data-label="">Agente</th>
         <th class="sort num" data-o="saldo">Saldo de horas</th>
         ${conTope.map(t => `<th class="sort num" data-o="${esc(t.codigo)}" title="${esc(t.nombre)}" data-label="${esc(t.nombre)}${t.tope_anual != null ? ` (tope ${fmtN(t.tope_anual)})` : ''}">${pill(t.codigo, false)} ${t.tope_anual != null ? `<span class="muted small">tope ${fmtN(t.tope_anual)}</span>` : ''}</th>`).join('')}
+        ${S.hayComp ? '<th class="sort num" data-o="_cg" title="Días de compensación por guardia sin tomar (no dependen del año)">Compensaciones a favor</th>' : ''}
       </tr></thead><tbody></tbody></table></div>`,
     mount(root) {
       const body = $('#tS tbody', root);
       const dibujar = () => {
         const qv = norm($('#sTxt', root).value);
-        const f = filas.filter(x => !qv || norm(x.a.apellido_nombre + ' ' + x.a.cod).includes(qv));
+        const ar = $('#sArea', root)?.value || '', vr = $('#sVer', root).value;
+        const cerca = (x, k) => conTope.some(t => t.tope_anual != null && +t.tope_anual > 0 && x.vals[t.codigo] >= k * +t.tope_anual);
+        const f = filas.filter(x => (!qv || norm(x.a.apellido_nombre + ' ' + x.a.cod).includes(qv)) && enArea(x.a.id, ar)
+          && ({mov: () => Object.keys(x.por).length, pos: () => x.saldo > 0.005, neg: () => x.saldo < -0.005, cerca: () => cerca(x, 0.8), sup: () => conTope.some(t => t.tope_anual != null && x.vals[t.codigo] > +t.tope_anual), cg: () => x.vals._cg, al: () => x.al}[vr] || (() => true))());
+        pintarPie(root, deTantos(f.length, filas.length, 'agente', 'agentes') + '.', qv || ar || vr);
+        urlFiltros('saldos', {q: $('#sTxt', root).value.trim(), area: ar, ver: vr});
         f.sort((x, y) => dir * (orden === 'nombre' ? x.a.apellido_nombre.localeCompare(y.a.apellido_nombre) : orden === 'saldo' ? x.saldo - y.saldo : x.vals[orden] - y.vals[orden]));
-        body.innerHTML = f.map(x => `<tr><td class="cab"><a href="#/agente/${x.a.id}">${esc(x.a.apellido_nombre)}</a>${x.a.activo ? '' : ' <span class="small muted">(inactivo)</span>'}</td>
+        body.innerHTML = f.map(x => `<tr><td class="cab"><a href="#/agente/${x.a.id}">${esc(titulo(x.a.apellido_nombre))}</a>${x.a.activo ? '' : ' <span class="small muted">(inactivo)</span>'}</td>
           <td class="num ${saldoCls(x.saldo)}">${fmtSaldo(x.saldo)}</td>
           ${conTope.map(t => { const v = x.vals[t.codigo], tope = t.tope_anual != null ? +t.tope_anual : null, over = tope != null && v > tope;
-            return `<td class="num ${v ? '' : 'vacio'}" style="--c:${esc(t.color)};min-width:110px">${v ? fmtN(v) + (t.unidad === 'horas' ? ' h' : ' d') : '<span class="muted">0</span>'}${tope != null && v ? `<div class="bar ${over ? 'over' : ''}"><div style="width:${Math.min(100, v / tope * 100)}%"></div></div>` : ''}${over ? '<div class="small" style="color:var(--danger)">superado</div>' : ''}</td>`; }).join('')}</tr>`).join('')
+            return `<td class="num ${v ? '' : 'vacio'}" style="--c:${esc(t.color)};min-width:110px">${v ? fmtN(v) + (t.unidad === 'horas' ? ' h' : ' d') : '<span class="muted">0</span>'}${tope != null && v ? `<div class="bar ${over ? 'over' : ''}"><div style="width:${Math.min(100, v / tope * 100)}%"></div></div>` : ''}${over ? '<div class="small" style="color:var(--danger)">superado</div>' : ''}</td>`; }).join('')}${S.hayComp ? `<td class="num ${x.vals._cg || x.al ? '' : 'vacio'}">${x.vals._cg ? x.vals._cg + ' d' : '<span class="muted">0</span>'}${x.al ? `<div class="small"><a href="#/compensaciones?ver=alerta&q=${encodeURIComponent(x.a.apellido_nombre)}" style="color:var(--danger)">${x.al} a resolver</a></div>` : ''}</td>` : ''}</tr>`).join('')
           || `<tr><td colspan="9" class="empty">Sin agentes.</td></tr>`;
         $$('th.sort', root).forEach(th => th.setAttribute('aria-sort', th.dataset.o === orden ? (dir > 0 ? 'ascending' : 'descending') : 'none'));
       };
       $$('th.sort', root).forEach(th => th.onclick = () => { dir = th.dataset.o === orden ? -dir : (th.dataset.o === 'nombre' ? 1 : -1); orden = th.dataset.o; dibujar(); });
-      $('#sTxt', root).oninput = dibujar;
+      $('#sTxt', root).oninput = dibujar; $('#sVer', root).onchange = dibujar; const sAr = $('#sArea', root); if (sAr) sAr.onchange = dibujar;
+      $('[data-limpiar]', root).onclick = () => { $('#sTxt', root).value = ''; $('#sVer', root).value = ''; if (sAr) sAr.value = ''; dibujar(); };
       $('#sOrd', root).onchange = e => { orden = e.target.value; dir = orden === 'nombre' ? 1 : -1; dibujar(); };
       $('#expS', root).onclick = () => descargarXLSX(`Saldos ${anio}.xlsx`, [['Saldos', filas.map(x => ({CodAgente: x.a.cod, Agente: x.a.apellido_nombre, Legajo: x.a.legajo || '',
         'Saldo de horas a compensar': +x.saldo.toFixed(2), ...Object.fromEntries(conTope.flatMap(t => [[`${t.codigo} usado (${t.unidad === 'horas' ? 'h' : 'días'})`, +(+x.vals[t.codigo]).toFixed(2)], ...(t.tope_anual != null ? [[`${t.codigo} tope`, +t.tope_anual]] : [])]))}))]]);
@@ -2295,6 +2702,7 @@ function vistaAnual(params) {
   const tipo = params.get('tipo') || 'saldo';
   const t = S.T[tipo];
   const pd = porDia(anio);
+  const fA = {q: params.get('q') || '', area: params.get('area') || '', con: params.get('con') === '1'};
   const agentes = S.agentes.filter(a => a.activo || pd.has(a.id));
   const val = (agId, m) => {
     let v = 0; const ad = pd.get(agId); if (!ad) return 0;
@@ -2308,7 +2716,8 @@ function vistaAnual(params) {
     }
     return v;
   };
-  const M = agentes.map(a => ({a, m: Array.from({length: 12}, (_, i) => val(a.id, i + 1))}));
+  const M0 = agentes.map(a => ({a, m: Array.from({length: 12}, (_, i) => val(a.id, i + 1))}));
+  const M = M0.filter(r => (!fA.q || norm(r.a.apellido_nombre + ' ' + r.a.cod).includes(norm(fA.q))) && enArea(r.a.id, fA.area) && (!fA.con || r.m.some(v => Math.abs(v) >= 0.005)));
   const max = Math.max(1e-9, ...M.flatMap(r => r.m.map(Math.abs)));
   const color = tipo === 'saldo' ? null : t?.color;
   const cell = v => {
@@ -2320,15 +2729,20 @@ function vistaAnual(params) {
   const unidad = tipo === 'saldo' ? 'horas (movimiento del mes)' : t?.lleva_horas ? 'horas' : 'días';
   return {
     html: encabezado(`Resumen anual ${anio}`, `Cantidad por agente y por mes, en ${unidad}. Más intenso = más cantidad.`,
-      `<select id="aTipo" style="width:auto"><option value="saldo" ${tipo === 'saldo' ? 'selected' : ''}>Movimiento del banco de horas</option>${S.tipos.map(x => `<option value="${esc(x.codigo)}" ${tipo === x.codigo ? 'selected' : ''}>${esc(x.codigo)}: ${esc(x.nombre)}</option>`).join('')}</select>
-       <button class="btn" id="expA">${ICON.descarga}Descargar Excel</button>`) + `
+      `<button class="btn" id="expA">${ICON.descarga}Descargar Excel</button>`) + `
+      <div class="fbar"><div class="fcampos"><div style="flex:2 1 240px;max-width:340px"><label class="f" for="aTipo">Qué se cuenta</label><select id="aTipo" data-neutro="1"><option value="saldo" ${tipo === 'saldo' ? 'selected' : ''}>Movimiento del banco de horas</option>${S.tipos.map(x => `<option value="${esc(x.codigo)}" ${tipo === x.codigo ? 'selected' : ''}>${esc(x.nombre)} (${esc(x.codigo)})</option>`).join('')}</select></div>
+        <div class="busca"><label class="f" for="aTxt">Persona</label><input type="search" id="aTxt" placeholder="Apellido, nombre o código" value="${esc(fA.q)}"></div>${selArea('aArea', fA.area)}
+        <label class="chk"><input type="checkbox" id="aCon" ${fA.con ? 'checked' : ''}>Solo quienes tienen datos</label></div>${fpie()}</div>
       <div class="tbl-wrap"><table class="t matriz"><thead><tr><th>Agente</th>${MESES.map(m => `<th class="num">${m.slice(0, 3)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
-      ${M.map(r => { const tot = r.m.reduce((s, v) => s + v, 0); return `<tr><td class="nowrap"><a href="#/agente/${r.a.id}">${esc(r.a.apellido_nombre)}</a></td>${r.m.map(cell).join('')}<td class="num" style="font-weight:700">${Math.abs(tot) < 0.005 ? '<span class="muted">0</span>' : (tipo === 'saldo' && tot > 0 ? '+' : '') + fmtN(tot)}</td></tr>`; }).join('')}
+      ${M.map(r => { const tot = r.m.reduce((s, v) => s + v, 0); return `<tr><td class="nowrap"><a href="#/agente/${r.a.id}">${esc(titulo(r.a.apellido_nombre))}</a></td>${r.m.map(cell).join('')}<td class="num" style="font-weight:700">${Math.abs(tot) < 0.005 ? '<span class="muted">0</span>' : (tipo === 'saldo' && tot > 0 ? '+' : '') + fmtN(tot)}</td></tr>`; }).join('')}
       <tr><td style="font-weight:700">Total</td>${Array.from({length: 12}, (_, i) => `<td class="num" style="font-weight:700">${fmtN(M.reduce((s, r) => s + r.m[i], 0))}</td>`).join('')}<td class="num" style="font-weight:700">${fmtN(M.reduce((s, r) => s + r.m.reduce((a, b) => a + b, 0), 0))}</td></tr>
       </tbody></table></div>
       ${tipo === 'saldo' ? '<p class="small muted">Los ajustes (AJ) y el arrastre del año anterior cuentan en el mes de su fecha. El saldo final de cada agente está en <a href="#/saldos">Saldos y topes</a>.</p>' : ''}`,
     mount(root) {
-      $('#aTipo', root).onchange = e => ir('anual', {tipo: e.target.value});
+      const irA = () => ir('anual', Object.fromEntries(Object.entries({tipo: $('#aTipo', root).value, q: $('#aTxt', root).value.trim(), area: $('#aArea', root)?.value || '', con: $('#aCon', root).checked ? '1' : ''}).filter(([, v]) => v)));
+      $('#aTipo', root).onchange = irA; $('#aCon', root).onchange = irA; $('#aTxt', root).onchange = irA; const aA = $('#aArea', root); if (aA) aA.onchange = irA;
+      $('[data-limpiar]', root).onclick = () => ir('anual', {tipo});
+      pintarPie(root, deTantos(M.length, M0.length, 'agente', 'agentes') + '.', fA.q || fA.area || fA.con);
       $('#expA', root).onclick = () => descargarXLSX(`Resumen anual ${anio} ${tipo}.xlsx`, [[tipo, M.map(r => ({Agente: r.a.apellido_nombre, CodAgente: r.a.cod, ...Object.fromEntries(MESES.map((m, i) => [m, +r.m[i].toFixed(2)])), Total: +r.m.reduce((a, b) => a + b, 0).toFixed(2)}))]]);
     }
   };
@@ -2345,13 +2759,14 @@ function vistaFicha(id) {
   const novs = S.novedades.filter(n => n.agente_id === id && n.anio === anio).sort((x, y) => y.desde.localeCompare(x.desde));
   const anteriores = [...new Set(S.novedades.filter(n => n.agente_id === id && n.anio !== anio).map(n => n.anio))].sort((x, y) => y - x);
   return {
-    html: encabezado(esc(a.apellido_nombre), `Código ${esc(a.cod)}${a.legajo ? ', legajo ' + esc(a.legajo) : ''}${a.activo ? '' : '. Inactivo'}. Año ${anio}${anioCerrado(anio) ? ' (cerrado)' : ''}.`,
+    html: encabezado(esc(titulo(a.apellido_nombre)), `Código ${esc(a.cod)}${a.legajo ? ', legajo ' + esc(a.legajo) : ''}${a.activo ? '' : '. Inactivo'}. Año ${anio}${anioCerrado(anio) ? ' (cerrado)' : ''}.`,
       (puedeCargar() && !anioCerrado(anio) ? `<a class="btn pri" href="#/cargar?agente=${id}">${ICON.cargar}Cargar novedad</a>` : '') +
       `<button class="btn" id="expF">${ICON.descarga}Descargar Excel</button>`) + `
       <div class="kpis" style="margin-bottom:22px">
         <div class="kpi"><div class="l">Saldo de horas a compensar</div><div class="n ${saldoCls(tot.saldo)}">${fmtSaldo(tot.saldo)}</div><div class="s">${esc(hmin(tot.saldo))}</div></div>
         ${S.tipos.filter(t => t.activo || tot.por[t.codigo]).map(t => kpiTipo(t, tot.por[t.codigo])).join('')}
       </div>
+      ${cardComp(id, id === miAgente())}
       <div class="year" style="margin-bottom:24px">${Array.from({length: 12}, (_, i) => mesMini(id, anio, i + 1)).join('')}</div>
       <h2 style="font-size:17px;margin:0 0 10px">Novedades de ${anio}</h2>
       ${novs.length ? tablaNovedades(novs, {sinAgente: true}) : '<div class="card empty"><b>Sin novedades este año</b></div>'}
@@ -2386,7 +2801,7 @@ function datosTablero(y, st) {
   const bucket = d => unMes ? +d.slice(8) - 1 : +d.slice(5, 7) - m1;
   const tiposSel = new Set(st.t || S.tipos.map(t => t.codigo));
   const agSel = st.ag ? new Set(st.ag) : null;
-  const aus = S.tipos.filter(t => t.efecto === 'ninguno' && tiposSel.has(t.codigo));
+  const aus = S.tipos.filter(t => t.efecto === 'ninguno' && t.codigo !== 'CG' && tiposSel.has(t.codigo));
   const R = {y, m1, m2, unMes, nb, aus, tiposSel,
     porB: Array.from({length: nb}, () => ({})),                 // ausencias por tramo y tipo {dias, horas}
     banco: Array.from({length: nb}, () => ({HP: 0, HC: 0, AJ: 0, neto: 0})),
@@ -2410,7 +2825,7 @@ function datosTablero(y, st) {
         }
         if (t.tope_anual != null && m <= m2) A.tope[t.codigo] = (A.tope[t.codigo] || 0) + (t.unidad === 'horas' ? (e.hd || 0) : 1);
         if (!tiposSel.has(t.codigo)) continue;
-        if (t.efecto === 'ninguno') {
+        if (t.efecto === 'ninguno' && t.codigo !== 'CG') {   // el franco por guardia no es ausentismo
           (R.dia.get(d) || R.dia.set(d, new Map()).get(d)).set(agId, t.codigo);
           if (en) { const p = R.porB[bucket(d)][t.codigo] || (R.porB[bucket(d)][t.codigo] = {dias: 0, horas: 0}); p.dias++; p.horas += e.hd || 0; A.aus++; }
         }
@@ -2522,7 +2937,7 @@ function vistaTablero(params) {
       <div class="menu"><button type="button" class="btn" id="tbAgBtn" aria-expanded="false" style="width:100%;justify-content:space-between">${st.ag ? (st.ag.length === 1 ? esc(agNombre(st.ag[0])) : st.ag.length + ' agentes') : 'Todos los agentes'} <span aria-hidden="true">▾</span></button>
       <div class="pop hide" id="tbAgPop"><input type="search" id="tbAgQ" placeholder="Buscar agente…">
         <div class="pop-acc"><button type="button" class="btn link sm" id="tbAgAll">Todos</button><button type="button" class="btn link sm" id="tbAgNone">Ninguno</button></div>
-        <div class="pop-list">${S.agentes.filter(a => a.activo || (st.ag || []).includes(a.id)).map(a => `<label class="chk" data-nom="${esc(norm(a.apellido_nombre + ' ' + a.cod))}"><input type="checkbox" value="${a.id}" ${!st.ag || st.ag.includes(a.id) ? 'checked' : ''}>${esc(a.apellido_nombre)}</label>`).join('')}</div>
+        <div class="pop-list">${S.agentes.filter(a => a.activo || (st.ag || []).includes(a.id)).map(a => `<label class="chk" data-nom="${esc(norm(a.apellido_nombre + ' ' + a.cod))}"><input type="checkbox" value="${a.id}" ${!st.ag || st.ag.includes(a.id) ? 'checked' : ''}>${esc(titulo(a.apellido_nombre))}</label>`).join('')}</div>
         <button type="button" class="btn pri sm" id="tbAgOk" style="width:100%;margin-top:8px">Aplicar</button></div></div></div>
     <div class="fl-grupo" style="flex:0 0 auto;align-self:flex-end;padding-bottom:8px"><label class="chk"><input type="checkbox" id="tbCmp" ${st.cmp ? 'checked' : ''}>Comparar con ${y - 1}</label></div>`;
   return {
@@ -2703,21 +3118,24 @@ function vistaAgentes(params) {
   return {
     html: encabezado('Agentes', 'El personal al que se le cargan novedades. Un agente no se borra: si deja el organismo, se marca como inactivo y conserva su historial.',
       puedeCargar() ? `<button class="btn pri" id="nuevoAg">${ICON.cargar}Agregar agente</button>` : '') + `
-      <div class="row" style="margin-bottom:12px;align-items:center"><div style="flex:0 1 320px"><input type="search" id="gTxt" placeholder="Buscar por nombre, código, legajo, email o área…"></div>
-        <label class="chk" style="flex:0 0 auto"><input type="checkbox" id="gIna">Mostrar inactivos (${S.agentes.filter(a => !a.activo).length})</label></div>
+      <div class="fbar"><div class="fcampos"><div class="busca"><label class="f" for="gTxt">Buscar</label><input type="search" id="gTxt" placeholder="Nombre, código, legajo o email"></div>${selArea('gArea', '')}
+        <div><label class="f" for="gIna">Estado</label><select id="gIna"><option value="">Activos</option><option value="todos">Todos</option><option value="no">Inactivos (${S.agentes.filter(a => !a.activo).length})</option></select></div>
+        ${S.haySolicitudes ? '<div><label class="f" for="gFal">Datos</label><select id="gFal"><option value="">Todos</option><option value="email">Falta el email</option><option value="area">Falta el área</option></select></div>' : ''}</div>${fpie()}</div>
       <div id="gLista"></div>`,
     mount(root) {
       const dib = () => {
-        const qv = norm($('#gTxt', root).value), ina = $('#gIna', root).checked;
-        const f = S.agentes.filter(a => (ina || a.activo) && (!qv || norm(a.apellido_nombre + ' ' + a.cod + ' ' + (a.legajo || '') + ' ' + (a.email || '') + ' ' + (S.AR[a.area_id]?.nombre || '')).includes(qv)));
+        const qv = norm($('#gTxt', root).value), ina = $('#gIna', root).value, gA = $('#gArea', root)?.value || '', gF = $('#gFal', root)?.value || '';
+        const f = S.agentes.filter(a => (ina === 'todos' || (ina === 'no') !== a.activo) && enArea(a.id, gA) && (!gF || (gF === 'email' ? !a.email : !a.area_id)) && (!qv || norm(a.apellido_nombre + ' ' + a.cod + ' ' + (a.legajo || '') + ' ' + (a.email || '') + ' ' + (S.AR[a.area_id]?.nombre || '')).includes(qv)));
         $('#gLista', root).innerHTML = f.length ? `<div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Apellido y nombre</th><th>Código</th><th>Legajo</th>${S.haySolicitudes ? '<th>Área</th>' : ''}<th>Estado</th><th class="num">Saldo ${S.anio}</th><th data-label=""></th></tr></thead><tbody>
-          ${f.map(a => { const s = tot.get(a.id)?.saldo || 0; return `<tr><td class="cab"><a href="#/agente/${a.id}">${esc(a.apellido_nombre)}</a></td><td>${esc(a.cod)}</td><td>${esc(a.legajo || '')}</td>${S.haySolicitudes ? `<td class="small">${a.area_id ? esc(S.AR[a.area_id]?.nombre || '') : '<span class="muted">sin área</span>'}</td>` : ''}
+          ${f.map(a => { const s = tot.get(a.id)?.saldo || 0; return `<tr><td class="cab"><a href="#/agente/${a.id}">${esc(titulo(a.apellido_nombre))}</a></td><td>${esc(a.cod)}</td><td>${esc(a.legajo || '')}</td>${S.haySolicitudes ? `<td class="small">${a.area_id ? esc(S.AR[a.area_id]?.nombre || '') : '<span class="muted">sin área</span>'}</td>` : ''}
             <td>${a.activo ? 'Activo' : '<span class="muted">Inactivo</span>'}</td><td class="num ${saldoCls(s)}">${fmtSaldo(s)}</td>
             <td class="nowrap acc">${puedeCargar() ? `<button class="btn sm" data-ed="${a.id}">Editar</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
-          : `<div class="card empty"><b>No hay agentes${qv ? ' con esa búsqueda' : ''}</b>${esAdmin() && !S.agentes.length ? 'Podés <a href="#/admin/importar">importar la planilla</a> para traer los 57 agentes de una vez.' : ''}</div>`;
+          : `<div class="card empty"><b>No hay agentes${qv || gA || gF || ina ? ' con esa búsqueda' : ''}</b>${esAdmin() && !S.agentes.length ? 'Podés <a href="#/admin/importar">importar la planilla</a> para traer los 57 agentes de una vez.' : ''}</div>`;
+        pintarPie(root, deTantos(f.length, S.agentes.length, 'agente', 'agentes') + '.', qv || ina || gA || gF);
         $$('[data-ed]', root).forEach(b => b.onclick = () => editarAgente(+b.dataset.ed));
       };
-      $('#gTxt', root).oninput = dib; $('#gIna', root).onchange = dib;
+      $$('.fbar input, .fbar select', root).forEach(e => e.oninput = dib);
+      $('[data-limpiar]', root).onclick = () => { $$('.fbar input, .fbar select', root).forEach(e => e.value = ''); dib(); };
       const n = $('#nuevoAg', root); if (n) n.onclick = () => editarAgente(null);
       dib();
     }
@@ -2751,7 +3169,6 @@ function editarAgente(id) {
 /* =====================================================================
    Administración
    ===================================================================== */
-const ADMIN = {};
 
 /* ---------- Importar ---------- */
 ADMIN.importar = () => ({
@@ -2768,7 +3185,7 @@ ADMIN.importar = () => ({
     <div class="card"><h2>Columnas que se reconocen</h2>
       <p class="small" style="margin-top:0"><b>Agentes:</b> CodAgente, Apellido y nombre, Legajo, Activo.</p>
       <p class="small"><b>Novedades:</b> ID, CodAgente, Agente, Tipo (EP, EC, A43, HP, HC, V, AJ), Desde, Hasta, Horas o Minutos, Observación, Anulada, Motivo anulación, Cargado por, Cargado el.</p>
-      <p class="small muted">Las fechas pueden venir como fecha de Excel, 31/12/2026 o 2026-12-31. Las horas aceptan coma decimal. Quién y cuándo cargó cada novedad en la planilla queda guardado junto a la novedad importada.</p></div></div>`,
+      <p class="small muted">Si falta CodAgente, se busca por apellido y nombre. Las fechas pueden venir como fecha de Excel, 31/12/2026 o 2026-12-31. Las horas aceptan coma decimal. Quién y cuándo cargó cada novedad en la planilla queda guardado junto a la novedad importada.</p></div></div>`,
   mount(root) { $('#iFile', root).onchange = e => leerImportacion(e.target.files[0], $('#iRes', root)); }
 });
 const H = s => norm(s).replace(/[^a-z0-9]/g, '');
@@ -2791,6 +3208,7 @@ function tipoImp(v) {
   if (u === '43' || u === 'ART 43' || u === 'ART. 43') return 'A43';
   const n = norm(s); const t = S.tipos.find(t => norm(t.nombre) === n); return t?.codigo || null;
 }
+const nombreImp = s => norm(s).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ');   // sin importar comas ni orden
 async function leerImportacion(file, out) {
   if (!file) return;
   out.innerHTML = '<div class="spinner"></div>';
@@ -2814,12 +3232,13 @@ async function leerImportacion(file, out) {
     const novs = [];
     novRows.forEach((r, i) => {
       const fila = `${r.__hoja}, fila ${i + 2}`;
-      const cod = String(col(r, 'codagente', 'cod', 'codigoagente')).trim();
+      let cod = String(col(r, 'codagente', 'cod', 'codigoagente')).trim();
       const nom = String(col(r, 'agente', 'apellidoynombre')).trim();
       const tipo = tipoImp(col(r, 'tipo', 'codigo', 'codtipo'));
       const desde = fechaImp(col(r, 'desde', 'fechadesde', 'fecha')), hasta = fechaImp(col(r, 'hasta', 'fechahasta')) || desde;
       if (!cod && !tipo && !desde) return; // fila vacía
-      if (!cod) return errores.push(`${fila}: falta CodAgente.`);
+      if (!cod && nom) { const k = nombreImp(nom), m = S.agentes.filter(a => nombreImp(a.apellido_nombre) === k); if (m.length === 1) cod = m[0].cod; else return errores.push(`${fila}: «${nom}» ${m.length ? 'coincide con más de un agente' : 'no coincide con ningún agente'}.`); }
+      if (!cod) return errores.push(`${fila}: falta el agente.`);
       if (!existe(cod) && !agentesNuevos.has(cod)) { if (nom) agentesNuevos.set(cod, {cod, apellido_nombre: nom, legajo: null, activo: true}); else return errores.push(`${fila}: el agente ${cod} no existe.`); }
       if (!tipo) return errores.push(`${fila}: tipo «${col(r, 'tipo')}» no reconocido.`);
       if (!desde) return errores.push(`${fila}: fecha «desde» no válida.`);
@@ -2882,6 +3301,9 @@ async function descargarCopiaCompleta(origen = 'manual') {
   const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '');
   descargarXLSX(`RRHH copia ${stamp}.xlsx`, [
     ['Novedades', S.novedades.slice().sort((a, b) => a.id - b.id).map(filaExport)],
+    ...(S.hayComp ? [['Compensaciones', S.comp.map(c => ({ID: c.id, CodAgente: S.A[c.agente_id]?.cod, Agente: agNombre(c.agente_id), Clase: c.clase, Guardia: D.fmt(c.guardia_fecha), Vence: D.fmt(c.vence), Fecha: D.fmt(c.fecha || c.fecha_prevista), Estado: c.estado, 'Decisión': c.decision || '', 'Resolución': c.resolucion || '', 'Resuelto por': c.resuelto_por || '', Novedad: c.novedad_id || ''}))],
+      ['Reglas', Object.values(S.reglas).map(r => ({Regla: r.codigo, Valor: String(r.valor), 'Modificada por': r.modificado_por || '', 'Modificada el': D.stamp(r.modificado_el)}))],
+      ['Guardias fijas', S.fijas.map(f => ({CodAgente: S.A[f.agente_id]?.cod, Agente: agNombre(f.agente_id), Trabaja: DIAS_SEM[f.dia_guardia], 'Se devuelve': lista(f.dias_devuelve.map(d => DIAS_SEM[d])), Activo: f.activo ? 'Sí' : 'No'}))]] : []),
     ['Agentes', S.agentes.map(a => ({CodAgente: a.cod, 'Apellido y nombre': a.apellido_nombre, Legajo: a.legajo || '', Activo: a.activo ? 'Sí' : 'No', Email: a.email || '', 'Área': a.area_id ? areaTxt(a.area_id) : ''}))],
     ...anios.map(y => [`Saldos ${y}`, filasSaldos(y).map(x => ({CodAgente: x.a.cod, Agente: x.a.apellido_nombre, 'Saldo de horas': +x.saldo.toFixed(2), ...Object.fromEntries(Object.entries(x.vals).map(([k, v]) => [k, +(+v).toFixed(2)]))}))]),
     ['Tipos', S.tipos.map(t => ({...t}))],
@@ -3096,7 +3518,7 @@ function editarDia(iso) {
 /* ---------- Usuarios (operadores) ---------- */
 ADMIN.operadores = () => {
   let ops = null;
-  const agOpts = sel => `<option value="">— sin vincular —</option>` + S.agentes.filter(a => a.activo || a.id === sel).map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.apellido_nombre)}</option>`).join('');
+  const agOpts = sel => `<option value="">— sin vincular —</option>` + S.agentes.filter(a => a.activo || a.id === sel).map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(titulo(a.apellido_nombre))}</option>`).join('');
   return {
     html: encabezado('Usuarios', 'Quiénes pueden entrar y qué pueden hacer. Cada persona entra con su propio email y contraseña, así cada cambio queda firmado.') + `
       <div class="grid2"><div><div class="row" style="margin-bottom:10px;align-items:center"><div style="flex:0 1 300px"><input type="search" id="opQ" placeholder="Buscar por nombre o email…"></div>
@@ -3213,7 +3635,7 @@ function asignarAgentes(areaId) {
   const d = dialogo({titulo: `Agentes de ${ar.nombre}`, ancho: '600px', cuerpo: `
     <p class="small muted" style="margin-top:0">Marcá quiénes pertenecen a ${esc(ar.nombre)}. Si marcás a alguien de otra área, pasa a esta.</p>
     <input type="search" id="asQ" placeholder="Buscar…" style="margin-bottom:8px">
-    <div class="lista-chk" id="asL">${lista.map(a => `<label data-n="${esc(norm(a.apellido_nombre + ' ' + a.cod))}"><input type="checkbox" value="${a.id}" ${a.area_id === areaId ? 'checked' : ''}>${esc(a.apellido_nombre)}<small>${a.area_id && a.area_id !== areaId ? esc(S.AR[a.area_id]?.nombre || '') : a.area_id ? '' : 'sin área'}</small></label>`).join('')}</div>`,
+    <div class="lista-chk" id="asL">${lista.map(a => `<label data-n="${esc(norm(a.apellido_nombre + ' ' + a.cod))}"><input type="checkbox" value="${a.id}" ${a.area_id === areaId ? 'checked' : ''}>${esc(titulo(a.apellido_nombre))}<small>${a.area_id && a.area_id !== areaId ? esc(S.AR[a.area_id]?.nombre || '') : a.area_id ? '' : 'sin área'}</small></label>`).join('')}</div>`,
     botones: '<button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="asOk">Guardar</button>'});
   $('#asQ', d).oninput = e => { const qv = norm(e.target.value); $$('#asL label', d).forEach(l => l.classList.toggle('hide', !!qv && !l.dataset.n.includes(qv))); };
   $('#asOk', d).onclick = e => conBoton(e.currentTarget, async () => {
@@ -3227,9 +3649,11 @@ function asignarAgentes(areaId) {
 }
 
 /* ---------- Registro ---------- */
-const CAMPOS = {estado: 'Estado', etapa: 'Etapa', dir_comentario: 'Comentario del director', dir_por_email: 'Director', jefe_por_email: 'Coordinador', motivo_rechazo: 'Motivo del rechazo', jefe_comentario: 'Comentario del jefe', rrhh_comentario: 'Comentario de RRHH', area_id: 'Área', email: 'Email', cargo: 'Cargo', padre_id: 'Depende de', solicitable: 'Lo piden los empleados', circuito: 'Circuito', clase: 'Clase de día', anulado: 'Anulado', novedad_id: 'Novedad', admite_adjuntos: 'Permite certificados', agente_id: 'Agente', tipo: 'Tipo', desde: 'Desde', hasta: 'Hasta', horas: 'Horas', observacion: 'Observación', anulada: 'Anulada', motivo_anulacion: 'Motivo', rol: 'Rol', activo: 'Activo', apellido_nombre: 'Nombre', cod: 'Código', legajo: 'Legajo', nombre: 'Nombre', tope_anual: 'Tope', color: 'Color', fecha: 'Fecha'};
+const CAMPOS = {valor: 'Valor', dia_guardia: 'Trabaja los', dias_devuelve: 'Se le devuelve', decision: 'Decisión', resolucion: 'Resolución', estado: 'Estado', etapa: 'Etapa', dir_comentario: 'Comentario del director', dir_por_email: 'Director', jefe_por_email: 'Coordinador', motivo_rechazo: 'Motivo del rechazo', jefe_comentario: 'Comentario del jefe', rrhh_comentario: 'Comentario de RRHH', area_id: 'Área', email: 'Email', cargo: 'Cargo', padre_id: 'Depende de', solicitable: 'Lo piden los empleados', circuito: 'Circuito', clase: 'Clase de día', anulado: 'Anulado', novedad_id: 'Novedad', admite_adjuntos: 'Permite certificados', agente_id: 'Agente', tipo: 'Tipo', desde: 'Desde', hasta: 'Hasta', horas: 'Horas', observacion: 'Observación', anulada: 'Anulada', motivo_anulacion: 'Motivo', rol: 'Rol', activo: 'Activo', apellido_nombre: 'Nombre', cod: 'Código', legajo: 'Legajo', nombre: 'Nombre', tope_anual: 'Tope', color: 'Color', fecha: 'Fecha'};
 function valCampo(k, v) {
   if (v == null || v === '') return '(vacío)';
+  if (k === 'dia_guardia') return DIAS_SEM[v];
+  if (k === 'dias_devuelve') return lista(v.map(d => DIAS_SEM[d]));
   if (k === 'agente_id') return agNombre(+v);
   if (k === 'area_id' || k === 'padre_id') return S.AR[+v]?.nombre || String(v);
   if (k === 'estado') return EST[v]?.[1] || String(v);
@@ -3240,6 +3664,8 @@ function valCampo(k, v) {
 }
 function diffHTML(r) {
   const c = r.cambios || {};
+  if (r.tabla === 'reglas') { const n = REGLAS.flatMap(g => g.r).find(x => x[0] === r.fila_id), t = v => n?.[3] === 'date' ? D.fmt(v) : n?.[3] === 'sel' ? (n[4].find(o => o[0] === v)?.[1] || v) : valCampo('', v); return `<div>${esc(n?.[1] || r.fila_id)}: <s>${esc(t(c.valor?.[0]))}</s> a <ins>${esc(t(c.valor?.[1]))}</ins></div>`; }
+  if (r.tabla === 'compensaciones') { const k = S.comp.find(x => x.id === +r.fila_id); if (k) return `<div>${k.clase === 'fijo' ? 'Día fijo' : 'Día móvil'} de ${esc(agNombre(k.agente_id))}, guardia del ${esc(D.fmt(k.guardia_fecha))}${k.resolucion ? `: ${k.decision === 'pierde' ? 'se pierde' : 'se mantiene'}. ${esc(k.resolucion)}` : c.anulado ? (c.anulado[1] ? ': se anuló' : ': se recuperó') : ''}</div>`; }
   if (r.accion === 'edición' || r.accion === 'anulación' || r.accion === 'restauración') {
     return Object.entries(c).filter(([k]) => CAMPOS[k] || !['modificado_el', 'modificado_por_email'].includes(k)).map(([k, [a, b]]) => `<div>${esc(CAMPOS[k] || k)}: <s>${esc(valCampo(k, a))}</s> a <ins>${esc(valCampo(k, b))}</ins></div>`).join('');
   }
@@ -3251,7 +3677,7 @@ function diffHTML(r) {
 ADMIN.registro = () => ({
   html: encabezado('Registro de cambios', 'Todo lo que se cargó, editó, anuló o restauró, con quién lo hizo y cuándo. Nadie puede modificar ni borrar este registro, tampoco el administrador.') + `
     <div class="row" style="margin-bottom:12px"><div style="flex:0 1 320px"><input type="search" id="rTxt" placeholder="Filtrar por usuario, acción, agente…"></div>
-      <div style="flex:0 0 auto"><select id="rTab" style="width:auto"><option value="">Todas las tablas</option><option value="novedades">Novedades</option><option value="agentes">Agentes</option><option value="operadores">Operadores</option><option value="tipos">Tipos</option><option value="feriados">Feriados</option><option value="adjuntos">Certificados</option><option value="solicitudes">Solicitudes</option><option value="areas">Áreas</option><option value="aprobadores">Aprobadores</option><option value="anios_cerrados">Cierres</option></select></div></div>
+      <div style="flex:0 0 auto"><select id="rTab" style="width:auto"><option value="">Todas las tablas</option><option value="novedades">Novedades</option><option value="agentes">Agentes</option><option value="operadores">Operadores</option><option value="tipos">Tipos</option><option value="feriados">Feriados</option><option value="adjuntos">Certificados</option><option value="solicitudes">Solicitudes</option><option value="areas">Áreas</option><option value="aprobadores">Aprobadores</option><option value="reglas">Reglas</option><option value="guardias_fijas">Guardias fijas</option><option value="compensaciones">Compensaciones</option><option value="anios_cerrados">Cierres</option></select></div></div>
     <div id="rL"><div class="spinner"></div></div>`,
   async mount(root) {
     let filas = [];
@@ -3282,13 +3708,13 @@ ADMIN.cierre = () => {
       <div class="grid2"><div class="card"><h2>Cerrar ${y}</h2>
         <p style="margin-top:0">Antes de cerrar: descargá una <a href="#/admin/copias">copia de seguridad</a> y revisá que no falte cargar nada de ${y}.</p>
         <fieldset style="border:0;padding:0;margin:0 0 14px"><legend class="f" style="font-weight:600;font-size:13.5px;color:var(--ink2);margin-bottom:6px">Saldo de horas a compensar</legend>
-          <label class="chk" style="display:flex;margin-bottom:6px"><input type="radio" name="arr" value="1" checked>Pasar el saldo de cada agente a ${y + 1} (como ajuste del 01/01/${y + 1})</label>
-          <label class="chk" style="display:flex"><input type="radio" name="arr" value="0">No pasar saldos: ${y + 1} arranca en cero</label></fieldset>
+          <label class="chk" style="display:flex;margin-bottom:6px"><input type="radio" name="arr" value="1" ${String(regla('hp_arrastre')) !== 'false' ? 'checked' : ''}>Pasar el saldo de cada agente a ${y + 1} (como ajuste del 01/01/${y + 1})</label>
+          <label class="chk" style="display:flex"><input type="radio" name="arr" value="0" ${String(regla('hp_arrastre')) === 'false' ? 'checked' : ''}>No pasar saldos: ${y + 1} arranca en cero</label></fieldset>
         <label class="f" for="ciConf">Para confirmar, escribí ${y}</label><input type="text" id="ciConf" inputmode="numeric" style="max-width:140px">
         <div style="margin-top:14px"><button class="btn pri dan" id="ciGo" disabled>Cerrar ${y}</button></div>
         <p class="small muted">No se puede deshacer desde la app.</p></div>
       <div class="card"><h2>Saldos que se pasarían a ${y + 1}</h2>
-        ${saldos.length ? `<table class="t"><tbody>${saldos.map(x => `<tr><td>${esc(x.a.apellido_nombre)}</td><td class="num ${saldoCls(x.saldo)}">${fmtSaldo(x.saldo)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Ningún agente tiene saldo distinto de cero.</p>'}</div></div>`}`,
+        ${saldos.length ? `<table class="t"><tbody>${saldos.map(x => `<tr><td>${esc(titulo(x.a.apellido_nombre))}</td><td class="num ${saldoCls(x.saldo)}">${fmtSaldo(x.saldo)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Ningún agente tiene saldo distinto de cero.</p>'}</div></div>`}`,
     mount(root) {
       const c = $('#ciConf', root); if (!c) return;
       const b = $('#ciGo', root);
