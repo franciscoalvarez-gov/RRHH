@@ -854,6 +854,7 @@ function periodoTxt(n) {
 function cantidadTxt(n) {
   const t = S.T[n.tipo]; const k = diasContados(n).length;
   const dias = `${k} ${t?.solo_habiles ? (k === 1 ? 'día hábil' : 'días hábiles') : (k === 1 ? 'día' : 'días')}`;
+  if (n.horas != null && t?.efecto !== 'ninguno' && k === 1) return fmtH(n.horas);
   return n.horas != null ? `${dias}, ${fmtH(n.horas)}` : dias;
 }
 
@@ -1160,7 +1161,7 @@ function montarFormNovedad(root, F, {onCambio, onGuardado} = {}) {
     }
     const h = parseHoras(F.horasTxt);
     $('#fnHorasHint', root).textContent = t?.lleva_horas ? (h != null && !isNaN(h) ? '= ' + hmin(h) + (t.horas_por_dia && !F.horasManual ? ` (sugerido: ${fmtN(t.horas_por_dia)} h por día)` : '') : (t.efecto === 'ajuste' ? 'Puede ser negativo, ej.: -2,5' : '')) : '';
-    $('#fnDiasHint', root).textContent = val.dias != null && t ? `${val.dias} ${t.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${t.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos ni feriados)` : ''}` : '';
+    $('#fnDiasHint', root).textContent = val.dias != null && t && !(t.lleva_horas && t.efecto !== 'ninguno' && val.dias === 1) ? `${val.dias} ${t.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${t.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos ni feriados)` : ''}` : '';
     $('#fnAvisos', root).innerHTML = val.errores.map(x => `<div class="msg err">${x}</div>`).join('') + val.avisos.map(x => `<div class="msg warn">${x}</div>`).join('');
     $('#fnPreview', root).innerHTML = (val.resumen ? `Se va a guardar: ${val.resumen}` : '<span class="muted">Completá agente, tipo y fechas para ver el resumen.</span>')
       + (val.pendientes.length && !val.errores.length ? `<div class="small muted" style="margin-top:4px">${val.pendientes.join(' ')}</div>` : '');
@@ -1250,6 +1251,11 @@ function validarNovedad(F) {
       if (usado + suma > +t.tope_anual) avisos.push(`Supera el tope anual de ${esc(t.nombre)}: con esta carga quedaría en ${fmtN(usado + suma)}${u} de ${fmtN(t.tope_anual)}${u}.`);
     }
   }
+  // al cargar horas compensadas, avisar si el saldo queda en contra
+  if (a && t?.efecto === 'resta' && horas > 0 && !errores.length && ruta().path !== 'mis/nueva') {
+    const o = F.editId && S.novedades.find(n => n.id === F.editId), s0 = (totales(+F.desde.slice(0, 4)).get(a.id)?.saldo || 0) - (o && !o.anulada && o.agente_id === a.id ? efectoSaldo(o) : 0);
+    if (horas > s0 + 0.005) avisos.push(`<span>El saldo de horas es ${esc(fmtSaldo(s0))}: con esta carga queda en <b>${esc(fmtSaldo(s0 - horas))}</b>.</span>`);
+  }
   let aFavor = '';
   if (a && t?.codigo === 'CG' && S.hayComp && !F.editId && dias && F.desde >= (regla('comp_desde') || '') && !errores.length) {
     const hay = compLibres(a.id, F.hasta), ya = ruta().path !== 'mis/nueva' ? 0 : S.solicitudes.filter(s => s.agente_id === a.id && s.tipo === 'CG' && solPendiente(s)).reduce((n, s) => n + diasContados(s).length, 0);   // lo pedido y pendiente solo descuenta al pedir
@@ -1260,7 +1266,7 @@ function validarNovedad(F) {
   let resumen = '';
   if (a && t && F.desde && F.hasta && F.hasta >= F.desde) {
     resumen = `<b>${esc(t.nombre)}</b> para <b>${esc(titulo(a.apellido_nombre))}</b>, ${F.desde === F.hasta ? 'el ' + D.largo(F.desde) : `del ${D.largo(F.desde, false)} al ${D.largo(F.hasta)}`}`
-      + (dias != null ? ` (${dias} ${t.solo_habiles ? (dias === 1 ? 'día hábil' : 'días hábiles') : (dias === 1 ? 'día' : 'días')})` : '')
+      + (dias != null && !(t.lleva_horas && t.efecto !== 'ninguno' && dias === 1) ? ` (${dias} ${t.solo_habiles ? (dias === 1 ? 'día hábil' : 'días hábiles') : (dias === 1 ? 'día' : 'días')})` : '')
       + (t.lleva_horas && horas != null && !isNaN(horas) ? `, <b>${esc(hmin(horas))}</b>` : '') + '.' + aFavor;
   }
   const ok = !errores.length && !!a && !!t && !!F.desde && !!F.hasta && (!t.lleva_horas || (horas != null && !isNaN(horas)));
@@ -1585,7 +1591,7 @@ function vistaNuevaSolicitud(params) {
         }
         const h = parseHoras(F.horasTxt);
         $('#fnHorasHint', root).textContent = tt?.lleva_horas && h != null && !isNaN(h) ? '= ' + hmin(h) + (tt.horas_por_dia && !F.horasManual ? ` (${fmtN(tt.horas_por_dia)} h por día hábil)` : '') : '';
-        $('#fnDiasHint', root).textContent = val.dias != null && tt ? `${val.dias} ${tt.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${tt.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos, feriados ni días no hábiles)` : ''}` : '';
+        $('#fnDiasHint', root).textContent = val.dias != null && tt && !(tt.lleva_horas && tt.efecto !== 'ninguno' && val.dias === 1) ? `${val.dias} ${tt.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${tt.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos, feriados ni días no hábiles)` : ''}` : '';
         const avisos = val.avisos.slice();
         if (tt?.efecto === 'resta' && h > 0) { const saldo = totales(+F.desde.slice(0, 4)).get(ag)?.saldo || 0; if (h > saldo + 0.005) avisos.push(`Tu saldo de horas a compensar es ${esc(fmtSaldo(saldo))}: con este pedido quedaría negativo.`); }
         const otra = S.solicitudes.find(s => s.agente_id === ag && solPendiente(s) && s.desde <= F.hasta && s.hasta >= F.desde);
