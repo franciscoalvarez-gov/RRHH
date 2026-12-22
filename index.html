@@ -26,6 +26,7 @@ window.RRHH_CONFIG = {
 <!-- Librerías externas con verificación de integridad: si el archivo del CDN fuera alterado, el navegador no lo carga.
      Si se cambia la versión, hay que recalcular el valor de «integrity» (SHA-384 del archivo). -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
 <style>
 :root{
   --bg:#eef1f4; --panel:#fff; --ink:#17202b; --ink2:#4a5565; --ink3:#7b8594;
@@ -674,7 +675,7 @@ const ICON = {
   cargar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   lista: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
-  saldo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+  saldo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.3-5 3.5 2.4 3 5 3.5 5 1.4 5 3.6-2.2 3.4-5 3.4-5-1.2-5-3"/></svg>',
   anual: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',
   personas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-1.5-5-4-5.7"/></svg>',
   ajustes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
@@ -696,7 +697,7 @@ const ICON = {
 const S = {
   sb: null, session: null, me: null, booted: false,
   tipos: [], T: {}, agentes: [], A: {}, adj: new Map(), adjSol: new Map(), hayAdjuntos: false, feriados: new Map(), feClase: new Map(), novedades: [], cerrados: new Map(), copias: [],
-  crono: [], cronoF: new Map(), cronoAg: new Map(), hayCrono: false, aus: [], reglas: {}, fijas: [], comp: [], hayComp: false,
+  crono: [], cronoF: new Map(), cronoAg: new Map(), hayCrono: false, reglas: {}, fijas: [], comp: [], hayComp: false,
   solicitudes: [], haySolicitudes: false, areas: [], AR: {}, aprobadores: [], misAreas: new Set(), avisos: [],
   anio: store.get('anio', new Date().getFullYear()), cargadoEl: 0
 };
@@ -733,32 +734,25 @@ async function q(promise) {
   if (error) throw new Error(traducirError(error));
   return data;
 }
-// Trae una tabla completa. Recuerda cuántas filas tenía para pedir todas las tandas a la vez.
-async function traerTodo(tabla, orden, cols = '*', filtro = x => x) {
-  const k = 'filas.' + tabla, pag = i => q(filtro(S.sb.from(tabla).select(cols)).order(orden, {ascending: true}).range(i * 1000, i * 1000 + 999));
-  const previas = Math.min(20, Math.floor((store.get(k, 0) || (tabla === 'cronograma' ? 3500 : 0)) / 1000) + 1);
-  const tandas = await Promise.all(Array.from({length: previas}, (_, i) => pag(i)));
-  while (tandas[tandas.length - 1].length === 1000) tandas.push(await pag(tandas.length));
-  const out = tandas.flat();
-  store.set(k, out.length);
+async function traerTodo(tabla, orden) {
+  const out = [];
+  for (let i = 0; ; i += 1000) {
+    const rows = await q(S.sb.from(tabla).select('*').order(orden, {ascending: true}).range(i, i + 999));
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
   return out;
 }
-const COLS_CRONO = 'id,clase,fecha,turno,horario,remoto,feria,nombre,agente_id,horas,fecha_guardia,comentario,anulado,novedad_id';
-// Pide todas las tablas al mismo tiempo. Las que pueden faltar (base sin actualizar) no frenan a las demás.
-function pedirDatos() {
-  const op = (nombre, p) => p.then(v => ({ok: true, v}), e => { console.warn(nombre + ' no disponibles:', e.message); return {ok: false}; });
-  const base = Promise.all([traerTodo('tipos', 'orden'), traerTodo('agentes', 'apellido_nombre'), traerTodo('feriados', 'fecha'),
-    traerTodo('novedades', 'id'), traerTodo('anios_cerrados', 'anio'), traerTodo('copias', 'id')]);
-  const p = Promise.all([base, op('Adjuntos', traerTodo('adjuntos', 'id')),
-    op('Solicitudes', Promise.all([traerTodo('solicitudes', 'id'), traerTodo('areas', 'id'), traerTodo('aprobadores', 'area_id')])),
-    op('Compensaciones', Promise.all([traerTodo('reglas', 'codigo'), traerTodo('guardias_fijas', 'id'), traerTodo('compensaciones_ver', 'id')])),
-    op('Guardias', traerTodo('cronograma', 'id', COLS_CRONO, x => x.eq('anulado', false))),
-    op('Ausencias', q(S.sb.rpc('ausencias_calendario')))]);
-  p.catch(() => {});   // el error se muestra donde se espera el resultado
-  return p;
-}
-async function cargarDatos(pedido = pedirDatos()) {
-  const [[tipos, agentes, feriados, novedades, cerrados, copias], adj, sol, comp, crono, ausen] = await pedido;
+async function cargarDatos() {
+  // Guardias: RRHH genera las horas de las guardias y francos que ya ocurrieron (como mucho cada 10 minutos)
+  if (puedeCargar() && Date.now() - (S.procCronoEl || 0) > 600000) {
+    S.procCronoEl = Date.now();
+    try { await q(S.sb.rpc('procesar_cronograma')); } catch (e) { console.warn('Guardias no disponibles:', e.message); }
+  }
+  const [tipos, agentes, feriados, novedades, cerrados, copias] = await Promise.all([
+    traerTodo('tipos', 'orden'), traerTodo('agentes', 'apellido_nombre'), traerTodo('feriados', 'fecha'),
+    traerTodo('novedades', 'id'), traerTodo('anios_cerrados', 'anio'), traerTodo('copias', 'id')
+  ]);
   S.tipos = tipos; S.T = Object.fromEntries(tipos.map(t => [t.codigo, t]));
   S.agentes = agentes; S.A = Object.fromEntries(agentes.map(a => [a.id, a]));
   S.feriados = new Map(feriados.map(f => [f.fecha, f.nombre]));
@@ -766,40 +760,32 @@ async function cargarDatos(pedido = pedirDatos()) {
   S.novedades = novedades.map(n => ({...n, horas: n.horas == null ? null : +n.horas}));
   S.cerrados = new Map(cerrados.map(c => [c.anio, c]));
   S.copias = copias;
-  S.adj = new Map(); S.adjSol = new Map(); S.hayAdjuntos = adj.ok;
-  (adj.v || []).forEach(a => {
-    if (a.novedad_id) (S.adj.get(a.novedad_id) || S.adj.set(a.novedad_id, []).get(a.novedad_id)).push(a);
-    if (a.solicitud_id) (S.adjSol.get(a.solicitud_id) || S.adjSol.set(a.solicitud_id, []).get(a.solicitud_id)).push(a);
-  });
-  const [sols, areas, aprob] = sol.v || [[], [], []];
-  S.haySolicitudes = sol.ok;
-  S.solicitudes = sols.map(s => ({...s, horas: s.horas == null ? null : +s.horas}));
-  S.areas = areas.sort((a, b) => (a.orden - b.orden) || a.nombre.localeCompare(b.nombre)); S.AR = Object.fromEntries(areas.map(a => [a.id, a]));
-  S.aprobadores = aprob;
-  const mias = new Set(aprob.filter(p => p.activo && p.user_id === S.me?.user_id).map(p => p.area_id));
-  areas.forEach(a => { if (a.padre_id && mias.has(a.padre_id)) mias.add(a.id); });
-  S.misAreas = mias;
-  S.avisos = [];
-  if (mias.size) { try { S.avisos = await q(S.sb.rpc('avisos_mi_area')); } catch (e) { console.warn('Avisos no disponibles:', e.message); } }
-  const [r, f, c] = comp.v || [[], [], []];
-  S.hayComp = comp.ok; S.reglas = Object.fromEntries(r.map(x => [x.codigo, x])); S.fijas = f; S.comp = c;
-  S.aus = ausen.v || [];
-  S.hayCrono = crono.ok; indexarCrono(crono.v || []);
+  try {
+    const adj = await traerTodo('adjuntos', 'id');
+    S.adj = new Map(); S.adjSol = new Map();
+    adj.forEach(a => {
+      if (a.novedad_id) (S.adj.get(a.novedad_id) || S.adj.set(a.novedad_id, []).get(a.novedad_id)).push(a);
+      if (a.solicitud_id) (S.adjSol.get(a.solicitud_id) || S.adjSol.set(a.solicitud_id, []).get(a.solicitud_id)).push(a);
+    });
+    S.hayAdjuntos = true;
+  } catch (e) { S.adj = new Map(); S.adjSol = new Map(); S.hayAdjuntos = false; console.warn('Adjuntos no disponibles:', e.message); }
+  try {
+    const [sols, areas, aprob] = await Promise.all([traerTodo('solicitudes', 'id'), traerTodo('areas', 'id'), traerTodo('aprobadores', 'area_id')]);
+    S.solicitudes = sols.map(s => ({...s, horas: s.horas == null ? null : +s.horas}));
+    S.areas = areas.sort((a, b) => (a.orden - b.orden) || a.nombre.localeCompare(b.nombre)); S.AR = Object.fromEntries(areas.map(a => [a.id, a]));
+    S.aprobadores = aprob;
+    const mias = new Set(aprob.filter(p => p.activo && p.user_id === S.me?.user_id).map(p => p.area_id));
+    areas.forEach(a => { if (a.padre_id && mias.has(a.padre_id)) mias.add(a.id); });
+    S.misAreas = mias;
+    S.haySolicitudes = true;
+    S.avisos = [];
+    if (mias.size) { try { S.avisos = await q(S.sb.rpc('avisos_mi_area')); } catch (e) { console.warn('Avisos no disponibles:', e.message); } }
+  } catch (e) { S.solicitudes = []; S.areas = []; S.AR = {}; S.aprobadores = []; S.misAreas = new Set(); S.haySolicitudes = false; console.warn('Solicitudes no disponibles:', e.message); }
+  await cargarComp();
+  try { indexarCrono(await traerTodo('cronograma', 'id')); S.hayCrono = true; }
+  catch (e) { indexarCrono([]); S.hayCrono = false; console.warn('Guardias no disponibles:', e.message); }
   S.cargadoEl = Date.now();
   _cache = {};
-  setTimeout(procesarGuardias, 800);
-}
-// RRHH: carga los francos y vencimientos de las guardias que ya pasaron (como mucho cada 10 minutos).
-// Corre después de mostrar la app; si cambió algo, trae los datos de nuevo.
-async function procesarGuardias() {
-  if (!S.me || !puedeCargar() || Date.now() - (S.procCronoEl || 0) < 600000) return;
-  S.procCronoEl = Date.now();
-  try {
-    const r = await q(S.sb.rpc('procesar_cronograma'));
-    if (!r || !['guardias', 'francos', 'tomados', 'anulados'].some(k => r[k])) return;
-    await cargarDatos();
-    if (!$('#dlg').open && !/^(cargar|mis\/nueva|admin|guardias)/.test(ruta().path)) pintar(); else pintarSide();
-  } catch (e) { console.warn('Guardias no disponibles:', e.message); }
 }
 // clases CSS de un día no hábil (feriado, día no laborable o asueto)
 const CLASE_DIA = {feriado: 'Feriado', no_laborable: 'Día no laborable', asueto: 'Asueto o receso'};
@@ -856,7 +842,6 @@ function periodoTxt(n) {
 function cantidadTxt(n) {
   const t = S.T[n.tipo]; const k = diasContados(n).length;
   const dias = `${k} ${t?.solo_habiles ? (k === 1 ? 'día hábil' : 'días hábiles') : (k === 1 ? 'día' : 'días')}`;
-  if (n.horas != null && t?.efecto !== 'ninguno' && k === 1) return fmtH(n.horas);
   return n.horas != null ? `${dias}, ${fmtH(n.horas)}` : dias;
 }
 
@@ -896,19 +881,7 @@ async function conBoton(btn, fn) {
   finally { if (btn) { btn.disabled = false; btn.innerHTML = txt; } }
 }
 
-// La librería de Excel (900 KB) se baja recién cuando hace falta, con la misma verificación de integridad
-let _xlsx = null;
-function cargarXLSX() {
-  if (window.XLSX) return Promise.resolve();
-  return _xlsx = _xlsx || new Promise((si, no) => {
-    const e = document.createElement('script');
-    e.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; e.integrity = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'; e.crossOrigin = 'anonymous';
-    e.onload = () => si(); e.onerror = () => { _xlsx = null; e.remove(); no(new Error('No se pudo cargar el componente de Excel. Revisá la conexión y probá de nuevo.')); };
-    document.head.append(e);
-  });
-}
-async function descargarXLSX(nombre, hojas) {
-  try { await cargarXLSX(); } catch (e) { toast(e.message, {err: true}); throw e; }
+function descargarXLSX(nombre, hojas) {
   const wb = XLSX.utils.book_new();
   for (const [n, filas] of hojas) {
     const ws = XLSX.utils.json_to_sheet(filas.length ? filas : [{'(sin datos)': ''}]);
@@ -1163,7 +1136,7 @@ function montarFormNovedad(root, F, {onCambio, onGuardado} = {}) {
     }
     const h = parseHoras(F.horasTxt);
     $('#fnHorasHint', root).textContent = t?.lleva_horas ? (h != null && !isNaN(h) ? '= ' + hmin(h) + (t.horas_por_dia && !F.horasManual ? ` (sugerido: ${fmtN(t.horas_por_dia)} h por día)` : '') : (t.efecto === 'ajuste' ? 'Puede ser negativo, ej.: -2,5' : '')) : '';
-    $('#fnDiasHint', root).textContent = val.dias != null && t && !(t.lleva_horas && t.efecto !== 'ninguno' && val.dias === 1) ? `${val.dias} ${t.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${t.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos ni feriados)` : ''}` : '';
+    $('#fnDiasHint', root).textContent = val.dias != null && t ? `${val.dias} ${t.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${t.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos ni feriados)` : ''}` : '';
     $('#fnAvisos', root).innerHTML = val.errores.map(x => `<div class="msg err">${x}</div>`).join('') + val.avisos.map(x => `<div class="msg warn">${x}</div>`).join('');
     $('#fnPreview', root).innerHTML = (val.resumen ? `Se va a guardar: ${val.resumen}` : '<span class="muted">Completá agente, tipo y fechas para ver el resumen.</span>')
       + (val.pendientes.length && !val.errores.length ? `<div class="small muted" style="margin-top:4px">${val.pendientes.join(' ')}</div>` : '');
@@ -1253,11 +1226,6 @@ function validarNovedad(F) {
       if (usado + suma > +t.tope_anual) avisos.push(`Supera el tope anual de ${esc(t.nombre)}: con esta carga quedaría en ${fmtN(usado + suma)}${u} de ${fmtN(t.tope_anual)}${u}.`);
     }
   }
-  // al cargar horas compensadas, avisar si el saldo queda en contra
-  if (a && t?.efecto === 'resta' && horas > 0 && !errores.length && ruta().path !== 'mis/nueva') {
-    const o = F.editId && S.novedades.find(n => n.id === F.editId), s0 = (totales(+F.desde.slice(0, 4)).get(a.id)?.saldo || 0) - (o && !o.anulada && o.agente_id === a.id ? efectoSaldo(o) : 0);
-    if (horas > s0 + 0.005) avisos.push(`<span>El saldo de horas es ${esc(fmtSaldo(s0))}: con esta carga queda en <b>${esc(fmtSaldo(s0 - horas))}</b>.</span>`);
-  }
   let aFavor = '';
   if (a && t?.codigo === 'CG' && S.hayComp && !F.editId && dias && F.desde >= (regla('comp_desde') || '') && !errores.length) {
     const hay = compLibres(a.id, F.hasta), ya = ruta().path !== 'mis/nueva' ? 0 : S.solicitudes.filter(s => s.agente_id === a.id && s.tipo === 'CG' && solPendiente(s)).reduce((n, s) => n + diasContados(s).length, 0);   // lo pedido y pendiente solo descuenta al pedir
@@ -1268,7 +1236,7 @@ function validarNovedad(F) {
   let resumen = '';
   if (a && t && F.desde && F.hasta && F.hasta >= F.desde) {
     resumen = `<b>${esc(t.nombre)}</b> para <b>${esc(titulo(a.apellido_nombre))}</b>, ${F.desde === F.hasta ? 'el ' + D.largo(F.desde) : `del ${D.largo(F.desde, false)} al ${D.largo(F.hasta)}`}`
-      + (dias != null && !(t.lleva_horas && t.efecto !== 'ninguno' && dias === 1) ? ` (${dias} ${t.solo_habiles ? (dias === 1 ? 'día hábil' : 'días hábiles') : (dias === 1 ? 'día' : 'días')})` : '')
+      + (dias != null ? ` (${dias} ${t.solo_habiles ? (dias === 1 ? 'día hábil' : 'días hábiles') : (dias === 1 ? 'día' : 'días')})` : '')
       + (t.lleva_horas && horas != null && !isNaN(horas) ? `, <b>${esc(hmin(horas))}</b>` : '') + '.' + aFavor;
   }
   const ok = !errores.length && !!a && !!t && !!F.desde && !!F.hasta && (!t.lleva_horas || (horas != null && !isNaN(horas)));
@@ -1593,7 +1561,7 @@ function vistaNuevaSolicitud(params) {
         }
         const h = parseHoras(F.horasTxt);
         $('#fnHorasHint', root).textContent = tt?.lleva_horas && h != null && !isNaN(h) ? '= ' + hmin(h) + (tt.horas_por_dia && !F.horasManual ? ` (${fmtN(tt.horas_por_dia)} h por día hábil)` : '') : '';
-        $('#fnDiasHint', root).textContent = val.dias != null && tt && !(tt.lleva_horas && tt.efecto !== 'ninguno' && val.dias === 1) ? `${val.dias} ${tt.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${tt.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos, feriados ni días no hábiles)` : ''}` : '';
+        $('#fnDiasHint', root).textContent = val.dias != null && tt ? `${val.dias} ${tt.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${tt.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos, feriados ni días no hábiles)` : ''}` : '';
         const avisos = val.avisos.slice();
         if (tt?.efecto === 'resta' && h > 0) { const saldo = totales(+F.desde.slice(0, 4)).get(ag)?.saldo || 0; if (h > saldo + 0.005) avisos.push(`Tu saldo de horas a compensar es ${esc(fmtSaldo(saldo))}: con este pedido quedaría negativo.`); }
         const otra = S.solicitudes.find(s => s.agente_id === ag && solPendiente(s) && s.desde <= F.hasta && s.hasta >= F.desde);
@@ -1978,6 +1946,12 @@ const isoDow = iso => D.dow(iso) || 7;
 const regla = k => S.reglas[k]?.valor;
 const guardiaFija = ag => S.fijas.find(f => f.agente_id === ag && f.activo) || null;
 const lista = (xs, y = 'y') => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ` ${y} ` + xs[xs.length - 1];
+async function cargarComp() {
+  try {
+    const [r, f, c] = await Promise.all([traerTodo('reglas', 'codigo'), traerTodo('guardias_fijas', 'id'), traerTodo('compensaciones_ver', 'id')]);
+    S.reglas = Object.fromEntries(r.map(x => [x.codigo, x])); S.fijas = f; S.comp = c; S.hayComp = true;
+  } catch (e) { S.reglas = {}; S.fijas = []; S.comp = []; S.hayComp = false; console.warn('Compensaciones no disponibles:', e.message); }
+}
 // Después de cargar, editar o anular una compensación la base ya recalculó los días: se traen de nuevo
 let _tComp = null;
 function refrescarComp() {
@@ -2037,7 +2011,7 @@ function francosFijas() {
 /* =====================================================================
    Vista: Calendario (novedades, guardias, francos, turnos y comentarios)
    ===================================================================== */
-const CAPAS = [['_g', 'Guardias', '#1f4e8c'], ['_f', 'Francos', '#0b7a5f'], ['_t', 'Turnos', '#7b8594'], ['_c', 'Comentarios', '#e07a1f'], ['_a', 'Ausencias', '#b4442f']];
+const CAPAS = [['_g', 'Guardias', '#1f4e8c'], ['_f', 'Francos', '#0b7a5f'], ['_t', 'Turnos', '#7b8594'], ['_c', 'Comentarios', '#e07a1f']];
 const titulo = s => String(s).toLowerCase().replace(/(^|[\s'.-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 // Nombre corto y claro: «Celiz, C.»
 function nomAg(ag, alt = '') {
@@ -2062,10 +2036,9 @@ function vistaCalendario(params) {
     oc: new Set((params.get('ocultar') || '').split(',').filter(Boolean))};
   const TIPOS = todoRRHH || miAg ? S.tipos : [];
   const claves = [...CAPAS.map(c => c[0]), ...TIPOS.map(t => t.codigo)];
-  const veVarios = todoRRHH || esAprobador() || regla('cal_empleado') === 'todo';   // un empleado ve solo lo suyo
   const ausencia = t => t.efecto === 'ninguno' && t.codigo !== 'CG';
-  const PRESETS = [['todo', 'Todo', () => true], ['aus', 'Ausencias', k => k === '_a' || TIPOS.some(t => t.codigo === k && ausencia(t))],
-    ['gua', 'Guardias y francos', k => ['_g', '_f', 'CG'].includes(k)], ['tur', 'Turnos', k => ['_t', '_c'].includes(k)]].filter(([k]) => (S.hayCrono || !['gua', 'tur'].includes(k)) && (TIPOS.length || S.aus.length || k !== 'aus'));
+  const PRESETS = [['todo', 'Todo', () => true], ['aus', 'Ausencias', k => TIPOS.some(t => t.codigo === k && ausencia(t))],
+    ['gua', 'Guardias y francos', k => ['_g', '_f', 'CG'].includes(k)], ['tur', 'Turnos', k => ['_t', '_c'].includes(k)]].filter(([k]) => (S.hayCrono || !['gua', 'tur'].includes(k)) && (TIPOS.length || k !== 'aus'));
   const ocDe = p => new Set(claves.filter(k => !p[2](k)));
   const igual = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
   const ve = k => !st.oc.has(k);
@@ -2085,11 +2058,10 @@ function vistaCalendario(params) {
   const M = new Map(dias.map(iso => {
     const fs = S.cronoF.get(iso) || [];
     const x = {iso, g: guardiasDia(iso).map(g => ({p: per(g.agente_id, g.nombre), g})), f: fs.filter(c => c.clase === 'franco').map(c => ({p: per(c.agente_id, c.nombre), c})),
-      t: fs.filter(c => c.clase === 'turno').map(c => ({p: per(c.agente_id, c.nombre), c})), c: fs.filter(c => c.comentario).map(c => ({p: per(c.agente_id, c.nombre), c})), n: [], a: [], feria: fs.some(c => c.feria)};
+      t: fs.filter(c => c.clase === 'turno').map(c => ({p: per(c.agente_id, c.nombre), c})), c: fs.filter(c => c.comentario).map(c => ({p: per(c.agente_id, c.nombre), c})), n: [], feria: fs.some(c => c.feria)};
     return [iso, x];
   }));
   for (const [ag, ds] of pd) for (const iso of dias) for (const e of ds.get(iso) || []) if (!e.n.anulada && !esFrancoCron(e.n, iso)) M.get(iso).n.push({p: per(ag), e});
-  for (const u of S.aus) for (const d of D.rango(u.desde < dias[0] ? dias[0] : u.desde, u.hasta > dias[dias.length - 1] ? dias[dias.length - 1] : u.hasta)) if (M.has(d) && (!u.solo_habiles || esHabil(d))) M.get(d).a.push({p: per(u.agente_id, u.agente), u});
   for (const x of M.values()) for (const k of ['g', 'f', 'n', 'c']) x[k].sort((a, b) => k === 'g' ? a.g.horario.localeCompare(b.g.horario) || a.p.corto.localeCompare(b.p.corto) : k === 'n' ? a.e.n.tipo.localeCompare(b.e.n.tipo) || a.p.corto.localeCompare(b.p.corto) : a.p.corto.localeCompare(b.p.corto));
 
   const mover = d => { const t = new Date(Date.UTC(y, m - 1 + d, 1)); return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`; };
@@ -2115,9 +2087,9 @@ function vistaCalendario(params) {
       ${tiraMia()}
       <div class="fbar">
         <div class="fcampos">
-          <div class="busca ${veVarios ? '' : 'hide'}"><label class="f" for="cTxt">Persona</label><input type="search" id="cTxt" placeholder="Apellido, nombre o código" value="${esc(st.q)}"></div>
+          <div class="busca"><label class="f" for="cTxt">Persona</label><input type="search" id="cTxt" placeholder="Apellido, nombre o código" value="${esc(st.q)}"></div>
           ${todoRRHH ? selArea('cArea', st.area) : ''}
-          ${miAg && veVarios ? `<label class="chk"><input type="checkbox" id="cSolo" ${st.solo ? 'checked' : ''}>Solo lo mío</label>` : ''}
+          ${miAg ? `<label class="chk"><input type="checkbox" id="cSolo" ${st.solo ? 'checked' : ''}>Solo lo mío</label>` : ''}
           <div style="flex:3 1 380px;max-width:none"><span class="f" style="display:block;font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:5px">Mostrar</span><div class="presets">${PRESETS.map(p => `<button type="button" data-pre="${p[0]}">${p[1]}</button>`).join('')}</div></div>
         </div>
         <div class="capas" id="cCapas" role="group" aria-label="Qué se muestra"></div>
@@ -2132,7 +2104,6 @@ function vistaCalendario(params) {
         if (ve('_g')) x.g.filter(o => pasa(o.p)).forEach(o => it.push(chip('#1f4e8c', o.g.horario, o.p, ', guardia ' + o.g.horario)));
         if (ve('_f')) x.f.filter(o => pasa(o.p)).forEach(o => it.push(chip('#0b7a5f', 'Franco', o.p, o.c.fecha_guardia ? `, franco por la guardia del ${D.fmt(o.c.fecha_guardia)}` : ', franco')));
         x.n.filter(o => ve(o.e.n.tipo) && pasa(o.p)).forEach(o => it.push(chip(S.T[o.e.n.tipo]?.color || '#888', o.e.n.tipo, o.p, `, ${S.T[o.e.n.tipo]?.nombre || ''}${o.e.hd != null ? ' ' + fmtH(o.e.hd) : ''}`)));
-        if (ve('_a')) x.a.filter(o => pasa(o.p)).forEach(o => it.push(chip('#b4442f', o.u.etiqueta, o.p, ', ' + o.u.etiqueta)));
         if (ve('_c')) x.c.filter(o => pasa(o.p)).forEach(o => it.push(`<div class="ev com" style="--c:#e07a1f" title="${esc(o.c.comentario)}"><i>Nota</i><span>${esc(o.c.comentario)}</span></div>`));
         const tu = ve('_t') ? x.t.filter(o => pasa(o.p)) : [];
         let pie = '';
@@ -2153,21 +2124,20 @@ function vistaCalendario(params) {
       };
       const vistaAg = ps => {
         const idx = new Map(ps.map(p => [p.k, {}]));
-        for (const x of M.values()) for (const k of ['g', 'f', 't', 'c', 'n', 'a']) for (const o of x[k]) { const r = idx.get(o.p.k); if (!r) continue; const d = r[x.iso] || (r[x.iso] = {}); (d[k] || (d[k] = [])).push(o); }
+        for (const x of M.values()) for (const k of ['g', 'f', 't', 'c', 'n']) for (const o of x[k]) { const r = idx.get(o.p.k); if (!r) continue; const d = r[x.iso] || (r[x.iso] = {}); (d[k] || (d[k] = [])).push(o); }
         const filas = ps.map(p => {
           const r = idx.get(p.k), sum = {}; let ng = 0, nf = 0;
           const tds = dias.map(iso => {
             const o = r[iso] || {}, w = D.dow(iso);
-            const ev = (o.n || []).filter(z => ve(z.e.n.tipo)), g = ve('_g') && o.g?.[0], f = ve('_f') && o.f?.[0], t = ve('_t') && o.t?.[0], c = ve('_c') && o.c?.[0], au = ve('_a') && o.a?.[0];
+            const ev = (o.n || []).filter(z => ve(z.e.n.tipo)), g = ve('_g') && o.g?.[0], f = ve('_f') && o.f?.[0], t = ve('_t') && o.t?.[0], c = ve('_c') && o.c?.[0];
             const cls = ['d', w === 0 || w === 6 ? 'we' : '', feCls(iso)], tit = [`${p.largo}, ${D.largo(iso)}`]; let tx = '', sty = '';
-            if (g) { ng++; tit.push(`guardia ${g.g.horario}`); } if (f) { nf++; tit.push('franco'); } if (au) tit.push(au.u.etiqueta); if (t) tit.push(turnoTxt(t.c)); if (c) tit.push(c.c.comentario);
+            if (g) { ng++; tit.push(`guardia ${g.g.horario}`); } if (f) { nf++; tit.push('franco'); } if (t) tit.push(turnoTxt(t.c)); if (c) tit.push(c.c.comentario);
             if (ev.length) {
               const col = ev.map(z => S.T[z.e.n.tipo]?.color || '#888'); cls.push('on'); if (g) cls.push('gu');
               sty = `background:${col.length > 1 ? `linear-gradient(135deg,${col.map((q, i) => `${q} ${i / col.length * 100}% ${(i + 1) / col.length * 100}%`).join(',')})` : col[0]}`;
               const e0 = ev[0].e; tx = ev.length > 1 ? ev.length : S.T[e0.n.tipo]?.efecto !== 'ninguno' && e0.hd != null ? fmtN(e0.hd) : e0.n.tipo;
               ev.forEach(z => { const s = sum[z.e.n.tipo] || (sum[z.e.n.tipo] = {d: 0, h: 0}); s.d++; s.h += z.e.hd || 0; tit.push(S.T[z.e.n.tipo]?.nombre + (z.e.hd != null ? ' ' + fmtH(z.e.hd) : '')); });
-            } else if (au) { cls.push('on'); if (g) cls.push('gu'); sty = 'background:#b4442f'; tx = 'A'; }
-            else if (g) { cls.push('cg'); tx = 'G'; } else if (f) { cls.push('cf'); tx = 'F'; } else if (t) { cls.push('ct'); tx = letraTurno(t.c); }
+            } else if (g) { cls.push('cg'); tx = 'G'; } else if (f) { cls.push('cf'); tx = 'F'; } else if (t) { cls.push('ct'); tx = letraTurno(t.c); }
             if (c) cls.push('cc');
             return `<td class="${cls.join(' ')}" style="${sty}" data-p="${esc(p.k)}" data-d="${iso}" title="${esc(tit.join(' · '))}">${esc(tx)}</td>`;
           }).join('');
@@ -2176,22 +2146,22 @@ function vistaCalendario(params) {
         }).join('');
         return `<div class="cal-wrap"><table class="cal"><thead><tr><th class="ag">Persona</th>${dias.map(d => { const w = D.dow(d); return `<th class="dh ${w === 0 || w === 6 ? 'we' : ''} ${feCls(d)} ${d === hoy ? 'hoy' : ''}" data-dd="${d}" title="${esc(D.largo(d) + (S.feriados.has(d) ? ': ' + S.feriados.get(d) : ''))}">${+d.slice(8)}<small>${DINI[w]}</small></th>`; }).join('')}<th class="tot">Total del mes</th></tr></thead><tbody>${filas}</tbody></table></div>`;
       };
-      const leyenda = () => `<div class="ley">${st.vista === 'agente' ? `${ve('_g') ? '<span><em style="background:#dbe7f7;color:#173c6c">G</em>Guardia</span>' : ''}${S.aus.length && ve('_a') ? '<span><em style="background:#b4442f;color:#fff">A</em>Ausente</span>' : ''}${ve('_f') ? '<span><em style="background:#d8f0e8;color:#0b5c48">F</em>Franco</span>' : ''}${ve('_t') ? '<span><em style="color:#8a94a3;border:1px solid var(--line)">M</em>Mañana</span><span><em style="color:#8a94a3;border:1px solid var(--line)">T</em>Tarde</span><span><em style="color:#8a94a3;border:1px solid var(--line)">R</em>Remoto</span>' : ''}` : ''}
+      const leyenda = () => `<div class="ley">${st.vista === 'agente' ? `${ve('_g') ? '<span><em style="background:#dbe7f7;color:#173c6c">G</em>Guardia</span>' : ''}${ve('_f') ? '<span><em style="background:#d8f0e8;color:#0b5c48">F</em>Franco</span>' : ''}${ve('_t') ? '<span><em style="color:#8a94a3;border:1px solid var(--line)">M</em>Mañana</span><span><em style="color:#8a94a3;border:1px solid var(--line)">T</em>Tarde</span><span><em style="color:#8a94a3;border:1px solid var(--line)">R</em>Remoto</span>' : ''}` : ''}
         <span><i class="sw fe" style="margin:0"></i>Feriado</span><span><i class="sw nl" style="margin:0"></i>No laborable</span><span><i class="sw as" style="margin:0"></i>Asueto o receso</span><span class="muted">Tocá un día para ver el detalle${puedeCargar() ? ' o cargar una novedad' : ''}.</span></div>`;
       const render = () => {
         $$('[data-o]', root).forEach(e => e.setAttribute('href', href(JSON.parse(e.dataset.o))));   // los enlaces conservan los filtros
         const cu = {}; claves.forEach(k => cu[k] = 0);
-        for (const x of M.values()) { x.g.forEach(o => pasa(o.p) && cu._g++); x.f.forEach(o => pasa(o.p) && cu._f++); x.t.forEach(o => pasa(o.p) && cu._t++); x.c.forEach(o => pasa(o.p) && cu._c++); x.a.forEach(o => pasa(o.p) && cu._a++); x.n.forEach(o => pasa(o.p) && cu[o.e.n.tipo]++); }
+        for (const x of M.values()) { x.g.forEach(o => pasa(o.p) && cu._g++); x.f.forEach(o => pasa(o.p) && cu._f++); x.t.forEach(o => pasa(o.p) && cu._t++); x.c.forEach(o => pasa(o.p) && cu._c++); x.n.forEach(o => pasa(o.p) && cu[o.e.n.tipo]++); }
         const hayDe = k => cu[k] || st.oc.has(k) && [...M.values()].some(x => x.n.some(o => o.e.n.tipo === k));
         $('#cCapas', root).innerHTML = [...(S.hayCrono ? CAPAS : []).filter(([k]) => cu[k]).map(([k, n, c]) => [k, n, c]), ...TIPOS.filter(t => hayDe(t.codigo)).map(t => [t.codigo, t.nombre, t.color])]
           .map(([k, n, c]) => `<button type="button" class="capa ${ve(k) ? '' : 'off'}" data-capa="${esc(k)}" style="--c:${esc(c)}" aria-pressed="${ve(k)}" title="${ve(k) ? 'Ocultar' : 'Mostrar'} ${esc(n)}"><i></i>${esc(n)}<b>${cu[k]}</b></button>`).join('') || '<span class="small muted">Este mes no hay nada cargado con estos filtros.</span>';
         $$('[data-pre]', root).forEach(b => { const on = igual(new Set([...st.oc].filter(k => claves.includes(k))), ocDe(PRESETS.find(p => p[0] === b.dataset.pre))); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
         const ps = [...P.values()].filter(pasa).sort((a, b) => a.largo.localeCompare(b.largo));
-        const foco = !!(st.solo || ps.length <= 6);
+        const foco = !!(st.solo || st.q && ps.length <= 6);
         const h = !ps.length ? '' : st.vista === 'mes' ? vistaMes(foco) : vistaAg(ps);
         $('#cCuerpo', root).innerHTML = h ? h + leyenda() : `<div class="card empty"><b>${ps.length ? `Sin nada cargado en ${MESES[m - 1]}` : 'Nadie coincide con estos filtros'}</b>${ps.length && puedeCargar() ? '<a href="#/cargar">Cargar una novedad</a>' : ''}</div>`;
         const ocultas = [...st.oc].filter(k => claves.includes(k)).length;
-        pintarPie(root, `${veVarios ? `Mostrando ${deTantos(ps.length, P.size, 'persona', 'personas')}` : 'Tus turnos, guardias, francos y novedades'}${ocultas ? ', con algunos tipos ocultos' : ''}.`, st.q || st.area || st.solo || ocultas);
+        pintarPie(root, `Mostrando ${deTantos(ps.length, P.size, 'persona', 'personas')}${ocultas ? ', con algunos tipos ocultos' : ''}.`, st.q || st.area || st.solo || ocultas);
         history.replaceState(null, '', href());
       };
       $('#cMes', root).onchange = e => { location.hash = href({mes: e.target.value}); };
@@ -2215,7 +2185,6 @@ function verDiaCal(iso, p = null) {
   const suyo = c => !p || (p.ag ? c.agente_id === p.ag : c.nombre === p.largo);
   const fs = (S.cronoF.get(iso) || []).filter(suyo), gs = guardiasDia(iso, fs), fr = fs.filter(c => c.clase === 'franco'), tu = fs.filter(c => c.clase === 'turno'), co = fs.filter(c => c.comentario);
   const novs = S.novedades.filter(n => !n.anulada && (!p || n.agente_id === p.ag) && n.desde <= iso && n.hasta >= iso && diasContados(n).includes(iso) && !esFrancoCron(n, iso)).sort((a, b) => a.tipo.localeCompare(b.tipo) || agNombre(a.agente_id).localeCompare(agNombre(b.agente_id)));
-  const aus = S.aus.filter(u => u.desde <= iso && u.hasta >= iso && (!u.solo_habiles || esHabil(iso)) && (!p || u.agente_id === p.ag));
   const quien = c => { const a = S.A[c.agente_id], yo = c.agente_id && c.agente_id === miAgente();
     return `<span class="${yo ? 'yo-txt' : ''}">${a && esPersonal() ? `<a href="#/agente/${a.id}" data-cerrar>${esc(titulo(a.apellido_nombre))}</a>` : esc(titulo(a ? a.apellido_nombre : c.nombre))}</span>${esPersonal() && !a ? '<div class="small" style="color:var(--warn)">Sin agente asignado</div>' : ''}`; };
   const verComp = c => S.hayComp && c.agente_id && (esPersonal() || S.comp.some(x => x.agente_id === c.agente_id));
@@ -2226,10 +2195,9 @@ function verDiaCal(iso, p = null) {
     + (gs.length ? `<h3 class="dsub">Guardias</h3><div class="tbl-wrap"><table class="t resp"><thead><tr>${p ? '' : '<th data-label="">Persona</th>'}<th>Horario</th>${gs.some(verComp) ? '<th data-label="">Compensación</th>' : ''}</tr></thead><tbody>${gs.map(x => `<tr>${p ? '' : `<td class="cab">${quien(x)}</td>`}<td class="nowrap">${esc(x.horario)} <span class="muted small">(${fmtH(x.horas)})</span></td>${gs.some(verComp) ? `<td class="small">${verComp(x) ? esc(compGuardiaTxt(x.agente_id, iso)) || '<span class="muted">—</span>' : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '')
     + (fr.length ? `<h3 class="dsub">Francos</h3><div class="tbl-wrap"><table class="t resp"><thead><tr>${p ? '' : '<th data-label="">Persona</th>'}<th>Por la guardia del</th></tr></thead><tbody>${fr.map(c => `<tr>${p ? '' : `<td class="cab">${quien(c)}</td>`}<td class="nowrap">${c.fecha_guardia ? esc(D.largo(c.fecha_guardia)) : (() => { const k = S.comp.find(x => x.agente_id === c.agente_id && (x.fecha === iso || x.fecha_prevista === iso)); return k ? esc(D.largo(k.guardia_fecha)) : '—'; })()}</td></tr>`).join('')}</tbody></table></div>` : '')
     + (novs.length ? `<h3 class="dsub">Novedades</h3>${tablaNovedades(novs, {sinAgente: !!p, compacta: !p})}` : '')
-    + (aus.length ? `<h3 class="dsub">Ausencias</h3><ul class="gi-lista">${aus.map(u => `<li>${p ? '' : `<b>${esc(titulo(u.agente))}</b>: `}${esc(u.etiqueta)}${u.desde !== u.hasta ? `, del ${esc(D.fmt(u.desde))} al ${esc(D.fmt(u.hasta))}` : ''}</li>`).join('')}</ul>` : '')
     + (co.length ? `<h3 class="dsub">Comentarios del cronograma</h3><ul class="gi-lista">${co.map(c => `<li>${esc(c.comentario)}</li>`).join('')}</ul>` : '')
     + (tu.length ? `<h3 class="dsub">Turnos</h3>${grupo('Mañana', c => !c.remoto && c.turno === 'T1')}${grupo('Tarde', c => !c.remoto && c.turno === 'T2')}${grupo('Remoto', c => c.remoto)}${grupo('Sin horario', c => !c.remoto && !c.turno)}` : '')
-    + (!fs.length && !novs.length && !aus.length ? '<p class="muted" style="margin:0">No hay nada cargado este día.</p>' : ''),
+    + (!fs.length && !novs.length ? '<p class="muted" style="margin:0">No hay nada cargado este día.</p>' : ''),
     botones: (cargar ? `<a class="btn pri" href="#/cargar?${new URLSearchParams({...(p ? {agente: p.ag} : {}), desde: iso})}" data-cerrar>Cargar novedad este día</a>` : '') + '<button class="btn" data-cerrar>Cerrar</button>'});
   etiquetar(d);
 }
@@ -2363,10 +2331,6 @@ const REGLAS = [
   {t: 'Personas con guardia fija', d: 'Trabajan siempre el mismo día y se les devuelven siempre los mismos. No tienen día móvil.', fijas: true, r: [
     ['comp_feriado', 'Si el día que se devuelve cae en feriado', '', 'sel', [['igual', 'Queda ese mismo día'], ['siguiente', 'Pasa al día hábil siguiente']]],
     ['comp_fija_otro_dia', 'Si hacen una guardia otro día', 'Por ejemplo, un feriado en la semana. Quedan a favor, sin fecha, por cada turno trabajado.', 'num', 'días por turno', 0, 10]]},
-  {t: 'Quién ve el calendario', d: 'Recursos Humanos siempre ve todo. En las ausencias por enfermedad, coordinadores y directores ven solo «Ausente».', r: [
-    ['cal_director', 'Directores', '', 'sel', [['todo', 'Todo el personal'], ['equipo', 'Solo su Dirección']]],
-    ['cal_coordinador', 'Coordinadores', '', 'sel', [['equipo', 'Solo su equipo'], ['todo', 'Todo el personal']]],
-    ['cal_empleado', 'Empleados', 'Con «Todo el personal» ven las guardias, francos y turnos de todos, pero no sus ausencias.', 'sel', [['propio', 'Solo lo propio'], ['todo', 'Todo el personal']]]]},
   {t: 'Horas positivas', d: 'Horas fuera del horario, viajes o trabajo extra. No incluyen las guardias.', r: [
     ['hp_arrastre', 'El saldo de horas pasa al año siguiente', 'Es la opción que viene marcada al hacer el cierre de año. Para corregir el saldo de una persona, cargale un «Ajuste de horas».', 'si']]}
 ];
@@ -2375,7 +2339,7 @@ ADMIN.reglas = () => {
   const V = Object.fromEntries(Object.entries(S.reglas).map(([k, r]) => [k, String(r.valor)])), N = {...V};
   const todas = REGLAS.flatMap(g => g.r), nomR = k => todas.find(r => r[0] === k)?.[1] || k;
   const ult = Object.values(S.reglas).filter(r => r.modificado_el).sort((a, b) => b.modificado_el.localeCompare(a.modificado_el))[0];
-  const campo = ([k, t, d, tipo, a, min, max]) => V[k] === undefined ? '' : `<div class="regla" data-regla="${k}"><div><label for="r_${k}"><b>${esc(t)}</b></label>${d ? `<p>${esc(d)}</p>` : ''}</div><div>${
+  const campo = ([k, t, d, tipo, a, min, max]) => `<div class="regla" data-regla="${k}"><div><label for="r_${k}"><b>${esc(t)}</b></label>${d ? `<p>${esc(d)}</p>` : ''}</div><div>${
     tipo === 'date' ? `<input type="date" id="r_${k}" data-r="${k}" value="${esc(V[k])}">`
     : tipo === 'num' ? `<div class="un"><input type="number" id="r_${k}" data-r="${k}" min="${min}" max="${max}" step="1" value="${esc(V[k])}"><span class="small muted">${esc(a)}</span></div>`
     : tipo === 'sel' ? `<select id="r_${k}" data-r="${k}">${a.map(([v, x]) => `<option value="${v}" ${V[k] === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`
@@ -2383,14 +2347,14 @@ ADMIN.reglas = () => {
   const fijas = () => `<div class="tbl-wrap" style="margin-bottom:10px"><table class="t resp"><thead><tr><th data-label="">Persona</th><th>Trabaja los</th><th>Se le devuelve</th><th data-label=""></th></tr></thead><tbody>${S.fijas.length ? S.fijas.map(f => `<tr class="${f.activo ? '' : 'anul'}"><td class="cab">${esc(titulo(agNombre(f.agente_id)))}${f.activo ? '' : ' <span class="small keep">(sin uso)</span>'}</td><td>${DIAS_SEM[f.dia_guardia]}${f.dia_guardia > 5 ? 's' : ''}</td><td>${lista(f.dias_devuelve.map(d => DIAS_SEM[d]))}</td><td class="acc keep"><button class="btn sm" data-fija="${f.id}">Editar</button></td></tr>`).join('') : '<tr><td colspan="4" class="muted">Nadie tiene guardia fija.</td></tr>'}</tbody></table></div><button class="btn sm" data-fija="nueva">${ICON.cargar}Agregar persona</button>`;
   return {
     html: encabezado('Reglas y criterios', `Los criterios con los que la app calcula las compensaciones, las horas y los topes. Cada cambio queda en el registro.${ult ? ` Último cambio: ${esc(D.stamp(ult.modificado_el))}, ${esc(nomCorto(ult.modificado_por))}.` : ''}`) + `
-      <div class="reglas">${REGLAS.filter(g => g.r.some(x => V[x[0]] !== undefined)).map(g => `<section class="card"><h2 style="margin-bottom:2px">${esc(g.t)}</h2><p class="small muted" style="margin:0 0 10px">${esc(g.d)}</p>${g.fijas ? fijas() : ''}${g.r.map(campo).join('')}</section>`).join('')}
+      <div class="reglas">${REGLAS.map(g => `<section class="card"><h2 style="margin-bottom:2px">${esc(g.t)}</h2><p class="small muted" style="margin:0 0 10px">${esc(g.d)}</p>${g.fijas ? fijas() : ''}${g.r.map(campo).join('')}</section>`).join('')}
         <section class="card"><h2 style="margin-bottom:2px">Topes por año</h2><p class="small muted" style="margin:0 0 10px">Se cuentan por año calendario: el 1 de enero arrancan de cero.</p>
           <div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Tipo</th><th class="num">Tope anual</th><th>Lo piden los empleados</th><th data-label=""></th></tr></thead><tbody>${S.tipos.filter(t => t.activo && t.efecto === 'ninguno').map(t => `<tr><td>${pill(t.codigo)}</td><td class="num">${t.tope_anual != null ? fmtN(t.tope_anual) + (t.unidad === 'horas' ? ' h' : ' días') : '<span class="muted">sin tope</span>'}</td><td>${t.solicitable ? 'Sí' + (t.circuito === 'rrhh' ? ', directo a RRHH' : '') : 'No'}</td><td class="acc"><button class="btn sm" data-tipo="${esc(t.codigo)}">Editar</button></td></tr>`).join('')}</tbody></table></div></section>
         <div class="guardar-barra hide" id="rBarra"><span></span><button class="btn" id="rNo">Descartar</button><button class="btn pri" id="rSi">Guardar cambios</button></div></div>`,
     mount(root) {
       const cambios = () => Object.keys(N).filter(k => N[k] !== V[k]);
       const act = () => {
-        todas.forEach(r => { const el = $(`[data-regla="${r[0]}"]`, root); if (!el) return; el.classList.toggle('camb', N[r[0]] !== V[r[0]]); if (r[7]) el.classList.toggle('hide', !r[7](N)); });
+        todas.forEach(r => { const el = $(`[data-regla="${r[0]}"]`, root); el.classList.toggle('camb', N[r[0]] !== V[r[0]]); if (r[7]) el.classList.toggle('hide', !r[7](N)); });
         const c = cambios(); $('#rBarra', root).classList.toggle('hide', !c.length); $('#rBarra span', root).textContent = c.length === 1 ? `Cambiaste: ${nomR(c[0]).toLowerCase()}.` : `${c.length} cambios sin guardar.`;
       };
       $$('[data-r]', root).forEach(e => e.oninput = () => { N[e.dataset.r] = e.value.trim(); act(); });
@@ -2650,7 +2614,6 @@ function vistaGuardiasImportar() {
         const f = e.target.files[0]; e.target.value = ''; if (!f) return;
         $('#giRes', root).innerHTML = '<p class="muted" style="margin-top:14px">Leyendo el archivo…</p>';
         try {
-          await cargarXLSX();
           const wb = XLSX.read(await f.arrayBuffer(), {type: 'array'});
           const L = leerCronograma(wb);
           if (!L.filas.length) { $('#giRes', root).innerHTML = `<div class="msg err" style="margin-top:14px"><div>${esc(L.errores[0] || 'El archivo no tiene filas de guardias, francos ni turnos.')}</div></div>`; return; }
@@ -3250,7 +3213,6 @@ async function leerImportacion(file, out) {
   if (!file) return;
   out.innerHTML = '<div class="spinner"></div>';
   try {
-    await cargarXLSX();
     const wb = XLSX.read(await file.arrayBuffer(), {type: 'array', raw: /\.csv$/i.test(file.name)});
     const hojas = wb.SheetNames.map(n => ({n, filas: XLSX.utils.sheet_to_json(wb.Sheets[n], {raw: true, defval: ''})}));
     const esNov = h => H(h.n).startsWith('novedades') || (h.filas[0] && Object.keys(h.filas[0]).some(k => H(k) === 'desde'));
@@ -3337,7 +3299,7 @@ async function descargarCopiaCompleta(origen = 'manual') {
   const registro = []; for (let i = 0; ; i += 1000) { const r = await q(S.sb.from('registro').select('*').order('id').range(i, i + 999)); registro.push(...r); if (r.length < 1000) break; }
   const anios = [...new Set(S.novedades.map(n => n.anio))].sort();
   const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '');
-  await descargarXLSX(`RRHH copia ${stamp}.xlsx`, [
+  descargarXLSX(`RRHH copia ${stamp}.xlsx`, [
     ['Novedades', S.novedades.slice().sort((a, b) => a.id - b.id).map(filaExport)],
     ...(S.hayComp ? [['Compensaciones', S.comp.map(c => ({ID: c.id, CodAgente: S.A[c.agente_id]?.cod, Agente: agNombre(c.agente_id), Clase: c.clase, Guardia: D.fmt(c.guardia_fecha), Vence: D.fmt(c.vence), Fecha: D.fmt(c.fecha || c.fecha_prevista), Estado: c.estado, 'Decisión': c.decision || '', 'Resolución': c.resolucion || '', 'Resuelto por': c.resuelto_por || '', Novedad: c.novedad_id || ''}))],
       ['Reglas', Object.values(S.reglas).map(r => ({Regla: r.codigo, Valor: String(r.valor), 'Modificada por': r.modificado_por || '', 'Modificada el': D.stamp(r.modificado_el)}))],
@@ -3877,7 +3839,6 @@ async function arrancar() {
     }
     marcarActividad(true);
     S.session = session;
-    const pedido = pedirDatos();
     const ops = await q(S.sb.from('operadores').select('*').eq('user_id', session.user.id));
     S.me = ops[0];
     if (!S.me || !S.me.activo) {
@@ -3886,7 +3847,39 @@ async function arrancar() {
       await S.sb.auth.signOut();
       return;
     }
-    await cargarDatos(pedido);
+    await cargarDatos();
     $('#login').classList.add('hide'); $('#boot').classList.add('hide'); $('#app').classList.remove('hide');
     pintar();
-    setTimeout(copiaAutomati
+    setTimeout(copiaAutomatica, 1500);
+  } catch (e) {
+    S.booted = false; console.error(e);
+    $('#boot').innerHTML = `<div style="max-width:520px;margin:60px auto" class="msg err"><div><b>No se pudo cargar la app.</b><br>${esc(traducirError(e))}<br><br><button class="btn" onclick="location.reload()">Reintentar</button></div></div>`;
+  }
+}
+function iniciar() {
+  if (!window.supabase || !window.XLSX) {
+    $('#boot').innerHTML = '<div style="max-width:560px;margin:60px auto" class="msg err"><div><b>No se pudieron cargar los componentes de la app.</b><br>La red bloquea cdn.jsdelivr.net, no hay internet, o el archivo descargado no coincide con el esperado (la app lo rechaza por seguridad). Probá desde otra red o pedile a Sistemas que habilite ese sitio.</div></div>';
+    return;
+  }
+  if (/TU-PROYECTO|PEGAR-ACA/.test(CFG.supabaseUrl + CFG.supabaseKey)) {
+    $('#boot').innerHTML = '<div style="max-width:560px;margin:60px auto" class="card"><h2>Falta configurar la conexión</h2><p>Abrí <code>index.html</code>, buscá <code>RRHH_CONFIG</code> y pegá la URL del proyecto y la clave publicable de Supabase (Project Settings, API Keys).</p></div>';
+    return;
+  }
+  S.sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
+  S.sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY') { S.booted = true; setTimeout(() => pantallaLogin('nueva'), 0); return; }
+    if (ev === 'SIGNED_OUT') { S.booted = false; S.me = null; const av = S.avisoLogin || ''; S.avisoLogin = ''; setTimeout(() => pantallaLogin('entrar', av), 0); return; }
+    if (ev === 'SIGNED_IN' && !S.booted) setTimeout(arrancar, 0);
+  });
+  // al volver del enlace de «Olvidé mi contraseña» esperamos el evento PASSWORD_RECOVERY
+  if (/type=recovery/.test(location.hash)) {
+    S.booted = true;
+    setTimeout(() => { if ($('#login').classList.contains('hide') && $('#app').classList.contains('hide')) { S.booted = false; arrancar(); } }, 5000);
+    return;
+  }
+  arrancar();
+}
+iniciar();
+</script>
+</body>
+</html>
