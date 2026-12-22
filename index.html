@@ -26,7 +26,6 @@ window.RRHH_CONFIG = {
 <!-- Librerías externas con verificación de integridad: si el archivo del CDN fuera alterado, el navegador no lo carga.
      Si se cambia la versión, hay que recalcular el valor de «integrity» (SHA-384 del archivo). -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
 <style>
 :root{
   --bg:#eef1f4; --panel:#fff; --ink:#17202b; --ink2:#4a5565; --ink3:#7b8594;
@@ -734,25 +733,31 @@ async function q(promise) {
   if (error) throw new Error(traducirError(error));
   return data;
 }
-async function traerTodo(tabla, orden) {
-  const out = [];
-  for (let i = 0; ; i += 1000) {
-    const rows = await q(S.sb.from(tabla).select('*').order(orden, {ascending: true}).range(i, i + 999));
-    out.push(...rows);
-    if (rows.length < 1000) break;
-  }
+// Trae una tabla completa. Recuerda cuántas filas tenía para pedir todas las tandas a la vez.
+async function traerTodo(tabla, orden, cols = '*', filtro = x => x) {
+  const k = 'filas.' + tabla, pag = i => q(filtro(S.sb.from(tabla).select(cols)).order(orden, {ascending: true}).range(i * 1000, i * 1000 + 999));
+  const previas = Math.min(20, Math.floor((store.get(k, 0) || (tabla === 'cronograma' ? 3500 : 0)) / 1000) + 1);
+  const tandas = await Promise.all(Array.from({length: previas}, (_, i) => pag(i)));
+  while (tandas[tandas.length - 1].length === 1000) tandas.push(await pag(tandas.length));
+  const out = tandas.flat();
+  store.set(k, out.length);
   return out;
 }
-async function cargarDatos() {
-  // Guardias: RRHH genera las horas de las guardias y francos que ya ocurrieron (como mucho cada 10 minutos)
-  if (puedeCargar() && Date.now() - (S.procCronoEl || 0) > 600000) {
-    S.procCronoEl = Date.now();
-    try { await q(S.sb.rpc('procesar_cronograma')); } catch (e) { console.warn('Guardias no disponibles:', e.message); }
-  }
-  const [tipos, agentes, feriados, novedades, cerrados, copias] = await Promise.all([
-    traerTodo('tipos', 'orden'), traerTodo('agentes', 'apellido_nombre'), traerTodo('feriados', 'fecha'),
-    traerTodo('novedades', 'id'), traerTodo('anios_cerrados', 'anio'), traerTodo('copias', 'id')
-  ]);
+const COLS_CRONO = 'id,clase,fecha,turno,horario,remoto,feria,nombre,agente_id,horas,fecha_guardia,comentario,anulado,novedad_id';
+// Pide todas las tablas al mismo tiempo. Las que pueden faltar (base sin actualizar) no frenan a las demás.
+function pedirDatos() {
+  const op = (nombre, p) => p.then(v => ({ok: true, v}), e => { console.warn(nombre + ' no disponibles:', e.message); return {ok: false}; });
+  const base = Promise.all([traerTodo('tipos', 'orden'), traerTodo('agentes', 'apellido_nombre'), traerTodo('feriados', 'fecha'),
+    traerTodo('novedades', 'id'), traerTodo('anios_cerrados', 'anio'), traerTodo('copias', 'id')]);
+  const p = Promise.all([base, op('Adjuntos', traerTodo('adjuntos', 'id')),
+    op('Solicitudes', Promise.all([traerTodo('solicitudes', 'id'), traerTodo('areas', 'id'), traerTodo('aprobadores', 'area_id')])),
+    op('Compensaciones', Promise.all([traerTodo('reglas', 'codigo'), traerTodo('guardias_fijas', 'id'), traerTodo('compensaciones_ver', 'id')])),
+    op('Guardias', traerTodo('cronograma', 'id', COLS_CRONO, x => x.eq('anulado', false)))]);
+  p.catch(() => {});   // el error se muestra donde se espera el resultado
+  return p;
+}
+async function cargarDatos(pedido = pedirDatos()) {
+  const [[tipos, agentes, feriados, novedades, cerrados, copias], adj, sol, comp, crono] = await pedido;
   S.tipos = tipos; S.T = Object.fromEntries(tipos.map(t => [t.codigo, t]));
   S.agentes = agentes; S.A = Object.fromEntries(agentes.map(a => [a.id, a]));
   S.feriados = new Map(feriados.map(f => [f.fecha, f.nombre]));
@@ -760,32 +765,39 @@ async function cargarDatos() {
   S.novedades = novedades.map(n => ({...n, horas: n.horas == null ? null : +n.horas}));
   S.cerrados = new Map(cerrados.map(c => [c.anio, c]));
   S.copias = copias;
-  try {
-    const adj = await traerTodo('adjuntos', 'id');
-    S.adj = new Map(); S.adjSol = new Map();
-    adj.forEach(a => {
-      if (a.novedad_id) (S.adj.get(a.novedad_id) || S.adj.set(a.novedad_id, []).get(a.novedad_id)).push(a);
-      if (a.solicitud_id) (S.adjSol.get(a.solicitud_id) || S.adjSol.set(a.solicitud_id, []).get(a.solicitud_id)).push(a);
-    });
-    S.hayAdjuntos = true;
-  } catch (e) { S.adj = new Map(); S.adjSol = new Map(); S.hayAdjuntos = false; console.warn('Adjuntos no disponibles:', e.message); }
-  try {
-    const [sols, areas, aprob] = await Promise.all([traerTodo('solicitudes', 'id'), traerTodo('areas', 'id'), traerTodo('aprobadores', 'area_id')]);
-    S.solicitudes = sols.map(s => ({...s, horas: s.horas == null ? null : +s.horas}));
-    S.areas = areas.sort((a, b) => (a.orden - b.orden) || a.nombre.localeCompare(b.nombre)); S.AR = Object.fromEntries(areas.map(a => [a.id, a]));
-    S.aprobadores = aprob;
-    const mias = new Set(aprob.filter(p => p.activo && p.user_id === S.me?.user_id).map(p => p.area_id));
-    areas.forEach(a => { if (a.padre_id && mias.has(a.padre_id)) mias.add(a.id); });
-    S.misAreas = mias;
-    S.haySolicitudes = true;
-    S.avisos = [];
-    if (mias.size) { try { S.avisos = await q(S.sb.rpc('avisos_mi_area')); } catch (e) { console.warn('Avisos no disponibles:', e.message); } }
-  } catch (e) { S.solicitudes = []; S.areas = []; S.AR = {}; S.aprobadores = []; S.misAreas = new Set(); S.haySolicitudes = false; console.warn('Solicitudes no disponibles:', e.message); }
-  await cargarComp();
-  try { indexarCrono(await traerTodo('cronograma', 'id')); S.hayCrono = true; }
-  catch (e) { indexarCrono([]); S.hayCrono = false; console.warn('Guardias no disponibles:', e.message); }
+  S.adj = new Map(); S.adjSol = new Map(); S.hayAdjuntos = adj.ok;
+  (adj.v || []).forEach(a => {
+    if (a.novedad_id) (S.adj.get(a.novedad_id) || S.adj.set(a.novedad_id, []).get(a.novedad_id)).push(a);
+    if (a.solicitud_id) (S.adjSol.get(a.solicitud_id) || S.adjSol.set(a.solicitud_id, []).get(a.solicitud_id)).push(a);
+  });
+  const [sols, areas, aprob] = sol.v || [[], [], []];
+  S.haySolicitudes = sol.ok;
+  S.solicitudes = sols.map(s => ({...s, horas: s.horas == null ? null : +s.horas}));
+  S.areas = areas.sort((a, b) => (a.orden - b.orden) || a.nombre.localeCompare(b.nombre)); S.AR = Object.fromEntries(areas.map(a => [a.id, a]));
+  S.aprobadores = aprob;
+  const mias = new Set(aprob.filter(p => p.activo && p.user_id === S.me?.user_id).map(p => p.area_id));
+  areas.forEach(a => { if (a.padre_id && mias.has(a.padre_id)) mias.add(a.id); });
+  S.misAreas = mias;
+  S.avisos = [];
+  if (mias.size) { try { S.avisos = await q(S.sb.rpc('avisos_mi_area')); } catch (e) { console.warn('Avisos no disponibles:', e.message); } }
+  const [r, f, c] = comp.v || [[], [], []];
+  S.hayComp = comp.ok; S.reglas = Object.fromEntries(r.map(x => [x.codigo, x])); S.fijas = f; S.comp = c;
+  S.hayCrono = crono.ok; indexarCrono(crono.v || []);
   S.cargadoEl = Date.now();
   _cache = {};
+  setTimeout(procesarGuardias, 800);
+}
+// RRHH: carga los francos y vencimientos de las guardias que ya pasaron (como mucho cada 10 minutos).
+// Corre después de mostrar la app; si cambió algo, trae los datos de nuevo.
+async function procesarGuardias() {
+  if (!S.me || !puedeCargar() || Date.now() - (S.procCronoEl || 0) < 600000) return;
+  S.procCronoEl = Date.now();
+  try {
+    const r = await q(S.sb.rpc('procesar_cronograma'));
+    if (!r || !['guardias', 'francos', 'tomados', 'anulados'].some(k => r[k])) return;
+    await cargarDatos();
+    if (!$('#dlg').open && !/^(cargar|mis\/nueva|admin|guardias)/.test(ruta().path)) pintar(); else pintarSide();
+  } catch (e) { console.warn('Guardias no disponibles:', e.message); }
 }
 // clases CSS de un día no hábil (feriado, día no laborable o asueto)
 const CLASE_DIA = {feriado: 'Feriado', no_laborable: 'Día no laborable', asueto: 'Asueto o receso'};
@@ -881,7 +893,19 @@ async function conBoton(btn, fn) {
   finally { if (btn) { btn.disabled = false; btn.innerHTML = txt; } }
 }
 
-function descargarXLSX(nombre, hojas) {
+// La librería de Excel (900 KB) se baja recién cuando hace falta, con la misma verificación de integridad
+let _xlsx = null;
+function cargarXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return _xlsx = _xlsx || new Promise((si, no) => {
+    const e = document.createElement('script');
+    e.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; e.integrity = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'; e.crossOrigin = 'anonymous';
+    e.onload = () => si(); e.onerror = () => { _xlsx = null; e.remove(); no(new Error('No se pudo cargar el componente de Excel. Revisá la conexión y probá de nuevo.')); };
+    document.head.append(e);
+  });
+}
+async function descargarXLSX(nombre, hojas) {
+  try { await cargarXLSX(); } catch (e) { toast(e.message, {err: true}); throw e; }
   const wb = XLSX.utils.book_new();
   for (const [n, filas] of hojas) {
     const ws = XLSX.utils.json_to_sheet(filas.length ? filas : [{'(sin datos)': ''}]);
@@ -1946,12 +1970,6 @@ const isoDow = iso => D.dow(iso) || 7;
 const regla = k => S.reglas[k]?.valor;
 const guardiaFija = ag => S.fijas.find(f => f.agente_id === ag && f.activo) || null;
 const lista = (xs, y = 'y') => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ` ${y} ` + xs[xs.length - 1];
-async function cargarComp() {
-  try {
-    const [r, f, c] = await Promise.all([traerTodo('reglas', 'codigo'), traerTodo('guardias_fijas', 'id'), traerTodo('compensaciones_ver', 'id')]);
-    S.reglas = Object.fromEntries(r.map(x => [x.codigo, x])); S.fijas = f; S.comp = c; S.hayComp = true;
-  } catch (e) { S.reglas = {}; S.fijas = []; S.comp = []; S.hayComp = false; console.warn('Compensaciones no disponibles:', e.message); }
-}
 // Después de cargar, editar o anular una compensación la base ya recalculó los días: se traen de nuevo
 let _tComp = null;
 function refrescarComp() {
@@ -2614,6 +2632,7 @@ function vistaGuardiasImportar() {
         const f = e.target.files[0]; e.target.value = ''; if (!f) return;
         $('#giRes', root).innerHTML = '<p class="muted" style="margin-top:14px">Leyendo el archivo…</p>';
         try {
+          await cargarXLSX();
           const wb = XLSX.read(await f.arrayBuffer(), {type: 'array'});
           const L = leerCronograma(wb);
           if (!L.filas.length) { $('#giRes', root).innerHTML = `<div class="msg err" style="margin-top:14px"><div>${esc(L.errores[0] || 'El archivo no tiene filas de guardias, francos ni turnos.')}</div></div>`; return; }
@@ -3213,6 +3232,7 @@ async function leerImportacion(file, out) {
   if (!file) return;
   out.innerHTML = '<div class="spinner"></div>';
   try {
+    await cargarXLSX();
     const wb = XLSX.read(await file.arrayBuffer(), {type: 'array', raw: /\.csv$/i.test(file.name)});
     const hojas = wb.SheetNames.map(n => ({n, filas: XLSX.utils.sheet_to_json(wb.Sheets[n], {raw: true, defval: ''})}));
     const esNov = h => H(h.n).startsWith('novedades') || (h.filas[0] && Object.keys(h.filas[0]).some(k => H(k) === 'desde'));
@@ -3299,7 +3319,7 @@ async function descargarCopiaCompleta(origen = 'manual') {
   const registro = []; for (let i = 0; ; i += 1000) { const r = await q(S.sb.from('registro').select('*').order('id').range(i, i + 999)); registro.push(...r); if (r.length < 1000) break; }
   const anios = [...new Set(S.novedades.map(n => n.anio))].sort();
   const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '');
-  descargarXLSX(`RRHH copia ${stamp}.xlsx`, [
+  await descargarXLSX(`RRHH copia ${stamp}.xlsx`, [
     ['Novedades', S.novedades.slice().sort((a, b) => a.id - b.id).map(filaExport)],
     ...(S.hayComp ? [['Compensaciones', S.comp.map(c => ({ID: c.id, CodAgente: S.A[c.agente_id]?.cod, Agente: agNombre(c.agente_id), Clase: c.clase, Guardia: D.fmt(c.guardia_fecha), Vence: D.fmt(c.vence), Fecha: D.fmt(c.fecha || c.fecha_prevista), Estado: c.estado, 'Decisión': c.decision || '', 'Resolución': c.resolucion || '', 'Resuelto por': c.resuelto_por || '', Novedad: c.novedad_id || ''}))],
       ['Reglas', Object.values(S.reglas).map(r => ({Regla: r.codigo, Valor: String(r.valor), 'Modificada por': r.modificado_por || '', 'Modificada el': D.stamp(r.modificado_el)}))],
@@ -3839,6 +3859,7 @@ async function arrancar() {
     }
     marcarActividad(true);
     S.session = session;
+    const pedido = pedirDatos();
     const ops = await q(S.sb.from('operadores').select('*').eq('user_id', session.user.id));
     S.me = ops[0];
     if (!S.me || !S.me.activo) {
@@ -3847,17 +3868,18 @@ async function arrancar() {
       await S.sb.auth.signOut();
       return;
     }
-    await cargarDatos();
+    await cargarDatos(pedido);
     $('#login').classList.add('hide'); $('#boot').classList.add('hide'); $('#app').classList.remove('hide');
     pintar();
     setTimeout(copiaAutomatica, 1500);
+    setTimeout(() => cargarXLSX().catch(() => {}), 2500);   // queda lista sin demorar la entrada
   } catch (e) {
     S.booted = false; console.error(e);
     $('#boot').innerHTML = `<div style="max-width:520px;margin:60px auto" class="msg err"><div><b>No se pudo cargar la app.</b><br>${esc(traducirError(e))}<br><br><button class="btn" onclick="location.reload()">Reintentar</button></div></div>`;
   }
 }
 function iniciar() {
-  if (!window.supabase || !window.XLSX) {
+  if (!window.supabase) {
     $('#boot').innerHTML = '<div style="max-width:560px;margin:60px auto" class="msg err"><div><b>No se pudieron cargar los componentes de la app.</b><br>La red bloquea cdn.jsdelivr.net, no hay internet, o el archivo descargado no coincide con el esperado (la app lo rechaza por seguridad). Probá desde otra red o pedile a Sistemas que habilite ese sitio.</div></div>';
     return;
   }
