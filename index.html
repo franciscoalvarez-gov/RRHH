@@ -1042,7 +1042,7 @@ function pintarSide() {
       <div class="acc"><button id="btnPass">Cambiar contraseña</button><button id="btnSalir">Salir</button></div></div>`;
   $('#selAnio').onchange = e => { S.anio = +e.target.value; store.set('anio', S.anio); const u = ruta(), mm = (u.params.get('mes') || '').match(/^\d{4}-(\d{2})$/);
     if (u.path === 'calendario' && mm) { u.params.set('mes', `${S.anio}-${mm[1]}`); location.hash = '#/calendario?' + u.params; } else pintar(); };
-  $('#btnSalir').onclick = async () => { await S.sb.auth.signOut(); location.hash = ''; };
+  $('#btnSalir').onclick = () => { cerrarAca('', 'global'); _canal?.postMessage('salir'); location.hash = ''; };
   $('#btnPass').onclick = cambiarPassword;
   $$('#side nav a').forEach(a => a.onclick = () => menu(false));
   // barra superior y accesos rápidos (solo teléfono)
@@ -4058,12 +4058,23 @@ function inactivo() { const u = ultimaActividad(); return !!u && Date.now() - u 
 ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, marcarActividad, {passive: true, capture: true}));
 const AVISO_INACTIVIDAD = `<div class="msg info" style="margin-bottom:12px">Por seguridad se cerró la sesión después de ${INACTIVIDAD_MIN} minutos sin uso. Volvé a entrar.</div>`;
 let _cerrando = false;
+// Cierra en este equipo sin depender de la red: borra la sesión guardada, saca los datos de la pantalla y avisa al servidor
+// si se puede. (signOut de supabase-js deja la sesión abierta cuando el pedido falla, p. ej. al volver de una suspensión.)
+function cerrarAca(aviso = '', alcance = 'local') {
+  let token = '';
+  try {
+    for (const k of Object.keys(localStorage).filter(k => /^sb-.+-auth-token/.test(k))) { try { token = JSON.parse(localStorage.getItem(k)).access_token || token; } catch {} localStorage.removeItem(k); }
+  } catch {}
+  if (token) fetch(`${CFG.supabaseUrl}/auth/v1/logout?scope=${alcance}`, {method: 'POST', keepalive: true, headers: {apikey: CFG.supabaseKey, Authorization: 'Bearer ' + token}}).catch(() => {});
+  S.booted = false; S.me = null; S.session = null; S.avisoLogin = '';
+  try { if ($('#dlg').open) $('#dlg').close(); } catch {}
+  $('#main').innerHTML = '';
+  pantallaLogin('entrar', aviso);
+}
 async function revisarInactividad() {
   if (_cerrando || !S.me || !S.sb || !inactivo()) return;
   _cerrando = true; setTimeout(() => { _cerrando = false; }, 3000);
-  S.avisoLogin = AVISO_INACTIVIDAD;
-  try { if ($('#dlg').open) $('#dlg').close(); } catch {}
-  await S.sb.auth.signOut();
+  cerrarAca(AVISO_INACTIVIDAD);
 }
 setInterval(revisarInactividad, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisarInactividad(); });
@@ -4083,7 +4094,7 @@ const latir = () => { if (S.me) store.set('latido', Date.now()); };
 setInterval(latir, 10000); addEventListener('pagehide', latir);
 const _canal = 'BroadcastChannel' in window ? new BroadcastChannel('rrhh.sesion') : null;
 let _responden = null;
-if (_canal) _canal.onmessage = e => { if (e.data === 'hay alguien' && S.me && !inactivo()) _canal.postMessage('si'); else if (e.data === 'si') _responden?.(true); };
+if (_canal) _canal.onmessage = e => { if (e.data === 'hay alguien' && S.me && !inactivo()) _canal.postMessage('si'); else if (e.data === 'si') _responden?.(true); else if (e.data === 'salir' && S.me) cerrarAca(); };
 const otraPestana = () => !_canal ? Promise.resolve(false) : new Promise(ok => { _responden = ok; _canal.postMessage('hay alguien'); setTimeout(() => ok(false), 500); });
 function abrirMarca() { _marcada = true; _sesionVista = true; marcaPestana.poner(); }
 let _sesionVista = false;
@@ -4156,10 +4167,10 @@ async function arrancar() {
     const {data: {session}} = await S.sb.auth.getSession();
     if (!session) { S.booted = false; return pantallaLogin(); }
     if (inactivo()) {   // la app quedó abierta o la sesión guardada desde hace rato
-      S.booted = false; S.avisoLogin = AVISO_INACTIVIDAD; await S.sb.auth.signOut(); return;
+      return cerrarAca(AVISO_INACTIVIDAD);
     }
     if (!(await sesionSigue())) {   // la app se había cerrado
-      S.booted = false; S.avisoLogin = AVISO_CIERRE; await S.sb.auth.signOut({scope: 'local'}); return;   // local: no saca al usuario de sus otros equipos
+      return cerrarAca(AVISO_CIERRE);   // local: no saca al usuario de sus otros equipos
     }
     abrirMarca(); marcarActividad(true);
     S.session = session;
@@ -4195,7 +4206,7 @@ function iniciar() {
   S.sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
   S.sb.auth.onAuthStateChange((ev, session) => {
     if (ev === 'PASSWORD_RECOVERY') { S.booted = true; setTimeout(() => pantallaLogin('nueva'), 0); return; }
-    if (ev === 'SIGNED_OUT') { S.booted = false; S.me = null; const av = S.avisoLogin || ''; S.avisoLogin = ''; setTimeout(() => pantallaLogin('entrar', av), 0); return; }
+    if (ev === 'SIGNED_OUT') { if (!S.me && !$('#login').classList.contains('hide')) return; S.booted = false; S.me = null; const av = S.avisoLogin || ''; S.avisoLogin = ''; setTimeout(() => pantallaLogin('entrar', av), 0); return; }
     if (ev === 'SIGNED_IN' && !S.booted) setTimeout(arrancar, 0);
   });
   // al volver del enlace de «Olvidé mi contraseña» esperamos el evento PASSWORD_RECOVERY
