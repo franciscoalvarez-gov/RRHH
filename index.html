@@ -4069,6 +4069,29 @@ setInterval(revisarInactividad, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisarInactividad(); });
 addEventListener('focus', revisarInactividad);
 addEventListener('pageshow', revisarInactividad);
+// En la computadora, la sesión termina cuando la app deja de estar abierta: al apagar, reiniciar o cerrar la pestaña
+// o el navegador. Un navegador no avisa que se apagó la PC, así que la app deja una marca en la pestaña y un «latido»
+// cada 10 s. Al abrir, sigue la sesión solo si es la misma pestaña recién recargada o si hay otra pestaña en uso.
+// En el teléfono no se aplica (cierra solo las pestañas de fondo): ahí rige el límite de inactividad.
+const LATIDO_MAX = 60000, CON_ENLACE = /access_token=/.test(location.hash);
+const ES_CELULAR = navigator.userAgentData?.mobile || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+const AVISO_CIERRE = '<div class="msg info" style="margin-bottom:12px">Por seguridad, hay que volver a entrar cada vez que se cierra la app o se apaga la computadora.</div>';
+const _latidoPrevio = store.get('latido', 0);
+const marcaPestana = {ver() { try { return sessionStorage.getItem('rrhh.abierta') === '1'; } catch { return false; } }, poner() { try { sessionStorage.setItem('rrhh.abierta', '1'); } catch {} }};
+let _marcada = marcaPestana.ver();
+const latir = () => { if (S.me) store.set('latido', Date.now()); };
+setInterval(latir, 10000); addEventListener('pagehide', latir);
+const _canal = 'BroadcastChannel' in window ? new BroadcastChannel('rrhh.sesion') : null;
+let _responden = null;
+if (_canal) _canal.onmessage = e => { if (e.data === 'hay alguien' && S.me && !inactivo()) _canal.postMessage('si'); else if (e.data === 'si') _responden?.(true); };
+const otraPestana = () => !_canal ? Promise.resolve(false) : new Promise(ok => { _responden = ok; _canal.postMessage('hay alguien'); setTimeout(() => ok(false), 500); });
+function abrirMarca() { _marcada = true; _sesionVista = true; marcaPestana.poner(); }
+let _sesionVista = false;
+async function sesionSigue() {
+  if (_sesionVista || ES_CELULAR || CON_ENLACE) return true;
+  const lapso = Date.now() - _latidoPrevio;
+  return (_marcada && lapso >= 0 && lapso < LATIDO_MAX) || await otraPestana();
+}
 function pantallaLogin(modo = 'entrar', aviso = '') {
   $('#boot').classList.add('hide'); $('#app').classList.add('hide'); $('#tabs').classList.add('hide'); menu(false);
   const L = $('#login'); L.classList.remove('hide');
@@ -4099,7 +4122,7 @@ function pantallaLogin(modo = 'entrar', aviso = '') {
   $('#lf').onsubmit = async e => {
     e.preventDefault();
     const b = $('#lf button'); b.disabled = true; b.textContent = 'Entrando…';
-    marcarActividad(true);
+    marcarActividad(true); abrirMarca();
     const {error} = await S.sb.auth.signInWithPassword({email: $('#le').value.trim(), password: $('#lp').value});
     b.disabled = false; b.textContent = 'Entrar';
     if (error) { $('#lmsg').innerHTML = `<div class="msg err" style="margin-bottom:12px">${/invalid login/i.test(error.message) ? 'Email o contraseña incorrectos.' : esc(traducirError(error))}</div>`; return; }
@@ -4135,7 +4158,10 @@ async function arrancar() {
     if (inactivo()) {   // la app quedó abierta o la sesión guardada desde hace rato
       S.booted = false; S.avisoLogin = AVISO_INACTIVIDAD; await S.sb.auth.signOut(); return;
     }
-    marcarActividad(true);
+    if (!(await sesionSigue())) {   // la app se había cerrado
+      S.booted = false; S.avisoLogin = AVISO_CIERRE; await S.sb.auth.signOut({scope: 'local'}); return;   // local: no saca al usuario de sus otros equipos
+    }
+    abrirMarca(); marcarActividad(true);
     S.session = session;
     const pedido = pedirDatos();
     const ops = await q(S.sb.from('operadores').select('*').eq('user_id', session.user.id));
@@ -4146,6 +4172,7 @@ async function arrancar() {
       await S.sb.auth.signOut();
       return;
     }
+    latir();
     await cargarDatos(pedido);
     $('#login').classList.add('hide'); $('#boot').classList.add('hide'); $('#app').classList.remove('hide');
     pintar();
