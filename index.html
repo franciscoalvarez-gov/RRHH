@@ -671,6 +671,7 @@ function parseHoras(s) {
 }
 
 const ICON = {
+  sol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   cargar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   lista: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
@@ -696,7 +697,7 @@ const ICON = {
 const S = {
   sb: null, session: null, me: null, booted: false,
   tipos: [], T: {}, agentes: [], A: {}, adj: new Map(), adjSol: new Map(), hayAdjuntos: false, feriados: new Map(), feClase: new Map(), novedades: [], cerrados: new Map(), copias: [],
-  crono: [], cronoF: new Map(), cronoAg: new Map(), hayCrono: false, aus: [], reglas: {}, fijas: [], comp: [], hayComp: false,
+  crono: [], cronoF: new Map(), cronoAg: new Map(), hayCrono: false, aus: [], cupos: new Map(), hayCupos: false, reglas: {}, fijas: [], comp: [], hayComp: false,
   solicitudes: [], haySolicitudes: false, areas: [], AR: {}, aprobadores: [], misAreas: new Set(), avisos: [],
   anio: store.get('anio', new Date().getFullYear()), cargadoEl: 0
 };
@@ -753,12 +754,13 @@ function pedirDatos() {
     op('Solicitudes', Promise.all([traerTodo('solicitudes', 'id'), traerTodo('areas', 'id'), traerTodo('aprobadores', 'area_id')])),
     op('Compensaciones', Promise.all([traerTodo('reglas', 'codigo'), traerTodo('guardias_fijas', 'id'), traerTodo('compensaciones_ver', 'id')])),
     op('Guardias', traerTodo('turnero', 'id', COLS_CRONO, x => x.eq('anulado', false))),
+    op('Totales por agente', traerTodo('cupos', 'id')),
     op('Ausencias', q(S.sb.rpc('ausencias_calendario')))]);
   p.catch(() => {});   // el error se muestra donde se espera el resultado
   return p;
 }
 async function cargarDatos(pedido = pedirDatos()) {
-  const [[tipos, agentes, feriados, novedades, cerrados, copias], adj, sol, comp, crono, ausen] = await pedido;
+  const [[tipos, agentes, feriados, novedades, cerrados, copias], adj, sol, comp, crono, cupos, ausen] = await pedido;
   S.tipos = tipos; S.T = Object.fromEntries(tipos.map(t => [t.codigo, t]));
   S.agentes = agentes; S.A = Object.fromEntries(agentes.map(a => [a.id, a]));
   S.feriados = new Map(feriados.map(f => [f.fecha, f.nombre]));
@@ -784,6 +786,7 @@ async function cargarDatos(pedido = pedirDatos()) {
   const [r, f, c] = comp.v || [[], [], []];
   S.hayComp = comp.ok; S.reglas = Object.fromEntries(r.map(x => [x.codigo, x])); S.fijas = f; S.comp = c;
   S.aus = ausen.v || [];
+  S.hayCupos = cupos.ok; S.cupos = new Map((cupos.v || []).map(c => [`${c.agente_id}|${c.tipo}|${c.anio}`, c]));
   S.hayCrono = crono.ok; indexarCrono(crono.v || []);
   S.cargadoEl = Date.now();
   _cache = {};
@@ -832,6 +835,19 @@ function totales(anio) {
   }
   return _cache['tot' + anio] = m;
 }
+// Totales propios de cada agente (vacaciones): los carga RRHH por año
+const conCupo = t => !!(S.hayCupos && t?.con_cupo);
+const cupoDe = (ag, tipo, anio) => S.cupos.get(`${ag}|${tipo}|${anio}`)?.dias ?? null;
+const topeDe = (t, ag, anio) => conCupo(t) ? cupoDe(ag, t.codigo, anio) : t.tope_anual != null ? +t.tope_anual : null;
+// total, usados (cargados y aprobados), en trámite y lo que queda; menos = novedad o solicitud que no hay que contar
+function estadoCupo(ag, t, anio, menosNov = null, menosSol = null) {
+  const total = cupoDe(ag, t.codigo, anio), dd = l => l.reduce((s, x) => s + diasContados(x).length, 0);
+  const usados = dd(S.novedades.filter(n => n.agente_id === ag && n.tipo === t.codigo && n.anio === +anio && !n.anulada && n.id !== menosNov));
+  const tramite = dd(S.solicitudes.filter(s => s.agente_id === ag && s.tipo === t.codigo && +s.desde.slice(0, 4) === +anio && solPendiente(s) && s.id !== menosSol));
+  return {total, usados, tramite, queda: total == null ? null : total - usados - tramite};
+}
+// «5 días hábiles» o «5 días corridos», según cómo cuenta el tipo
+const diasTxt = (t, k) => `${fmtN(k)} ${t?.solo_habiles ? (k === 1 ? 'día hábil' : 'días hábiles') : (k === 1 ? 'día corrido' : 'días corridos')}`;
 const usadoTope = (t, p) => p ? (t.unidad === 'horas' ? p.horas : p.dias) : 0;
 // Mapa por día: agente_id -> iso -> [ {n, horasDia} ]
 function porDia(anio) {
@@ -855,7 +871,7 @@ function periodoTxt(n) {
 }
 function cantidadTxt(n) {
   const t = S.T[n.tipo]; const k = diasContados(n).length;
-  const dias = `${k} ${t?.solo_habiles ? (k === 1 ? 'día hábil' : 'días hábiles') : (k === 1 ? 'día' : 'días')}`;
+  const cor = conCupo(t) ? D.rango(n.desde, n.hasta).length : k, dias = diasTxt(t, k) + (cor !== k ? ` (${cor} corridos)` : '');
   if (n.horas != null && t?.efecto !== 'ninguno' && k === 1) return fmtH(n.horas);
   return n.horas != null ? `${dias}, ${fmtH(n.horas)}` : dias;
 }
@@ -938,6 +954,7 @@ const VISTAS = [
   {id: 'solicitudes', t: 'Solicitudes', i: 'bandeja', si: () => esPersonal() && S.haySolicitudes, n: () => pendRRHH().length},
   {id: 'calendario', t: 'Calendario', i: 'cal', si: () => esPersonal() || S.hayCrono},
   {id: 'compensaciones', t: 'Compensaciones', i: 'guardia', si: () => S.hayComp && (esPersonal() || esAprobador() || !!miAgente()), n: () => compAlertas().length},
+  {id: 'vacaciones', t: 'Vacaciones', i: 'sol', si: () => esPersonal() && S.hayCupos},
   {id: 'novedades', t: 'Novedades', i: 'lista', si: esPersonal},
   {grp: 'Control', si: esPersonal},
   {id: 'tablero', t: 'Tablero', i: 'tablero', si: esPersonal},
@@ -964,7 +981,7 @@ function ruta() {
 const ir = (path, params) => { location.hash = '#/' + path + (params ? '?' + new URLSearchParams(params) : ''); };
 
 function aniosDisponibles() {
-  const s = new Set([new Date().getFullYear(), S.anio]);
+  const s = new Set([new Date().getFullYear(), S.anio, ...(S.hayCupos ? [new Date().getFullYear() + 1] : [])]);
   S.novedades.forEach(n => s.add(n.anio)); S.crono.forEach(c => s.add(+c.fecha.slice(0, 4)));
   return [...s].sort((a, b) => b - a);
 }
@@ -1035,6 +1052,7 @@ function pintar() {
     else if (base === 'tablero') html = vistaTablero(params);
     else if (base === 'novedades') html = vistaNovedades(params);
     else if (base === 'saldos') html = vistaSaldos(params);
+    else if (base === 'vacaciones' && S.hayCupos) html = vistaVacaciones(params);
     else if (base === 'anual') html = vistaAnual(params);
     else if (base === 'agentes') html = vistaAgentes(params);
     else if (base === 'admin' && esAdmin()) html = sub === 'feriados' ? null : ADMIN[sub]?.(params);
@@ -1163,7 +1181,7 @@ function montarFormNovedad(root, F, {onCambio, onGuardado} = {}) {
     }
     const h = parseHoras(F.horasTxt);
     $('#fnHorasHint', root).textContent = t?.lleva_horas ? (h != null && !isNaN(h) ? '= ' + hmin(h) + (t.horas_por_dia && !F.horasManual ? ` (sugerido: ${fmtN(t.horas_por_dia)} h por día)` : '') : (t.efecto === 'ajuste' ? 'Puede ser negativo, ej.: -2,5' : '')) : '';
-    $('#fnDiasHint', root).textContent = val.dias != null && t && !(t.lleva_horas && t.efecto !== 'ninguno' && val.dias === 1) ? `${val.dias} ${t.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${t.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos ni feriados)` : ''}` : '';
+    $('#fnDiasHint', root).textContent = val.dias != null && t && !(t.lleva_horas && t.efecto !== 'ninguno' && val.dias === 1) ? `${diasTxt(t, val.dias)}${t.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos ni feriados)` : ''}` : '';
     $('#fnAvisos', root).innerHTML = val.errores.map(x => `<div class="msg err">${x}</div>`).join('') + val.avisos.map(x => `<div class="msg warn">${x}</div>`).join('');
     $('#fnPreview', root).innerHTML = (val.resumen ? `Se va a guardar: ${val.resumen}` : '<span class="muted">Completá agente, tipo y fechas para ver el resumen.</span>')
       + (val.pendientes.length && !val.errores.length ? `<div class="small muted" style="margin-top:4px">${val.pendientes.join(' ')}</div>` : '');
@@ -1244,7 +1262,7 @@ function validarNovedad(F) {
       const choques = S.novedades.filter(n => !n.anulada && n.agente_id === a.id && n.id !== F.editId && S.T[n.tipo]?.efecto === 'ninguno' && n.desde <= F.hasta && n.hasta >= F.desde && diasContados(n).some(d => misDias.has(d)));
       for (const c of choques.slice(0, 3)) avisos.push(`Se superpone con ${esc(S.T[c.tipo]?.nombre || c.tipo)} del ${periodoTxt(c)}.`);
     }
-    if (t.tope_anual != null) {
+    if (t.tope_anual != null && !conCupo(t)) {
       const p = totales(anio).get(a.id)?.por[t.codigo];
       let usado = usadoTope(t, p);
       if (F.editId) { const o = S.novedades.find(n => n.id === F.editId); if (o && !o.anulada && o.tipo === t.codigo && o.anio === anio) usado -= t.unidad === 'horas' ? (o.horas || 0) : diasContados(o).length; }
@@ -1265,10 +1283,19 @@ function validarNovedad(F) {
     const txt = hay.length ? `Días de compensación a favor para esa fecha: <b>${hay.length}</b>${ya ? ` (${ya} ya ${ya === 1 ? 'pedido' : 'pedidos'})` : ''}.` : 'No hay días de compensación a favor para esa fecha.';
     if (falta && exige) errores.push(`<span>${txt}</span>`); else if (falta) avisos.push(`<span>${txt}</span>`); else aFavor = ' ' + txt;
   }
+  if (a && conCupo(t) && dias && !errores.length) {
+    const pide = ruta().path === 'mis/nueva', e = estadoCupo(a.id, t, +F.desde.slice(0, 4), F.editId || null), y = F.desde.slice(0, 4), nom = esc(t.nombre.toLowerCase());
+    const hay = e.total == null ? null : e.total - e.usados - (pide ? e.tramite : 0);
+    const det = `total ${e.total}, ${e.usados} ${e.usados === 1 ? 'usado' : 'usados'}${e.tramite && pide ? `, ${e.tramite} en trámite` : ''}`;
+    const txt = hay == null ? (pide ? `Recursos Humanos todavía no cargó tu total de ${nom} de ${y}. Cuando lo cargue vas a poder pedirlas.` : `Falta cargar el total de ${nom} de ${y} de este agente (pantalla Vacaciones).`)
+      : `No alcanzan los días de ${nom} de ${y}: ${pide ? 'pedís' : 'son'} <b>${dias}</b> y ${hay === 1 ? 'queda' : 'quedan'} <b>${Math.max(0, hay)}</b> (${det}).`;
+    if (hay == null || dias > hay) (pide || ruta().path === 'solicitudes' ? errores : avisos).push(`<span>${txt}</span>`);
+    else aFavor = ` Después ${hay - dias === 1 ? 'queda' : 'quedan'} <b>${diasTxt(t, hay - dias)}</b> de ${e.total}.`;
+  }
   let resumen = '';
   if (a && t && F.desde && F.hasta && F.hasta >= F.desde) {
     resumen = `<b>${esc(t.nombre)}</b> para <b>${esc(titulo(a.apellido_nombre))}</b>, ${F.desde === F.hasta ? 'el ' + D.largo(F.desde) : `del ${D.largo(F.desde, false)} al ${D.largo(F.hasta)}`}`
-      + (dias != null && !(t.lleva_horas && t.efecto !== 'ninguno' && dias === 1) ? ` (${dias} ${t.solo_habiles ? (dias === 1 ? 'día hábil' : 'días hábiles') : (dias === 1 ? 'día' : 'días')})` : '')
+      + (dias != null && !(t.lleva_horas && t.efecto !== 'ninguno' && dias === 1) ? ` (${diasTxt(t, dias)})` : '')
       + (t.lleva_horas && horas != null && !isNaN(horas) ? `, <b>${esc(hmin(horas))}</b>` : '') + '.' + aFavor;
   }
   const ok = !errores.length && !!a && !!t && !!F.desde && !!F.hasta && (!t.lleva_horas || (horas != null && !isNaN(horas)));
@@ -1524,6 +1551,16 @@ function actualizarSol(r) {
 }
 
 /* ---------- Mis solicitudes (empleado) ---------- */
+function cardVacaciones(ag) {
+  const y = +D.hoy().slice(0, 4);
+  return S.tipos.filter(t => t.activo && conCupo(t)).map(t => {
+    const as = [y, y + 1].map(a => ({a, ...estadoCupo(ag, t, a)})).filter(e => e.total != null || e.usados || e.tramite), puede = t.solicitable && as.some(e => e.queda > 0);
+    return `<div class="card mis-g" style="border-left-color:${esc(t.color)}"><h2>Mis ${esc(t.nombre.toLowerCase())}</h2>
+      ${as.length ? `<div class="tbl-wrap"><table class="t"><thead><tr><th>Año</th><th class="num">Total</th><th class="num">Usados</th><th class="num">En trámite</th><th class="num">Quedan</th></tr></thead><tbody>${as.map(e => `<tr><td>${e.a}</td><td class="num">${e.total ?? '—'}</td><td class="num">${e.usados}</td><td class="num">${e.tramite}</td><td class="num"><b>${e.queda == null ? '—' : Math.max(0, e.queda)}</b></td></tr>`).join('')}</tbody></table></div>
+      <div class="mg-pie"><span class="small muted">En ${t.solo_habiles ? 'días hábiles: no se cuentan sábados, domingos ni feriados' : 'días corridos'}.</span>${puede ? `<a class="btn pri" href="#/mis/nueva?tipo=${esc(t.codigo)}">${ICON.solicitud}Elegir los días</a>` : ''}</div>`
+      : '<p class="small muted" style="margin:0">Recursos Humanos todavía no cargó tu total. Cuando lo cargue vas a poder elegir los días acá.</p>'}</div>`;
+  }).join('');
+}
 function vistaMis(params) {
   const ag = miAgente();
   if (!ag || !S.A[ag]) return encabezado('Mis solicitudes') + `<div class="card empty"><b>Tu usuario todavía no está vinculado a tu legajo</b>Pedile a Recursos Humanos que lo vincule. Mientras tanto podés ver los <a href="#/feriados">feriados y días no hábiles</a>.</div>`;
@@ -1532,7 +1569,7 @@ function vistaMis(params) {
   const a = S.A[ag], ap = aprobadoresDe(ag);
   return {
     html: encabezado('Mis solicitudes', 'Pedí artículos, vacaciones, compensaciones o licencias por enfermedad, y seguí en qué paso está cada pedido.',
-      `<a class="btn pri big" href="#/mis/nueva">${ICON.cargar}Nueva solicitud</a><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + cardComp(ag, true) + `
+      `<a class="btn pri big" href="#/mis/nueva">${ICON.cargar}Nueva solicitud</a><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + cardVacaciones(ag) + cardComp(ag, true) + `
       <div class="msg info" style="margin-bottom:16px"><div>${a.area_id ? `Tu área: <b>${esc(areaTxt(a.area_id))}</b>. ` : 'Todavía no tenés un área asignada. '}${ap.length ? circuitoTxt({circuito: 'jefe'}, ag).replace('Primero la aprueba', 'Tus pedidos los aprueba primero').replace(/^La aprueba/, 'Tus pedidos los aprueba') : 'Tus pedidos van directo a Recursos Humanos.'} Las licencias por enfermedad van directo a RRHH, con un aviso a tu coordinador y a tu director.</div></div>
       ${pend.length ? `<h2 style="font-size:17px;margin:0 0 10px">En trámite</h2>${listaSols(pend, s => ({agente: false, acciones: `<button class="btn sm dan" data-cancelar="${s.id}">Cancelar</button>`}))}` : ''}
       <h2 style="font-size:17px;margin:${pend.length ? '24px' : '0'} 0 10px">${pend.length ? 'Anteriores' : 'Tus solicitudes'}</h2>
@@ -1593,7 +1630,7 @@ function vistaNuevaSolicitud(params) {
         }
         const h = parseHoras(F.horasTxt);
         $('#fnHorasHint', root).textContent = tt?.lleva_horas && h != null && !isNaN(h) ? '= ' + hmin(h) + (tt.horas_por_dia && !F.horasManual ? ` (${fmtN(tt.horas_por_dia)} h por día hábil)` : '') : '';
-        $('#fnDiasHint', root).textContent = val.dias != null && tt && !(tt.lleva_horas && tt.efecto !== 'ninguno' && val.dias === 1) ? `${val.dias} ${tt.solo_habiles ? (val.dias === 1 ? 'día hábil' : 'días hábiles') : (val.dias === 1 ? 'día' : 'días')}${tt.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos, feriados ni días no hábiles)` : ''}` : '';
+        $('#fnDiasHint', root).textContent = val.dias != null && tt && !(tt.lleva_horas && tt.efecto !== 'ninguno' && val.dias === 1) ? `${diasTxt(tt, val.dias)}${tt.solo_habiles && val.diasCorridos !== val.dias ? ` (de ${val.diasCorridos} corridos: no cuentan sábados, domingos, feriados ni días no hábiles)` : ''}` : '';
         const avisos = val.avisos.slice();
         if (tt?.efecto === 'resta' && h > 0) { const saldo = totales(+F.desde.slice(0, 4)).get(ag)?.saldo || 0; if (h > saldo + 0.005) avisos.push(`Tu saldo de horas a compensar es ${esc(fmtSaldo(saldo))}: con este pedido quedaría negativo.`); }
         const otra = S.solicitudes.find(s => s.agente_id === ag && solPendiente(s) && s.desde <= F.hasta && s.hasta >= F.desde);
@@ -1831,7 +1868,7 @@ function contextoAgente(F) {
   if (!a) return `<div class="card empty"><b>Elegí un agente</b>Acá vas a ver sus saldos del año y el calendario del mes, con el período nuevo marcado.</div>`;
   const anio = +(F.desde || D.hoy()).slice(0, 4);
   const tot = totales(anio).get(a.id) || {saldo: 0, por: {}};
-  const kp = S.tipos.filter(t => t.activo && (t.tope_anual != null || t.efecto === 'ninguno')).map(t => kpiTipo(t, tot.por[t.codigo])).join('');
+  const kp = S.tipos.filter(t => t.activo && (t.tope_anual != null || t.efecto === 'ninguno')).map(t => kpiTipo(t, tot.por[t.codigo], a.id, anio)).join('');
   const nuevoDias = F.tipo && F.desde && F.hasta && F.hasta >= F.desde && F.hasta.slice(0, 4) === F.desde.slice(0, 4) ? new Set(diasContados({tipo: F.tipo, desde: F.desde, hasta: F.hasta})) : new Set();
   const ym = (F.desde || D.hoy()).slice(0, 7);
   const meses = [ym]; if (F.hasta && F.hasta.slice(0, 7) !== ym && F.hasta.slice(0, 4) === ym.slice(0, 4)) meses.push(F.hasta.slice(0, 7));
@@ -1844,12 +1881,12 @@ function contextoAgente(F) {
     <p class="small muted" style="margin:8px 0 0">El borde punteado marca los días de la carga nueva.</p>
   </div>`;
 }
-function kpiTipo(t, p) {
-  const v = usadoTope(t, p), u = t.unidad === 'horas' ? ' h' : (v === 1 ? ' día' : ' días');
-  const tope = t.tope_anual != null ? +t.tope_anual : null;
+function kpiTipo(t, p, ag, anio) {
+  const v = usadoTope(t, p), u = t.unidad === 'horas' ? ' h' : ' ' + diasTxt(t, v).replace(/^\S+ /, '');
+  const tope = topeDe(t, ag, anio), tr = conCupo(t) ? estadoCupo(ag, t, anio).tramite : 0;
   return `<div class="kpi" style="--c:${esc(t.color)}"><div class="l">${esc(t.nombre)}</div>
     <div class="n">${fmtN(v)}<span style="font-size:14px;font-weight:500">${u}</span></div>
-    ${tope != null ? `<div class="s">de ${fmtN(tope)}${t.unidad === 'horas' ? ' h' : ''}, quedan ${fmtN(Math.max(0, tope - v))}</div><div class="bar ${v > tope ? 'over' : ''}"><div style="width:${Math.min(100, tope ? v / tope * 100 : 0)}%"></div></div>` : `<div class="s">${p?.cant || 0} ${p?.cant === 1 ? 'carga' : 'cargas'}</div>`}</div>`;
+    ${tope != null ? `<div class="s">de ${fmtN(tope)}${t.unidad === 'horas' ? ' h' : ''}, quedan ${fmtN(Math.max(0, tope - v - tr))}${tr ? ` (${tr} en trámite)` : ''}</div><div class="bar ${v > tope ? 'over' : ''}"><div style="width:${Math.min(100, tope ? v / tope * 100 : 0)}%"></div></div>` : `<div class="s">${conCupo(t) ? 'Sin total cargado' : `${p?.cant || 0} ${p?.cant === 1 ? 'carga' : 'cargas'}`}</div>`}</div>`;
 }
 function mesMini(agId, y, m, marcados = new Set(), tipoNuevo = null) {
   const pd = porDia(y).get(agId) || new Map();
@@ -2389,7 +2426,7 @@ ADMIN.reglas = () => {
     html: encabezado('Reglas y criterios', `Los criterios con los que la app calcula las compensaciones, las horas y los topes. Cada cambio queda en el registro.${ult ? ` Último cambio: ${esc(D.stamp(ult.modificado_el))}, ${esc(nomCorto(ult.modificado_por))}.` : ''}`) + `
       <div class="reglas">${REGLAS.filter(g => g.r.some(x => V[x[0]] !== undefined)).map(g => `<section class="card"><h2 style="margin-bottom:2px">${esc(g.t)}</h2><p class="small muted" style="margin:0 0 10px">${esc(g.d)}</p>${g.fijas ? fijas() : ''}${g.r.map(campo).join('')}</section>`).join('')}
         <section class="card"><h2 style="margin-bottom:2px">Topes por año</h2><p class="small muted" style="margin:0 0 10px">Se cuentan por año calendario: el 1 de enero arrancan de cero.</p>
-          <div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Tipo</th><th class="num">Tope anual</th><th>Lo piden los empleados</th><th data-label=""></th></tr></thead><tbody>${S.tipos.filter(t => t.activo && t.efecto === 'ninguno').map(t => `<tr><td>${pill(t.codigo)}</td><td class="num">${t.tope_anual != null ? fmtN(t.tope_anual) + (t.unidad === 'horas' ? ' h' : ' días') : '<span class="muted">sin tope</span>'}</td><td>${t.solicitable ? 'Sí' + (t.circuito === 'rrhh' ? ', directo a RRHH' : '') : 'No'}</td><td class="acc"><button class="btn sm" data-tipo="${esc(t.codigo)}">Editar</button></td></tr>`).join('')}</tbody></table></div></section>
+          <div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Tipo</th><th class="num">Tope anual</th><th>Lo piden los empleados</th><th data-label=""></th></tr></thead><tbody>${S.tipos.filter(t => t.activo && t.efecto === 'ninguno').map(t => `<tr><td>${pill(t.codigo)}</td><td class="num">${conCupo(t) ? '<a href="#/vacaciones">por agente</a>' : t.tope_anual != null ? fmtN(t.tope_anual) + (t.unidad === 'horas' ? ' h' : ' días') : '<span class="muted">sin tope</span>'}</td><td>${t.solicitable ? 'Sí' + (t.circuito === 'rrhh' ? ', directo a RRHH' : '') : 'No'}</td><td class="acc"><button class="btn sm" data-tipo="${esc(t.codigo)}">Editar</button></td></tr>`).join('')}</tbody></table></div></section>
         <div class="guardar-barra hide" id="rBarra"><span></span><button class="btn" id="rNo">Descartar</button><button class="btn pri" id="rSi">Guardar cambios</button></div></div>`,
     mount(root) {
       const cambios = () => Object.keys(N).filter(k => N[k] !== V[k]);
@@ -2681,6 +2718,59 @@ function filasSaldos(anio) {
     return {a, saldo: r.saldo, por: r.por, vals: Object.fromEntries(conTope.map(t => [t.codigo, usadoTope(t, r.por[t.codigo])]))};
   });
 }
+function vistaVacaciones(params) {
+  const anio = +S.anio, tipos = S.tipos.filter(conCupo), t = tipos.find(x => x.codigo === params.get('tipo')) || tipos[0];
+  if (!t) return encabezado('Vacaciones') + '<div class="card empty"><b>Ningún tipo lleva total por agente</b>Se activa en Administración, Tipos de novedad.</div>';
+  const edita = puedeCargar() && !anioCerrado(anio), N = new Map();   // N: cambios sin guardar
+  const filas = S.agentes.filter(a => a.activo || cupoDe(a.id, t.codigo, anio) != null).map(a => ({a, ...estadoCupo(a.id, t, anio)})).sort((x, y) => x.a.apellido_nombre.localeCompare(y.a.apellido_nombre));
+  const val = f => N.has(f.a.id) ? N.get(f.a.id) : f.total;
+  const hayFe = [...S.feriados.keys()].some(d => d.startsWith(anio + '-'));
+  return {
+    html: encabezado(`${esc(t.nombre)} ${anio}`, `Cargá el total de días de cada agente. Cada uno elige después sus fechas y no puede pedir más de lo que le queda. Se cuenta en ${t.solo_habiles ? 'días hábiles, sin sábados, domingos ni feriados' : 'días corridos'}.${anioCerrado(anio) ? ' Año cerrado.' : ''}`, `<button class="btn" id="vXls">${ICON.descarga}Descargar Excel</button>`) + `
+      ${t.solo_habiles && !hayFe ? `<div class="msg warn" style="margin-bottom:14px"><div>No hay feriados cargados en ${anio}: se van a contar como hábiles. <a href="#/feriados">Cargar los feriados</a></div></div>` : ''}
+      <div class="fbar"><div class="fcampos"><div class="busca"><label class="f" for="vTxt">Persona</label><input type="search" id="vTxt" placeholder="Apellido, nombre o código" value="${esc(params.get('q') || '')}"></div>${selArea('vArea', params.get('area') || '')}
+        ${tipos.length > 1 ? `<div><label class="f" for="vTipo">Tipo</label><select id="vTipo">${tipos.map(x => `<option value="${esc(x.codigo)}" ${x === t ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></div>` : ''}
+        <div><label class="f" for="vVer">Mostrar</label><select id="vVer">${[['', 'Todos los agentes'], ['sin', 'Sin total cargado'], ['queda', 'Con días por tomar'], ['mas', 'Usaron más que el total']].map(([v, x]) => `<option value="${v}" ${params.get('ver') === v ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>${fpie()}</div>
+      ${edita ? `<div class="card" style="margin-bottom:14px;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="vTodos">Poner</label><input type="number" id="vTodos" min="0" max="366" step="1" style="width:84px" inputmode="numeric"><span>días a los que no tienen total, de los que ves en la lista</span><button class="btn" id="vPoner">Completar</button></div>` : ''}
+      <div class="tbl-wrap"><table class="t resp" id="tV"><thead><tr><th data-label="">Agente</th><th class="num">Total</th><th class="num">Usados</th><th class="num">En trámite</th><th class="num">Quedan</th></tr></thead><tbody></tbody></table></div>
+      <div class="guardar-barra hide" id="vBarra"><span></span><button class="btn" id="vNo">Descartar</button><button class="btn pri" id="vSi">Guardar</button></div>`,
+    mount(root) {
+      const visibles = () => { const qv = norm($('#vTxt', root).value), ar = $('#vArea', root)?.value || '', vr = $('#vVer', root).value;
+        return filas.filter(f => (!qv || norm(f.a.apellido_nombre + ' ' + f.a.cod).includes(qv)) && enArea(f.a.id, ar) && ({sin: () => f.total == null, queda: () => f.queda > 0, mas: () => f.total != null && f.usados > f.total}[vr] || (() => true))()); };
+      const quedaH = f => { const v = val(f), k = v == null ? null : v - f.usados - f.tramite; return k == null ? '<span class="muted">—</span>' : k < 0 ? `<b style="color:var(--danger)">${String(k).replace('-', '−')}</b>` : `<b>${k}</b>`; };
+      const barra = () => { $('#vBarra', root).classList.toggle('hide', !N.size); $('#vBarra span', root).textContent = N.size === 1 ? '1 total sin guardar.' : `${N.size} totales sin guardar.`; };
+      const poner = (f, v) => { if (v === f.total) N.delete(f.a.id); else N.set(f.a.id, v); };
+      const dibujar = () => {
+        const l = visibles(), qv = $('#vTxt', root).value.trim(), ar = $('#vArea', root)?.value || '', vr = $('#vVer', root).value;
+        pintarPie(root, deTantos(l.length, filas.length, 'agente', 'agentes') + '.', qv || ar || vr); urlFiltros('vacaciones', {tipo: tipos.length > 1 ? t.codigo : '', q: qv, area: ar, ver: vr});
+        $('#tV tbody', root).innerHTML = l.map(f => `<tr data-ag="${f.a.id}"><td class="cab"><a href="#/agente/${f.a.id}">${esc(titulo(f.a.apellido_nombre))}</a>${f.a.activo ? '' : ' <span class="small muted">(inactivo)</span>'}</td>
+          <td class="num">${edita ? `<input type="number" min="0" max="366" step="1" inputmode="numeric" data-tot style="width:84px;text-align:right" value="${val(f) ?? ''}" placeholder="—" aria-label="Total de ${esc(titulo(f.a.apellido_nombre))}">` : f.total ?? '<span class="muted">—</span>'}</td>
+          <td class="num">${f.usados || '<span class="muted">0</span>'}</td><td class="num">${f.tramite || '<span class="muted">0</span>'}</td><td class="num" data-q>${quedaH(f)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Nadie coincide con estos filtros.</td></tr>';
+        barra();
+      };
+      $('#tV tbody', root).oninput = e => { if (!('tot' in e.target.dataset)) return; const tr = e.target.closest('tr'), f = filas.find(x => x.a.id === +tr.dataset.ag); poner(f, e.target.value === '' ? null : +e.target.value); $('[data-q]', tr).innerHTML = quedaH(f); barra(); };
+      $('#vTxt', root).oninput = dibujar; $('#vVer', root).onchange = dibujar; const ar = $('#vArea', root); if (ar) ar.onchange = dibujar;
+      if ($('#vTipo', root)) $('#vTipo', root).onchange = e => ir('vacaciones', {tipo: e.target.value});
+      $('[data-limpiar]', root).onclick = () => { $('#vTxt', root).value = ''; $('#vVer', root).value = ''; if (ar) ar.value = ''; dibujar(); };
+      const malo = v => v != null && (!Number.isInteger(v) || v < 0 || v > 366);
+      if (edita) $('#vPoner', root).onclick = () => { const x = $('#vTodos', root), v = x.value === '' ? null : +x.value; if (v == null || malo(v)) { x.focus(); return toast('Escribí una cantidad de días entre 0 y 366, sin decimales.', {err: true}); }
+        const l = visibles().filter(f => val(f) == null); l.forEach(f => poner(f, v)); dibujar(); if (!l.length) toast('Todos los de la lista ya tienen total.'); };
+      $('#vNo', root).onclick = () => { N.clear(); dibujar(); };
+      $('#vSi', root).onclick = async e => {
+        const btn = e.currentTarget, mal = filas.find(f => malo(val(f))); if (mal) return toast(`Revisá el total de ${agNombre(mal.a.id)}: tiene que ser un número entero entre 0 y 366.`, {err: true});
+        const corto = filas.filter(f => N.has(f.a.id) && val(f) != null && val(f) < f.usados + f.tramite);
+        if (corto.length && !(await confirmar('¿Guardar igual?', `El total queda por debajo de lo ya usado o pedido en: ${corto.slice(0, 8).map(f => esc(agNombre(f.a.id))).join('; ')}${corto.length > 8 ? ` y ${corto.length - 8} más` : ''}.`, {si: 'Guardar igual'}))) return;
+        await conBoton(btn, async () => {
+          const r = await q(S.sb.from('cupos').upsert([...N].map(([ag, dias]) => ({agente_id: ag, tipo: t.codigo, anio, dias})), {onConflict: 'agente_id,tipo,anio'}).select());
+          if (r.length !== N.size) throw new Error('No se pudo guardar: sin permiso.');
+          r.forEach(c => S.cupos.set(`${c.agente_id}|${c.tipo}|${c.anio}`, c)); toast(r.length === 1 ? 'Total guardado' : `${r.length} totales guardados`); pintar();
+        });
+      };
+      $('#vXls', root).onclick = () => descargarXLSX(`${t.nombre} ${anio}.xlsx`, [[t.nombre, visibles().map(f => ({CodAgente: f.a.cod, Agente: f.a.apellido_nombre, 'Área': f.a.area_id ? areaTxt(f.a.area_id) : '', Total: f.total ?? '', Usados: f.usados, 'En trámite': f.tramite, Quedan: f.queda ?? ''}))]]);
+      dibujar();
+    }
+  };
+}
 function vistaSaldos(params) {
   const anio = +S.anio;
   const conTope = S.tipos.filter(t => (t.tope_anual != null || t.efecto === 'ninguno') && t.codigo !== 'CG');
@@ -2688,7 +2778,7 @@ function vistaSaldos(params) {
   const filas = filasSaldos(anio);
   filas.forEach(f => { const c = compDe(f.a.id); f.vals._cg = c.filter(compFavor).length; f.al = c.filter(x => x.alerta).length; });
   const totalSaldo = filas.reduce((s, f) => s + f.saldo, 0);
-  const excedidos = filas.filter(f => conTope.some(t => t.tope_anual != null && f.vals[t.codigo] > +t.tope_anual)).length;
+  const excedidos = filas.filter(f => conTope.some(t => topeDe(t, f.a.id, anio) != null && f.vals[t.codigo] > topeDe(t, f.a.id, anio))).length;
   return {
     html: encabezado(`Saldos y topes ${anio}`, `El saldo de horas a compensar es horas positivas menos compensadas, más ajustes. Los topes arrancan de cero cada 1 de enero.${anioCerrado(anio) ? ' Año cerrado.' : ''}`,
       `<button class="btn" id="expS">${ICON.descarga}Descargar Excel</button>`) + `
@@ -2711,16 +2801,16 @@ function vistaSaldos(params) {
       const dibujar = () => {
         const qv = norm($('#sTxt', root).value);
         const ar = $('#sArea', root)?.value || '', vr = $('#sVer', root).value;
-        const cerca = (x, k) => conTope.some(t => t.tope_anual != null && +t.tope_anual > 0 && x.vals[t.codigo] >= k * +t.tope_anual);
+        const cerca = (x, k) => conTope.some(t => topeDe(t, x.a.id, anio) > 0 && x.vals[t.codigo] >= k * topeDe(t, x.a.id, anio));
         const f = filas.filter(x => (!qv || norm(x.a.apellido_nombre + ' ' + x.a.cod).includes(qv)) && enArea(x.a.id, ar)
-          && ({mov: () => Object.keys(x.por).length, pos: () => x.saldo > 0.005, neg: () => x.saldo < -0.005, cerca: () => cerca(x, 0.8), sup: () => conTope.some(t => t.tope_anual != null && x.vals[t.codigo] > +t.tope_anual), cg: () => x.vals._cg, al: () => x.al}[vr] || (() => true))());
+          && ({mov: () => Object.keys(x.por).length, pos: () => x.saldo > 0.005, neg: () => x.saldo < -0.005, cerca: () => cerca(x, 0.8), sup: () => conTope.some(t => topeDe(t, x.a.id, anio) != null && x.vals[t.codigo] > topeDe(t, x.a.id, anio)), cg: () => x.vals._cg, al: () => x.al}[vr] || (() => true))());
         pintarPie(root, deTantos(f.length, filas.length, 'agente', 'agentes') + '.', qv || ar || vr);
         urlFiltros('saldos', {q: $('#sTxt', root).value.trim(), area: ar, ver: vr});
         f.sort((x, y) => dir * (orden === 'nombre' ? x.a.apellido_nombre.localeCompare(y.a.apellido_nombre) : orden === 'saldo' ? x.saldo - y.saldo : x.vals[orden] - y.vals[orden]));
         body.innerHTML = f.map(x => `<tr><td class="cab"><a href="#/agente/${x.a.id}">${esc(titulo(x.a.apellido_nombre))}</a>${x.a.activo ? '' : ' <span class="small muted">(inactivo)</span>'}</td>
           <td class="num ${saldoCls(x.saldo)}">${fmtSaldo(x.saldo)}</td>
-          ${conTope.map(t => { const v = x.vals[t.codigo], tope = t.tope_anual != null ? +t.tope_anual : null, over = tope != null && v > tope;
-            return `<td class="num ${v ? '' : 'vacio'}" style="--c:${esc(t.color)};min-width:110px">${v ? fmtN(v) + (t.unidad === 'horas' ? ' h' : ' d') : '<span class="muted">0</span>'}${tope != null && v ? `<div class="bar ${over ? 'over' : ''}"><div style="width:${Math.min(100, v / tope * 100)}%"></div></div>` : ''}${over ? '<div class="small" style="color:var(--danger)">superado</div>' : ''}</td>`; }).join('')}${S.hayComp ? `<td class="num ${x.vals._cg || x.al ? '' : 'vacio'}">${x.vals._cg ? x.vals._cg + ' d' : '<span class="muted">0</span>'}${x.al ? `<div class="small"><a href="#/compensaciones?ver=alerta&q=${encodeURIComponent(x.a.apellido_nombre)}" style="color:var(--danger)">${x.al} a resolver</a></div>` : ''}</td>` : ''}</tr>`).join('')
+          ${conTope.map(t => { const v = x.vals[t.codigo], tope = topeDe(t, x.a.id, anio), over = tope != null && v > tope;
+            return `<td class="num ${v ? '' : 'vacio'}" style="--c:${esc(t.color)};min-width:110px">${v ? fmtN(v) + (t.unidad === 'horas' ? ' h' : ' d') : '<span class="muted">0</span>'}${tope != null && v ? `<div class="bar ${over ? 'over' : ''}"><div style="width:${Math.min(100, v / tope * 100)}%"></div></div>` : ''}${conCupo(t) && tope != null ? `<div class="small muted">de ${tope}</div>` : ''}${over ? '<div class="small" style="color:var(--danger)">superado</div>' : ''}</td>`; }).join('')}${S.hayComp ? `<td class="num ${x.vals._cg || x.al ? '' : 'vacio'}">${x.vals._cg ? x.vals._cg + ' d' : '<span class="muted">0</span>'}${x.al ? `<div class="small"><a href="#/compensaciones?ver=alerta&q=${encodeURIComponent(x.a.apellido_nombre)}" style="color:var(--danger)">${x.al} a resolver</a></div>` : ''}</td>` : ''}</tr>`).join('')
           || `<tr><td colspan="9" class="empty">Sin agentes.</td></tr>`;
         $$('th.sort', root).forEach(th => th.setAttribute('aria-sort', th.dataset.o === orden ? (dir > 0 ? 'ascending' : 'descending') : 'none'));
       };
@@ -2729,7 +2819,7 @@ function vistaSaldos(params) {
       $('[data-limpiar]', root).onclick = () => { $('#sTxt', root).value = ''; $('#sVer', root).value = ''; if (sAr) sAr.value = ''; dibujar(); };
       $('#sOrd', root).onchange = e => { orden = e.target.value; dir = orden === 'nombre' ? 1 : -1; dibujar(); };
       $('#expS', root).onclick = () => descargarXLSX(`Saldos ${anio}.xlsx`, [['Saldos', filas.map(x => ({CodAgente: x.a.cod, Agente: x.a.apellido_nombre, Legajo: x.a.legajo || '',
-        'Saldo de horas a compensar': +x.saldo.toFixed(2), ...Object.fromEntries(conTope.flatMap(t => [[`${t.codigo} usado (${t.unidad === 'horas' ? 'h' : 'días'})`, +(+x.vals[t.codigo]).toFixed(2)], ...(t.tope_anual != null ? [[`${t.codigo} tope`, +t.tope_anual]] : [])]))}))]]);
+        'Saldo de horas a compensar': +x.saldo.toFixed(2), ...Object.fromEntries(conTope.flatMap(t => [[`${t.codigo} usado (${t.unidad === 'horas' ? 'h' : 'días'})`, +(+x.vals[t.codigo]).toFixed(2)], ...(conCupo(t) ? [[`${t.codigo} total`, topeDe(t, x.a.id, anio) ?? '']] : t.tope_anual != null ? [[`${t.codigo} tope`, +t.tope_anual]] : [])]))}))]]);
       dibujar();
     }
   };
@@ -2805,7 +2895,7 @@ function vistaFicha(id) {
       `<button class="btn" id="expF">${ICON.descarga}Descargar Excel</button>`) + `
       <div class="kpis" style="margin-bottom:22px">
         <div class="kpi"><div class="l">Saldo de horas a compensar</div><div class="n ${saldoCls(tot.saldo)}">${fmtSaldo(tot.saldo)}</div><div class="s">${esc(hmin(tot.saldo))}</div></div>
-        ${S.tipos.filter(t => t.activo || tot.por[t.codigo]).map(t => kpiTipo(t, tot.por[t.codigo])).join('')}
+        ${S.tipos.filter(t => t.activo || tot.por[t.codigo]).map(t => kpiTipo(t, tot.por[t.codigo], id, anio)).join('')}
       </div>
       ${cardComp(id, id === miAgente())}
       <div class="year" style="margin-bottom:24px">${Array.from({length: 12}, (_, i) => mesMini(id, anio, i + 1)).join('')}</div>
@@ -3247,6 +3337,7 @@ function tipoImp(v) {
   const u = s.toUpperCase();
   if (S.T[u]) return u;
   if (u === '43' || u === 'ART 43' || u === 'ART. 43') return 'A43';
+  if (/^horas (compensadas|a compensar)$/.test(norm(s)) && S.T.HC) return 'HC';
   const n = norm(s); const t = S.tipos.find(t => norm(t.nombre) === n); return t?.codigo || null;
 }
 const nombreImp = s => norm(s).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ');   // sin importar comas ni orden
@@ -3346,6 +3437,7 @@ async function descargarCopiaCompleta(origen = 'manual') {
     ...(S.hayComp ? [['Compensaciones', S.comp.map(c => ({ID: c.id, CodAgente: S.A[c.agente_id]?.cod, Agente: agNombre(c.agente_id), Clase: c.clase, Guardia: D.fmt(c.guardia_fecha), Vence: D.fmt(c.vence), Fecha: D.fmt(c.fecha || c.fecha_prevista), Estado: c.estado, 'Decisión': c.decision || '', 'Resolución': c.resolucion || '', 'Resuelto por': c.resuelto_por || '', Novedad: c.novedad_id || ''}))],
       ['Reglas', Object.values(S.reglas).map(r => ({Regla: r.codigo, Valor: String(r.valor), 'Modificada por': r.modificado_por || '', 'Modificada el': D.stamp(r.modificado_el)}))],
       ['Guardias fijas', S.fijas.map(f => ({CodAgente: S.A[f.agente_id]?.cod, Agente: agNombre(f.agente_id), Trabaja: DIAS_SEM[f.dia_guardia], 'Se devuelve': lista(f.dias_devuelve.map(d => DIAS_SEM[d])), Activo: f.activo ? 'Sí' : 'No'}))]] : []),
+    ...(S.hayCupos ? [['Vacaciones', [...S.cupos.values()].filter(c => c.dias != null).map(c => { const e = estadoCupo(c.agente_id, S.T[c.tipo], c.anio); return {CodAgente: S.A[c.agente_id]?.cod, Agente: agNombre(c.agente_id), Tipo: c.tipo, Año: c.anio, Total: c.dias, Usados: e.usados, 'En trámite': e.tramite, Quedan: e.queda}; })]] : []),
     ['Agentes', S.agentes.map(a => ({CodAgente: a.cod, 'Apellido y nombre': a.apellido_nombre, Legajo: a.legajo || '', Activo: a.activo ? 'Sí' : 'No', Email: a.email || '', 'Área': a.area_id ? areaTxt(a.area_id) : ''}))],
     ...anios.map(y => [`Saldos ${y}`, filasSaldos(y).map(x => ({CodAgente: x.a.cod, Agente: x.a.apellido_nombre, 'Saldo de horas': +x.saldo.toFixed(2), ...Object.fromEntries(Object.entries(x.vals).map(([k, v]) => [k, +(+v).toFixed(2)]))}))]),
     ['Tipos', S.tipos.map(t => ({...t}))],
@@ -3402,7 +3494,7 @@ ADMIN.tipos = () => ({
   html: encabezado('Tipos de novedad', 'Qué se puede cargar, con qué color, en qué unidad y con qué tope anual. El código no se cambia una vez usado.', `<button class="btn pri" id="tNew">${ICON.cargar}Agregar tipo</button>`) + `
     <div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Tipo</th><th>Unidad</th><th>Banco de horas</th><th class="num">Tope anual</th><th>Cuenta</th><th class="num">Horas por día</th><th>Certificados</th>${S.haySolicitudes ? '<th>Lo piden los empleados</th>' : ''}<th>Estado</th><th data-label=""></th></tr></thead><tbody>
     ${S.tipos.map(t => `<tr><td>${pill(t.codigo)}</td><td>${t.unidad}</td><td>${{ninguno: '—', suma: 'Suma al saldo', resta: 'Resta del saldo', ajuste: 'Ajusta (±)'}[t.efecto]}</td>
-      <td class="num">${t.tope_anual != null ? fmtN(t.tope_anual) + (t.unidad === 'horas' ? ' h' : ' días') : '—'}</td><td>${t.solo_habiles ? 'Días hábiles' : 'Días corridos'}</td>
+      <td class="num">${conCupo(t) ? 'por agente' : t.tope_anual != null ? fmtN(t.tope_anual) + (t.unidad === 'horas' ? ' h' : ' días') : '—'}</td><td>${t.solo_habiles ? 'Días hábiles' : 'Días corridos'}</td>
       <td class="num">${t.horas_por_dia != null ? fmtN(t.horas_por_dia) : '—'}</td><td>${t.admite_adjuntos ? 'Sí' : '—'}</td>${S.haySolicitudes ? `<td>${t.solicitable ? (t.circuito === 'rrhh' ? 'Sí, directo a RRHH (con aviso)' : 'Sí, coordinador → director → RRHH') : '—'}</td>` : ''}<td>${t.activo ? 'Activo' : '<span class="muted">Inactivo</span>'}</td>
       <td class="acc"><button class="btn sm" data-tt="${esc(t.codigo)}">Editar</button></td></tr>`).join('')}</tbody></table></div>
     <p class="small muted">«Horas por día» sugiere las horas al cargar (por ejemplo, 6 horas por día hábil = una jornada).</p>`,
@@ -3428,6 +3520,7 @@ function editarTipo(cod) {
     <label class="chk" style="margin-right:20px"><input type="checkbox" id="tl" ${t.lleva_horas ? 'checked' : ''} ${usado ? 'disabled' : ''}>Lleva horas</label>
     <label class="chk" style="margin-right:20px"><input type="checkbox" id="ts" ${t.solo_habiles ? 'checked' : ''}>Cuenta solo días hábiles</label>
     <label class="chk" style="margin-right:20px"><input type="checkbox" id="ta" ${t.activo ? 'checked' : ''}>Activo</label>
+    ${S.hayCupos ? `<label class="chk" style="margin-right:20px"><input type="checkbox" id="tcup" ${t.con_cupo ? 'checked' : ''}>Cada agente tiene su propio total de días</label>` : ''}
     ${S.hayAdjuntos ? `<label class="chk"><input type="checkbox" id="tadj" ${t.admite_adjuntos ? 'checked' : ''}>Permite adjuntar certificados</label>` : ''}
     ${S.haySolicitudes ? `<div class="row" style="margin-top:14px;align-items:flex-end"><label class="chk" style="flex:0 0 auto;padding-bottom:8px"><input type="checkbox" id="tsol" ${t.solicitable ? 'checked' : ''}>Los empleados lo pueden pedir</label>
       <div><label class="f" for="tcir">Quién lo aprueba</label><select id="tcir"><option value="jefe" ${t.circuito !== 'rrhh' ? 'selected' : ''}>Coordinador, director y después RRHH</option><option value="rrhh" ${t.circuito === 'rrhh' ? 'selected' : ''}>Directo a RRHH, con aviso al coordinador y al director</option></select></div></div>` : ''}
@@ -3436,6 +3529,7 @@ function editarTipo(cod) {
   $('#tOk', d).onclick = e => conBoton(e.currentTarget, async () => {
     const num = id => { const v = $(id, d).value; return v === '' ? null : +v; };
     const fila = {nombre: $('#tn', d).value.trim(), color: $('#tco', d).value, tope_anual: num('#tt'), horas_por_dia: num('#th'), orden: num('#to') ?? 99, solo_habiles: $('#ts', d).checked, activo: $('#ta', d).checked};
+    if ($('#tcup', d)) { fila.con_cupo = $('#tcup', d).checked; if (fila.con_cupo && (cod && usado ? t.unidad : $('#tu', d).value) !== 'dias') throw new Error('El total por agente es solo para tipos en días.'); }
     if ($('#tadj', d)) fila.admite_adjuntos = $('#tadj', d).checked;
     if ($('#tsol', d)) { fila.solicitable = $('#tsol', d).checked; fila.circuito = $('#tcir', d).value; }
     if (!usado) Object.assign(fila, {unidad: $('#tu', d).value, efecto: $('#te', d).value, lleva_horas: $('#tl', d).checked});
@@ -3691,7 +3785,7 @@ function asignarAgentes(areaId) {
 }
 
 /* ---------- Registro ---------- */
-const CAMPOS = {valor: 'Valor', dia_guardia: 'Trabaja los', dias_devuelve: 'Se le devuelve', decision: 'Decisión', resolucion: 'Resolución', estado: 'Estado', etapa: 'Etapa', dir_comentario: 'Comentario del director', dir_por_email: 'Director', jefe_por_email: 'Coordinador', motivo_rechazo: 'Motivo del rechazo', jefe_comentario: 'Comentario del jefe', rrhh_comentario: 'Comentario de RRHH', area_id: 'Área', email: 'Email', cargo: 'Cargo', padre_id: 'Depende de', solicitable: 'Lo piden los empleados', circuito: 'Circuito', clase: 'Clase de día', anulado: 'Anulado', novedad_id: 'Novedad', admite_adjuntos: 'Permite certificados', agente_id: 'Agente', tipo: 'Tipo', desde: 'Desde', hasta: 'Hasta', horas: 'Horas', observacion: 'Observación', anulada: 'Anulada', motivo_anulacion: 'Motivo', rol: 'Rol', activo: 'Activo', apellido_nombre: 'Nombre', cod: 'Código', legajo: 'Legajo', nombre: 'Nombre', tope_anual: 'Tope', color: 'Color', fecha: 'Fecha'};
+const CAMPOS = {dias: 'Total de días', con_cupo: 'Total por agente', solo_habiles: 'Solo días hábiles', valor: 'Valor', dia_guardia: 'Trabaja los', dias_devuelve: 'Se le devuelve', decision: 'Decisión', resolucion: 'Resolución', estado: 'Estado', etapa: 'Etapa', dir_comentario: 'Comentario del director', dir_por_email: 'Director', jefe_por_email: 'Coordinador', motivo_rechazo: 'Motivo del rechazo', jefe_comentario: 'Comentario del jefe', rrhh_comentario: 'Comentario de RRHH', area_id: 'Área', email: 'Email', cargo: 'Cargo', padre_id: 'Depende de', solicitable: 'Lo piden los empleados', circuito: 'Circuito', clase: 'Clase de día', anulado: 'Anulado', novedad_id: 'Novedad', admite_adjuntos: 'Permite certificados', agente_id: 'Agente', tipo: 'Tipo', desde: 'Desde', hasta: 'Hasta', horas: 'Horas', observacion: 'Observación', anulada: 'Anulada', motivo_anulacion: 'Motivo', rol: 'Rol', activo: 'Activo', apellido_nombre: 'Nombre', cod: 'Código', legajo: 'Legajo', nombre: 'Nombre', tope_anual: 'Tope', color: 'Color', fecha: 'Fecha'};
 function valCampo(k, v) {
   if (v == null || v === '') return '(vacío)';
   if (k === 'dia_guardia') return DIAS_SEM[v];
@@ -3707,6 +3801,7 @@ function valCampo(k, v) {
 function diffHTML(r) {
   const c = r.cambios || {};
   if (r.tabla === 'reglas') { const n = REGLAS.flatMap(g => g.r).find(x => x[0] === r.fila_id), t = v => n?.[3] === 'date' ? D.fmt(v) : n?.[3] === 'sel' ? (n[4].find(o => o[0] === v)?.[1] || v) : valCampo('', v); return `<div>${esc(n?.[1] || r.fila_id)}: <s>${esc(t(c.valor?.[0]))}</s> a <ins>${esc(t(c.valor?.[1]))}</ins></div>`; }
+  if (r.tabla === 'cupos') { const k = [...S.cupos.values()].find(x => x.id === +r.fila_id) || c, [a, b] = Array.isArray(c.dias) ? c.dias : [null, c.dias]; return `<div>Total de ${esc((S.T[k.tipo]?.nombre || '').toLowerCase())} ${esc(k.anio)} de ${esc(agNombre(k.agente_id))}: ${a != null ? `<s>${esc(a)}</s> a ` : ''}<ins>${b ?? 'sin total'}</ins></div>`; }
   if (r.tabla === 'compensaciones') { const k = S.comp.find(x => x.id === +r.fila_id); if (k) return `<div>${k.clase === 'fijo' ? 'Día fijo' : 'Día móvil'} de ${esc(agNombre(k.agente_id))}, guardia del ${esc(D.fmt(k.guardia_fecha))}${k.resolucion ? `: ${k.decision === 'pierde' ? 'se pierde' : 'se mantiene'}. ${esc(k.resolucion)}` : c.anulado ? (c.anulado[1] ? ': se anuló' : ': se recuperó') : ''}</div>`; }
   if (r.accion === 'edición' || r.accion === 'anulación' || r.accion === 'restauración') {
     return Object.entries(c).filter(([k]) => CAMPOS[k] || !['modificado_el', 'modificado_por_email'].includes(k)).map(([k, [a, b]]) => `<div>${esc(CAMPOS[k] || k)}: <s>${esc(valCampo(k, a))}</s> a <ins>${esc(valCampo(k, b))}</ins></div>`).join('');
@@ -3719,7 +3814,7 @@ function diffHTML(r) {
 ADMIN.registro = () => ({
   html: encabezado('Registro de cambios', 'Todo lo que se cargó, editó, anuló o restauró, con quién lo hizo y cuándo. Nadie puede modificar ni borrar este registro, tampoco el administrador.') + `
     <div class="row" style="margin-bottom:12px"><div style="flex:0 1 320px"><input type="search" id="rTxt" placeholder="Filtrar por usuario, acción, agente…"></div>
-      <div style="flex:0 0 auto"><select id="rTab" style="width:auto"><option value="">Todas las tablas</option><option value="novedades">Novedades</option><option value="agentes">Agentes</option><option value="operadores">Operadores</option><option value="tipos">Tipos</option><option value="feriados">Feriados</option><option value="adjuntos">Certificados</option><option value="solicitudes">Solicitudes</option><option value="areas">Áreas</option><option value="aprobadores">Aprobadores</option><option value="reglas">Reglas</option><option value="guardias_fijas">Guardias fijas</option><option value="compensaciones">Compensaciones</option><option value="anios_cerrados">Cierres</option></select></div></div>
+      <div style="flex:0 0 auto"><select id="rTab" style="width:auto"><option value="">Todas las tablas</option><option value="novedades">Novedades</option><option value="agentes">Agentes</option><option value="operadores">Operadores</option><option value="tipos">Tipos</option><option value="feriados">Feriados</option><option value="adjuntos">Certificados</option><option value="solicitudes">Solicitudes</option><option value="areas">Áreas</option><option value="aprobadores">Aprobadores</option><option value="reglas">Reglas</option><option value="cupos">Totales de vacaciones</option><option value="guardias_fijas">Guardias fijas</option><option value="compensaciones">Compensaciones</option><option value="anios_cerrados">Cierres</option></select></div></div>
     <div id="rL"><div class="spinner"></div></div>`,
   async mount(root) {
     let filas = [];
