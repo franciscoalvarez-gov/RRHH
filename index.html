@@ -234,6 +234,10 @@ dialog .df{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;borde
 .imp-corr select,.imp-corr textarea{width:100%}
 .imp-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}.imp-nav .link{margin-left:auto;font-size:13.5px}
 dialog .db:focus{outline:none}
+.imp-op{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:var(--r2);background:#fff;padding:14px 16px;margin-top:10px;cursor:pointer;font:inherit;color:var(--ink2);font-size:14px}
+.imp-op b{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:2px}.imp-op svg{width:24px;height:24px;flex:none;color:var(--accent)}
+.imp-op:hover:not(:disabled),.imp-op:focus-visible{border-color:var(--accent);background:var(--accentSoft)}.imp-op:disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:700px){dialog .df:has(#iRr){flex-wrap:wrap}dialog .df:has(#iRr) #iOk{flex:1 1 100%;order:-1}}
 .x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--ink3);padding:4px 8px}
 #toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:100}
 .toast{background:var(--ink);color:#fff;padding:11px 14px;border-radius:var(--r);display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px #0004;max-width:420px;font-size:14px;animation:tin .18s ease-out}
@@ -706,7 +710,7 @@ const S = {
   sb: null, session: null, me: null, booted: false,
   tipos: [], T: {}, agentes: [], A: {}, adj: new Map(), adjSol: new Map(), hayAdjuntos: false, feriados: new Map(), feClase: new Map(), novedades: [], cerrados: new Map(), copias: [],
   crono: [], cronoF: new Map(), cronoAg: new Map(), hayCrono: false, aus: [], cupos: new Map(), hayCupos: false, hayVac: false, vacPer: [], vacAg: new Map(), reglas: {}, fijas: [], comp: [], hayComp: false,
-  solicitudes: [], haySolicitudes: false, areas: [], AR: {}, aprobadores: [], misAreas: new Set(), avisos: [],
+  solicitudes: [], haySolicitudes: false, derivadas: [], hayDeriv: false, areas: [], AR: {}, aprobadores: [], misAreas: new Set(), avisos: [],
   anio: store.get('anio', new Date().getFullYear()), cargadoEl: 0
 };
 const puedeCargar = () => ['admin', 'carga'].includes(S.me?.rol);
@@ -764,12 +768,13 @@ function pedirDatos() {
     op('Guardias', traerTodo('turnero', 'id', COLS_CRONO, x => x.eq('anulado', false))),
     op('Totales por agente', traerTodo('cupos', 'id')),
     op('Períodos de vacaciones', Promise.all([traerTodo('vac_periodos', 'id'), traerTodo('vac_agentes', 'id')])),
-    op('Ausencias', q(S.sb.rpc('ausencias_calendario')))]);
+    op('Ausencias', q(S.sb.rpc('ausencias_calendario'))),
+    op('Derivadas a RRHH', traerTodo('derivadas', 'id'))]);
   p.catch(() => {});   // el error se muestra donde se espera el resultado
   return p;
 }
 async function cargarDatos(pedido = pedirDatos()) {
-  const [[tipos, agentes, feriados, novedades, cerrados, copias], adj, sol, comp, crono, cupos, vac, ausen] = await pedido;
+  const [[tipos, agentes, feriados, novedades, cerrados, copias], adj, sol, comp, crono, cupos, vac, ausen, deriv] = await pedido;
   S.tipos = tipos; S.T = Object.fromEntries(tipos.map(t => [t.codigo, t]));
   S.agentes = agentes; S.A = Object.fromEntries(agentes.map(a => [a.id, a]));
   S.feriados = new Map(feriados.map(f => [f.fecha, f.nombre]));
@@ -795,6 +800,7 @@ async function cargarDatos(pedido = pedirDatos()) {
   const [r, f, c] = comp.v || [[], [], []];
   S.hayComp = comp.ok; S.reglas = Object.fromEntries(r.map(x => [x.codigo, x])); S.fijas = f; S.comp = c;
   S.aus = ausen.v || [];
+  S.hayDeriv = deriv.ok; S.derivadas = (deriv.v || []).map(d => ({...d, horas: d.horas == null ? null : +d.horas}));
   S.hayVac = vac.ok; S.vacPer = ((vac.v || [])[0] || []).filter(x => !x.anulado).sort((a, b) => a.desde.localeCompare(b.desde)); S.vacAg = new Map(((vac.v || [])[1] || []).map(x => [`${x.periodo_id}|${x.agente_id}`, x]));
   S.hayCupos = cupos.ok; S.cupos = new Map((cupos.v || []).map(c => [`${c.agente_id}|${c.tipo}|${c.anio}`, c]));
   S.hayCrono = crono.ok; indexarCrono(crono.v || []);
@@ -999,6 +1005,7 @@ const VISTAS = [
   {grp: 'Todos los días', si: esPersonal},
   {id: 'cargar', t: 'Cargar novedad', i: 'cargar', si: puedeCargar},
   {id: 'solicitudes', t: 'Solicitudes', i: 'bandeja', si: () => esPersonal() && S.haySolicitudes, n: () => pendRRHH().length},
+  {id: 'derivadas', t: 'Novedades a confirmar', i: 'aprobar', si: () => esPersonal() && S.hayDeriv, n: () => derivPend().length},
   {id: 'calendario', t: 'Calendario', i: 'cal', si: () => esPersonal() || S.hayCrono},
   {id: 'compensaciones', t: 'Compensaciones', i: 'guardia', si: () => S.hayComp && (esPersonal() || esAprobador() || !!miAgente()), n: () => compAlertas().length},
   {id: 'vacaciones', t: 'Vacaciones', i: 'sol', si: () => esPersonal() && S.hayCupos},
@@ -1089,6 +1096,7 @@ function pintar() {
     else if (base === 'mi-ficha' && miAgente() && S.A[miAgente()]) html = vistaFicha(miAgente());
     else if (base === 'aprobar' && esAprobador()) html = vistaAprobar(params);
     else if (base === 'solicitudes' && esPersonal() && S.haySolicitudes) html = vistaSolicitudes(params);
+    else if (base === 'derivadas' && esPersonal() && S.hayDeriv) html = vistaDerivadas(params);
     else if (base === 'feriados') html = vistaFeriados(params);
     else if (base === 'guardias' && sub === 'importar') html = vistaGuardiasImportar(params);
     else if (base === 'guardias') { location.replace('#/calendario?vista=mes'); return; }
@@ -1328,7 +1336,7 @@ function validarNovedad(F) {
     const hay = compLibres(a.id, F.hasta), ya = ruta().path !== 'mis/nueva' ? 0 : S.solicitudes.filter(s => s.agente_id === a.id && s.tipo === 'CG' && solPendiente(s)).reduce((n, s) => n + diasContados(s).length, 0);   // lo pedido y pendiente solo descuenta al pedir
     const exige = String(regla('comp_exige_saldo')) !== 'false', falta = dias > hay.length - ya;
     const txt = hay.length ? `Días de compensación a favor para esa fecha: <b>${hay.length}</b>${ya ? ` (${ya} ya ${ya === 1 ? 'pedido' : 'pedidos'})` : ''}.` : 'No hay días de compensación a favor para esa fecha.';
-    if (falta && exige) errores.push(`<span>${txt}</span>`); else if (falta) avisos.push(`<span>${txt}</span>`); else aFavor = ' ' + txt;
+    if (falta && exige && !F.importado) errores.push(`<span>${txt}</span>`); else if (falta) avisos.push(`<span>${txt}</span>`); else aFavor = ' ' + txt;
   }
   if (a && conCupo(t) && dias && !errores.length && vacPer(t, F.desde.slice(0, 4)).length) {
     const pide = ruta().path === 'mis/nueva', c = controlVac(a.id, t, F.desde, F.hasta, pide, F.editId || null);
@@ -1340,7 +1348,8 @@ function validarNovedad(F) {
     const det = `total ${e.total}, ${e.usados} ${e.usados === 1 ? 'usado' : 'usados'}${e.tramite && pide ? `, ${e.tramite} en trámite` : ''}`;
     const txt = hay == null ? (pide ? `Recursos Humanos todavía no cargó tu total de ${nom} de ${y}. Cuando lo cargue vas a poder pedirlas.` : `Falta cargar el total de ${nom} de ${y} de este agente (pantalla Vacaciones).`)
       : `No alcanzan los días de ${nom} de ${y}: ${pide ? 'pedís' : 'son'} <b>${dias}</b> y ${hay === 1 ? 'queda' : 'quedan'} <b>${Math.max(0, hay)}</b> (${det}).`;
-    if (hay == null || dias > hay) (pide || ruta().path === 'solicitudes' ? errores : avisos).push(`<span>${txt}</span>`);
+    if (hay == null && F.importado) aFavor = '';
+    else if (hay == null || dias > hay) (pide || ruta().path === 'solicitudes' ? errores : avisos).push(`<span>${txt}</span>`);
     else aFavor = ` Después ${hay - dias === 1 ? 'queda' : 'quedan'} <b>${diasTxt(t, hay - dias)}</b> de ${e.total}.`;
   }
   let resumen = '';
@@ -1366,7 +1375,7 @@ function editarNovedad(id) {
   $('#dlgGuardar', d).onclick = e => ctl.guardar(e.currentTarget);
 }
 function infoCarga(n) {
-  return `<p class="small muted" style="margin:0">Cargada por ${esc(n.cargado_por_email || '—')} el ${esc(D.stamp(n.cargado_el))}${n.modificado_el ? `. Última modificación: ${esc(n.modificado_por_email)} el ${esc(D.stamp(n.modificado_el))}` : ''}${n.origen !== 'app' ? `. Origen: ${{importacion: 'importada de la planilla', cierre: 'arrastre de cierre de año', solicitud: 'solicitud del agente', guardia: 'cronograma de guardias'}[n.origen] || n.origen}` : ''}.</p>`;
+  return `<p class="small muted" style="margin:0">Cargada por ${esc(n.cargado_por_email || '—')} el ${esc(D.stamp(n.cargado_el))}${n.modificado_el ? `. Última modificación: ${esc(n.modificado_por_email)} el ${esc(D.stamp(n.modificado_el))}` : ''}${n.origen !== 'app' ? `. Origen: ${{importacion: 'importada de la planilla' + (n.importado_de?.derivada_por ? `, derivada por ${esc(n.importado_de.derivada_por)} y confirmada por Recursos Humanos` : ''), cierre: 'arrastre de cierre de año', solicitud: 'solicitud del agente', guardia: 'cronograma de guardias'}[n.origen] || n.origen}` : ''}.</p>`;
 }
 function anularNovedad(id) {
   const n = S.novedades.find(x => x.id === id); if (!n) return;
@@ -1900,7 +1909,7 @@ function vistaCargar(params) {
   if (F.agente_id && !S.A[F.agente_id]) F.agente_id = null;
   const mias = S.novedades.filter(n => n.origen === 'app').sort((a, b) => b.id - a.id).slice(0, 8);
   return {
-    html: encabezado('Cargar novedad', 'Una fila por novedad: el agente, qué tipo es y desde cuándo hasta cuándo. Los saldos, topes y el calendario se calculan solos.') + bannerCopia() + bannerComp()
+    html: encabezado('Cargar novedad', 'Una fila por novedad: el agente, qué tipo es y desde cuándo hasta cuándo. Los saldos, topes y el calendario se calculan solos.') + bannerCopia() + bannerComp() + bannerDeriv()
       + (pendRRHH().length ? `<div class="msg info banner"><div>Hay <b>${pendRRHH().length}</b> ${pendRRHH().length === 1 ? 'solicitud' : 'solicitudes'} de empleados para confirmar. <a href="#/solicitudes">Ver solicitudes</a></div></div>` : '') + `
     <div class="grid2">
       <div class="card">${formNovedad(F)}</div>
@@ -3464,16 +3473,17 @@ function editarAgente(id) {
    ===================================================================== */
 
 /* ---------- Importar ---------- */
-// Todo lo que trae un archivo pasa por el cartel de aprobación: nada se guarda hasta aprobarlo y tocar «Cargar».
+// Al elegir el archivo, un cartel pregunta si las novedades ya están aprobadas (se cargan) o si las tiene que confirmar
+// Recursos Humanos (quedan en «derivadas» y no cuentan hasta que RRHH las confirme). Nada se guarda hasta el último paso.
 // La revisión queda en S.imp (en memoria): sigue ahí si se cierra el cartel, se cambia de pantalla o vence la sesión.
 ADMIN.importar = () => ({
-  html: encabezado('Importar datos', 'Trae novedades y agentes desde un Excel, un CSV o una copia de seguridad de esta app. Antes de guardar, un cartel te muestra cada novedad para que la apruebes, la corrijas o la descartes. Lo que no aprobás no entra.') + `
+  html: encabezado('Importar datos', 'Trae novedades y agentes desde un Excel, un CSV o una copia de seguridad de esta app. Si ya están aprobadas, las cargás todas juntas. Si no estás seguro, las derivás a Recursos Humanos para que las confirme.') + `
     <div class="grid2"><div class="card">
       <h2>1. Elegí el archivo</h2>
       <ol class="steps small" style="margin-bottom:14px">
         <li>Elegí el Excel. Se leen las hojas «Novedades» (también «Novedades AAAA») y «Agentes».</li>
-        <li>Se abre el cartel: aprobá, corregí o descartá cada novedad.</li>
-        <li>Al terminar, tocá «Cargar». Recién ahí se guardan las aprobadas.</li></ol>
+        <li>En el cartel, elegí: ya están aprobadas, que las confirme Recursos Humanos o verlas una por una.</li>
+        <li>Confirmá en el último paso. Recién ahí se guarda.</li></ol>
       <input type="file" id="iFile" accept=".xlsx,.xls,.csv">
       <div id="iRes" style="margin-top:16px"></div>
     </div>
@@ -3487,8 +3497,8 @@ ADMIN.importar = () => ({
     inp.onchange = async () => {
       const f = inp.files[0]; if (!f) return;
       if (S.imp?.cargando) { inp.value = ''; toast('Esperá a que termine de guardar.', {err: true}); return; }
-      const c = cuentaImp();
-      if (c.ok && !(await confirmar('¿Cambiar de archivo?', `Aprobaste ${c.ok} ${c.ok === 1 ? 'novedad' : 'novedades'} de «${esc(S.imp.archivo)}» y todavía no ${c.ok === 1 ? 'la cargaste' : 'las cargaste'}. Si abrís otro archivo, esa revisión se pierde.`, {si: 'Abrir el otro archivo', peligro: true}))) { inp.value = ''; return; }
+      const c = cuentaImp(), k = c.ok + c.rrhh;
+      if (k && !(await confirmar('¿Cambiar de archivo?', `Ya decidiste ${cuantas(k)} de «${esc(S.imp.archivo)}» y todavía no ${k === 1 ? 'la guardaste' : 'las guardaste'}. Si abrís otro archivo, esa revisión se pierde.`, {si: 'Abrir el otro archivo', peligro: true}))) { inp.value = ''; return; }
       await leerImportacion(f, $('#iRes', root)); inp.value = '';
     };
     pintarImp();
@@ -3544,8 +3554,8 @@ async function leerImportacion(file, out) {
       sumarNombre(nom, 'n:' + cod);
     }
     // novedades: las filas con problemas también van al cartel, para corregirlas ahí
-    const items = [], ya = new Set(S.novedades.map(n => n.origen_id).filter(Boolean)), vistos = new Set();
-    let yaEstaban = 0, repetidas = 0;
+    const items = [], ya = new Set(S.novedades.map(n => n.origen_id).filter(Boolean)), vistos = new Set(), der = new Map(S.derivadas.map(d => [d.origen_id, d.estado]));
+    let yaEstaban = 0, repetidas = 0, esperan = 0, rechazadas = 0;
     for (const r of novRows) {
       const cod = String(col(r, 'codagente', 'cod', 'codigoagente')).trim(), nom = String(col(r, 'agente', 'apellidoynombre')).trim();
       const cTipo = col(r, 'tipo', 'codigo', 'codtipo'), cDesde = col(r, 'desde', 'fechadesde', 'fecha'), cHasta = col(r, 'hasta', 'fechahasta'), cHoras = col(r, 'horas'), cMin = col(r, 'minutos');
@@ -3571,9 +3581,11 @@ async function leerImportacion(file, out) {
       const anulada = verdadero(col(r, 'anulada')), idOrig = String(col(r, 'id')).trim();
       const codFinal = cod || (typeof ag === 'string' ? ag.slice(2) : S.A[ag]?.cod);
       const origen_id = (probs.length || nota ? ['imp?', cod || nom, cTipo, cDesde, cHasta, cHoras !== '' ? cHoras : cMin, idOrig] : ['imp', codFinal, tipo, desde, hasta, (S.T[tipo].lleva_horas ? horas : null) ?? '', idOrig]).join('|');
-      if (ya.has(origen_id)) { yaEstaban++; continue; }
       if (vistos.has(origen_id)) { repetidas++; continue; }
       vistos.add(origen_id);
+      if (ya.has(origen_id)) { yaEstaban++; continue; }
+      if (der.get(origen_id) === 'pendiente') { esperan++; continue; }
+      if (der.get(origen_id) === 'rechazada') { rechazadas++; continue; }
       const f = v => fechaOk(v) ? D.fmt(fechaOk(v)) : String(v), it = {estado: 'pend', error: '', probs, nota, toc: {}, ag, tipo, desde, hasta, horas, horasTxt: horasATxt(horas),
         observacion: String(col(r, 'observacion', 'obs', 'observaciones')).trim(), anulada, motivo: anulada ? String(col(r, 'motivoanulacion', 'motivo')).trim() || 'Anulada en la planilla de origen' : null, origen_id,
         crudo: {agente: nom || cod, tipo: String(cTipo), desde: f(cDesde), hasta: f(cHasta), horas: cHoras !== '' ? String(cHoras).replace('.', ',') + ' h' : cMin !== '' ? cMin + ' min' : ''},
@@ -3581,71 +3593,64 @@ async function leerImportacion(file, out) {
       it.ini = {ag: it.ag, tipo: it.tipo, desde: it.desde, hasta: it.hasta, horasTxt: it.horasTxt, observacion: it.observacion};
       items.push(it);
     }
-    S.imp = {usuario: S.me.user_id, archivo: file.name, items, nuevos, errAg, yaEstaban, repetidas, pos: 0, crearAg: true, cargando: false, res: null};
+    S.imp = {usuario: S.me.user_id, archivo: file.name, items, nuevos, errAg, yaEstaban, repetidas, esperan, rechazadas, mensaje: '', verAvisos: true, pos: 0, crearAg: true, cargando: false, res: null};
     pintarImp();
-    if (items.length) abrirCartel();
+    if (items.length) abrirCartel(items.length === 1 ? 0 : 'elegir');
   } catch (e) { console.error(e); out.innerHTML = `<div class="msg err">No se pudo leer el archivo: ${esc(e.message)}</div>`; }
 }
 
-/* ---------- Cartel de aprobación de lo importado ---------- */
-const EST_IMP = {pend: 'Por aprobar', ok: 'Aprobada', no: 'Descartada', carg: 'Cargada'};
+/* ---------- Cartel de lo importado ---------- */
+const EST_IMP = {pend: 'Por decidir', ok: 'Aprobada', rrhh: 'Para RRHH', no: 'Descartada', carg: 'Cargada', der: 'Derivada'};
 const cuantas = (k, f = 'novedades', s = 'novedad') => `${k} ${k === 1 ? s : f}`;
-function cuentaImp() { const c = {pend: 0, ok: 0, no: 0, carg: 0}; (S.imp?.items || []).forEach(x => c[x.estado]++); return c; }
-const impNuevo = ag => typeof ag === 'string' ? S.imp.nuevos.get(ag.slice(2)) : null;
+function cuentaImp() { const c = {pend: 0, ok: 0, rrhh: 0, no: 0, carg: 0, der: 0}; (S.imp?.items || []).forEach(x => c[x.estado]++); return c; }
+const impNuevo = ag => typeof ag === 'string' ? S.imp?.nuevos.get(ag.slice(2)) : null;
 const impAgNombre = ag => ag == null ? '' : impNuevo(ag) ? titulo(impNuevo(ag).apellido_nombre) : agNombre(ag);
-const impHoras = (it, v) => S.T[it.tipo]?.lleva_horas ? (it.horasTxt === it.ini.horasTxt ? it.horas : v.horas) : null;
+const impHoras = it => S.T[it.tipo]?.lleva_horas ? (it.horasTxt === it.ini.horasTxt ? it.horas : parseHoras(it.horasTxt)) : null;
+const pillsTipo = l => { const m = {}; l.forEach(x => m[x.tipo] = (m[x.tipo] || 0) + 1); return Object.entries(m).filter(([k]) => S.T[k]).map(([k, n]) => `<span class="nowrap">${pill(k, false)} ${n}</span>`).join('&nbsp;&nbsp; '); };
 // Horas que corresponden por los días del período (EP y EC: 6 por día hábil)
 function impSugerida(it) {
   const t = S.T[it.tipo]; if (!t?.lleva_horas || !t.horas_por_dia || !it.desde || !it.hasta || it.hasta < it.desde || it.desde.slice(0, 4) !== it.hasta.slice(0, 4)) return null;
   return diasContados(it).length * t.horas_por_dia || null;
 }
 // Valida como la carga a mano, contando además lo ya aprobado de este archivo
-function validarImp(it, items = S.imp.items) {
+function validarImp(it, items = S.imp?.items || []) {
   const nov0 = S.novedades, A0 = S.A, c0 = _cache, nuevo = impNuevo(it.ag), t = S.T[it.tipo];
   try {
     if (nuevo) S.A = {...A0, [it.ag]: {id: it.ag, ...nuevo}};
     S.novedades = nov0.filter(n => n.agente_id === it.ag).concat(items.filter(o => o.estado === 'ok' && o.ag === it.ag && o.origen_id !== it.origen_id && !o.anulada)
-      .map(o => ({id: 'imp', agente_id: o.ag, tipo: o.tipo, desde: o.desde, hasta: o.hasta, horas: S.T[o.tipo]?.lleva_horas ? parseHoras(o.horasTxt) : null, anio: +o.desde.slice(0, 4), anulada: false, deArchivo: true})));
+      .map(o => ({id: 'imp', agente_id: o.ag, tipo: o.tipo, desde: o.desde, hasta: o.hasta, horas: S.T[o.tipo]?.lleva_horas ? parseHoras(o.horasTxt) : null, anio: +o.desde.slice(0, 4), anulada: false, donde: 'aprobada en este mismo archivo'})));
     _cache = {};
     const v = validarNovedad({agente_id: it.ag, tipo: it.tipo, desde: it.desde, hasta: it.hasta, horasTxt: it.horasTxt, importado: true});
     const probs = it.probs.filter(p => !it.toc[p.c] && !(p.c === 'horas' && t && !t.lleva_horas));
     const faltan = probs.length ? [] : [!it.desde && 'Falta la fecha «desde».', it.desde && !it.hasta && 'Falta la fecha «hasta».'].filter(Boolean);
     v.errores = [...probs.map(p => esc(p.t)), ...v.errores, ...(probs.length ? [] : [...v.pendientes, ...faltan])];
     v.ok = v.ok && !probs.length;
-    const h = t?.lleva_horas ? v.horas : null;
-    const igual = v.ok && S.novedades.find(n => !n.anulada && n.tipo === it.tipo && n.desde === it.desde && n.hasta === it.hasta && (n.horas == null || h == null ? n.horas == h : Math.abs(n.horas - h) < 0.005));
-    if (igual) v.avisos = [`<span><b>Ya hay una igual</b> ${igual.deArchivo ? 'aprobada en este mismo archivo' : 'cargada en la app'}: mismo agente, tipo, fechas${h == null ? '' : ' y horas'}. Si es la misma, descartala.</span>`, ...v.avisos.filter(a => a !== `Se superpone con ${esc(t.nombre)} del ${periodoTxt(igual)}.`)];
+    // iguales: ya cargada, aprobada o derivada en este archivo, o esperando a RRHH
+    const h = t?.lleva_horas ? v.horas : null, misma = n => n.tipo === it.tipo && n.desde === it.desde && n.hasta === it.hasta && (n.horas == null || h == null ? n.horas == h : Math.abs(n.horas - h) < 0.005);
+    const igual = v.ok && (S.novedades.find(n => !n.anulada && misma(n))
+      || S.derivadas.filter(d => d.estado === 'pendiente' && d.agente_id === it.ag && d.origen_id !== it.origen_id && misma(d)).map(d => ({...d, donde: 'esperando la confirmación de Recursos Humanos'}))[0]
+      || items.filter(o => o.estado === 'rrhh' && o.ag === it.ag && o.origen_id !== it.origen_id && misma({...o, horas: S.T[o.tipo]?.lleva_horas ? parseHoras(o.horasTxt) : null})).map(o => ({...o, donde: 'en este mismo archivo, para derivar a Recursos Humanos'}))[0]);
+    if (igual) v.avisos = [`<span><b>Ya hay una igual</b> ${igual.donde || 'cargada en la app'}: mismo agente, tipo, fechas${h == null ? '' : ' y horas'}. Fijate que no sea la misma.</span>`, ...v.avisos.filter(a => a !== `Se superpone con ${esc(t.nombre)} del ${periodoTxt(igual)}.`)];
     if (it.nota && it.ag === it.ini.ag) v.avisos.unshift(esc(it.nota));
-    if (nuevo && !nuevo.deHoja) v.avisos.unshift(`<span><b>${esc(titulo(nuevo.apellido_nombre))}</b> no está en la app: al cargar se crea como agente nuevo, con el código ${esc(nuevo.cod)}. Si ya existe con otro nombre, elegilo en «Corregir».</span>`);
+    if (nuevo && !nuevo.deHoja) v.avisos.unshift(`<span><b>${esc(titulo(nuevo.apellido_nombre))}</b> no está en la app: se crea como agente nuevo, con el código ${esc(nuevo.cod)}. Si ya existe con otro nombre, elegilo en «Corregir».</span>`);
     if (it.anulada) v.avisos = [];
     return v;
   } finally { S.novedades = nov0; S.A = A0; _cache = c0; }
 }
 let _cartelEl = 0;
-const cartelListo = () => performance.now() - _cartelEl > 350;   // un doble clic no aprueba también la siguiente
-function abrirCartel(pos) {
-  const I = S.imp; if (!I || I.cargando) return;
-  I.pos = pos ?? I.items.findIndex(x => x.estado === 'pend');
-  pintarCartel();
-  $('#dlg').addEventListener('close', pintarImp, {once: true});
-}
-function siguienteImp() {
-  const I = S.imp, n = I.items.length;
-  for (let k = 1; k <= n; k++) { const j = (I.pos + k) % n; if (I.items[j].estado === 'pend') { I.pos = j; return pintarCartel(); } }
-  I.pos = -1; pintarCartel();
-}
-function pintarCartel() {
-  const I = S.imp; if (I.pos < 0) return cartelFinal();
-  const it = I.items[I.pos], ver = I.items.filter(x => x.estado !== 'carg'), nro = ver.indexOf(it), c = cuentaImp(), hechas = c.ok + c.no;
-  const toks = nombreImp(it.crudo.agente).split(' ').filter(x => x.length > 2), op = a => `<option value="${a.id}" ${it.ag === a.id ? 'selected' : ''}>${esc(titulo(a.apellido_nombre))} (${esc(a.cod)})</option>`;
+const cartelListo = () => performance.now() - _cartelEl > 350;   // un doble clic no decide también la siguiente
+// Un cartel para una novedad: qué se va a cargar, avisos y «Corregir». Lo usan la importación y la confirmación de RRHH.
+// c = {titulo, nro, total, hechas, cuenta, extra (HTML), origen (HTML), juntas (texto del enlace), botones, valida(), cambio()}
+function cartelNovedad(it, c) {
+  const toks = nombreImp(it.crudo?.agente || '').split(' ').filter(x => x.length > 2), op = a => `<option value="${a.id}" ${it.ag === a.id ? 'selected' : ''}>${esc(titulo(a.apellido_nombre))} (${esc(a.cod)})</option>`;
   const activos = S.agentes.filter(a => a.activo || a.id === it.ag), parec = it.ini.ag == null || impNuevo(it.ini.ag) ? activos.filter(a => { const y = nombreImp(a.apellido_nombre).split(' '); return toks.some(x => y.some(z => z.slice(0, 4) === x.slice(0, 4))); }) : [];
-  const n0 = impNuevo(it.ini.ag), cr = it.crudo;
-  const d = dialogo({titulo: '¿Aprobás esta novedad?', ancho: '640px', cuerpo: `
-    <div class="imp-av"><span>Novedad <b>${nro + 1}</b> de ${ver.length}${it.estado !== 'pend' ? ` · <b>${EST_IMP[it.estado]}</b>` : ''}</span><span>${cuantas(c.ok, 'aprobadas', 'aprobada')}, ${cuantas(c.no, 'descartadas', 'descartada')}, ${c.pend === 1 ? 'falta' : 'faltan'} ${c.pend}</span></div>
-    <div class="bar" style="margin:0 0 16px"><div style="width:${Math.round(hechas / ver.length * 100)}%"></div></div>
-    <div id="iPv" class="preview"></div>
+  const n0 = impNuevo(it.ini.ag);
+  const d = dialogo({titulo: c.titulo, ancho: '640px', cuerpo: `
+    <div class="imp-av"><span>Novedad <b>${c.nro + 1}</b> de ${c.total}${c.estado ? ` · <b>${c.estado}</b>` : ''}</span><span>${c.cuenta}</span></div>
+    <div class="bar" style="margin:4px 0 16px"><div style="width:${Math.round(c.hechas / c.total * 100)}%"></div></div>
+    <div id="iPv" class="preview"></div>${c.extra || ''}
     <div id="iAv" style="margin-top:10px"></div>
-    <p class="small muted" style="margin:12px 0">Fila ${it.de.fila} de la hoja «${esc(it.de.hoja)}». En el archivo dice: ${esc([cr.agente || 'sin agente', cr.tipo || 'sin tipo', (cr.desde || 'sin fecha') + (cr.hasta && cr.hasta !== cr.desde ? ' al ' + cr.hasta : ''), cr.horas].filter(Boolean).join(', '))}.</p>
+    <p class="small muted" style="margin:12px 0">${c.origen}</p>
     <details class="imp-corr"><summary>Corregir</summary>
       <div class="row" style="margin:12px 0">
         <div style="flex:2 1 240px"><label class="f" for="iAg">Agente</label><select id="iAg"><option value="">Elegí el agente…</option>${n0 ? `<option value="${esc(it.ini.ag)}" ${it.ag === it.ini.ag ? 'selected' : ''}>Crear: ${esc(titulo(n0.apellido_nombre))} (${esc(n0.cod)})</option>` : ''}${parec.length ? `<optgroup label="Parecidos">${parec.map(op).join('')}</optgroup><optgroup label="Todos">${activos.filter(a => !parec.includes(a)).map(op).join('')}</optgroup>` : activos.map(op).join('')}</select></div>
@@ -3655,81 +3660,126 @@ function pintarCartel() {
         <div><label class="f" for="iHasta">Hasta</label><input type="date" id="iHasta" value="${esc(it.hasta || '')}"></div>
         <div id="iHorasBox"><label class="f" for="iHoras">Horas</label><input type="text" id="iHoras" inputmode="decimal" value="${esc(it.horasTxt)}"><div class="hint" id="iHint"></div></div></div>
       <label class="f" for="iObs">Observación</label><textarea id="iObs" rows="2">${esc(it.observacion)}</textarea></details>
-    <div class="imp-nav"><button class="btn sm" id="iAnt" ${nro ? '' : 'disabled'}>Anterior</button><button class="btn sm" id="iSig" ${nro < ver.length - 1 ? '' : 'disabled'}>Siguiente</button>${c.pend > 1 ? '<button class="btn link" id="iJuntas">Aprobar juntas las que no tienen avisos</button>' : ''}</div>`,
-    botones: '<button class="btn dan" id="iNo">Descartar</button><button class="btn pri" id="iOk">Aprobar</button>'});
+    <div class="imp-nav"><button class="btn sm" id="iAnt" ${c.nro ? '' : 'disabled'}>Anterior</button><button class="btn sm" id="iSig" ${c.nro < c.total - 1 ? '' : 'disabled'}>Siguiente</button>${c.juntas ? `<button class="btn link" id="iJuntas">${c.juntas}</button>` : ''}</div>`,
+    botones: c.botones});
   _cartelEl = performance.now();
   const act = () => {
-    const v = validarImp(it), t = S.T[it.tipo], sug = impSugerida(it);
-    $('#iPv', d).innerHTML = (t ? `<div style="margin-bottom:6px">${pill(t.codigo, false)}</div>` : '') + (v.ok || v.resumen ? v.resumen : `<b>${esc(impAgNombre(it.ag) || it.crudo.agente || 'Sin agente')}</b>: faltan datos para poder cargarla.`)
-      + (it.observacion ? `<div class="small" style="margin-top:6px">Observación: ${esc(it.observacion)}</div>` : '') + (it.anulada ? `<div class="small" style="margin-top:6px">En el archivo figura anulada (${esc(it.motivo)}). Entra anulada: no cuenta en los saldos.</div>` : '');
-    $('#iAv', d).innerHTML = (it.error ? `<div class="msg err"><span>La base no la aceptó: ${esc(it.error)}</span></div>` : '') + v.errores.map(x => `<div class="msg err">${x}</div>`).join('') + v.avisos.map(x => `<div class="msg warn">${x}</div>`).join('');
+    const v = c.valida(), t = S.T[it.tipo], sug = impSugerida(it);
+    $('#iPv', d).innerHTML = (t ? `<div style="margin-bottom:6px">${pill(t.codigo, false)}</div>` : '') + (v.ok || v.resumen ? v.resumen : `<b>${esc(impAgNombre(it.ag) || it.crudo?.agente || 'Sin agente')}</b>: faltan datos para poder cargarla.`)
+      + (it.observacion ? `<div class="small" style="margin-top:6px">Observación: ${esc(it.observacion)}</div>` : '') + (it.anulada ? `<div class="small" style="margin-top:6px">En el archivo figura anulada (${esc(it.motivo)}). Si la aprobás, entra anulada: no cuenta en los saldos.</div>` : '');
+    $('#iAv', d).innerHTML = (it.error ? `<div class="msg err"><span>No se pudo guardar: ${esc(it.error)}</span></div>` : '') + v.errores.map(x => `<div class="msg err">${x}</div>`).join('') + v.avisos.map(x => `<div class="msg warn">${x}</div>`).join('');
     $('#iHorasBox', d).classList.toggle('hide', !!t && !t.lleva_horas);
     $('#iHint', d).innerHTML = sug != null && parseHoras(it.horasTxt) !== sug ? `Por los días serían ${esc(fmtH(sug))}. <button type="button" class="btn link" id="iUsar">Usar</button>` : '';
     const u = $('#iUsar', d); if (u) u.onclick = () => { it.horasTxt = $('#iHoras', d).value = horasATxt(sug); cambio('horas'); };
-    $('#iOk', d).disabled = !v.ok; return v;
+    $$('.df [data-si]', d).forEach(b => b.disabled = !v.ok || b.dataset.no === '1'); return v;
   };
-  const cambio = c => { it.toc[c] = true; it.error = ''; if (it.estado !== 'pend') { it.estado = 'pend'; } act(); };
+  const cambio = k => { it.toc[k] = true; it.error = ''; c.cambio?.(); act(); };
   // al cambiar fechas o tipo, las horas acompañan si eran las que correspondían por los días
-  const conHoras = (c, fn) => { const s0 = impSugerida(it), seguia = s0 != null && parseHoras(it.horasTxt) === s0; fn(); const s1 = impSugerida(it); if (seguia && s1 != null) it.horasTxt = $('#iHoras', d).value = horasATxt(s1); cambio(c); };
+  const conHoras = (k, fn) => { const s0 = impSugerida(it), seguia = s0 != null && parseHoras(it.horasTxt) === s0; fn(); const s1 = impSugerida(it); if (seguia && s1 != null) it.horasTxt = $('#iHoras', d).value = horasATxt(s1); cambio(k); };
   $('#iAg', d).onchange = e => { const v = e.target.value; it.ag = !v ? null : v.startsWith('n:') ? v : +v; cambio('ag'); };
   $('#iTipo', d).onchange = e => conHoras('tipo', () => { it.tipo = e.target.value || null; });
   $('#iDesde', d).onchange = e => conHoras('desde', () => { const uno = it.hasta && it.hasta === it.desde; it.desde = e.target.value || null; if (it.desde && (uno || !it.hasta) && !(it.probs.some(p => p.c === 'hasta') && !it.toc.hasta)) it.hasta = $('#iHasta', d).value = it.desde; });
   $('#iHasta', d).onchange = e => conHoras('hasta', () => { it.hasta = e.target.value || null; });
   $('#iHoras', d).oninput = e => { it.horasTxt = e.target.value; cambio('horas'); };
   $('#iObs', d).oninput = e => { it.observacion = e.target.value; cambio('obs'); };
-  const ir_ = p => { I.pos = I.items.indexOf(ver[nro + p]); pintarCartel(); };
-  $('#iAnt', d).onclick = () => ir_(-1); $('#iSig', d).onclick = () => ir_(1);
-  const j = $('#iJuntas', d); if (j) j.onclick = cartelJuntas;
-  $('#iNo', d).onclick = () => { if (!cartelListo()) return; it.estado = 'no'; it.error = ''; siguienteImp(); };
-  $('#iOk', d).onclick = () => { if (!cartelListo() || !act().ok) return; it.estado = 'ok'; it.error = ''; siguienteImp(); };
   const v = act();
   $('.imp-corr', d).open = !v.ok;
-  // con avisos o problemas, el foco no queda en «Aprobar»: así no se aprueba de corrido con Enter
-  const db = $('.db', d); db.tabIndex = -1; (v.ok && !v.avisos.length && !it.error ? $('#iOk', d) : db).focus(); db.scrollTop = 0;
+  // con avisos o problemas, el foco no queda en el botón principal: así no se aprueba de corrido con Enter
+  const db = $('.db', d); db.tabIndex = -1; (v.ok && !v.avisos.length && !it.error ? $('.df .pri', d) : db).focus(); db.scrollTop = 0;
+  return {d, act};
 }
-// Aprobar de una vez las que no tienen avisos ni problemas (pide confirmación)
-function cartelJuntas() {
-  const I = S.imp, base = I.items.filter(x => x.estado === 'ok'), si = [];
-  for (const it of I.items) {
-    if (it.estado !== 'pend' || it.error) continue;
+const impOp = (id, ico, t, s, no) => `<button type="button" class="imp-op" id="${id}" ${no ? 'disabled' : ''}>${ICON[ico]}<span><b>${t}</b>${s}</span></button>`;
+
+function abrirCartel(pos) {
+  const I = S.imp; if (!I || I.cargando) return;
+  $('#dlg').addEventListener('close', pintarImp, {once: true});
+  if (pos === 'elegir') return cartelElegir();
+  I.pos = pos ?? I.items.findIndex(x => x.estado === 'pend');
+  pintarCartel();
+}
+function siguienteImp() {
+  const I = S.imp, n = I.items.length;
+  for (let k = 1; k <= n; k++) { const j = (I.pos + k) % n; if (I.items[j]?.estado === 'pend') { I.pos = j; return pintarCartel(); } }
+  I.pos = -1; pintarCartel();
+}
+// Primer cartel: qué hacer con todas juntas
+function cartelElegir() {
+  const I = S.imp, c = cuentaImp(), base = I.items.filter(x => x.estado === 'ok'), g = {limpias: [], avisos: [], mal: []};
+  if (!c.pend) { I.pos = -1; return pintarCartel(); }
+  const pend = I.items.filter(x => x.estado === 'pend'), empezo = pend.length < I.items.length;
+  for (const it of pend) {
     const v = validarImp(it, base);
-    if (v.ok && !v.avisos.length) { si.push(it); base.push({...it, estado: 'ok'}); }
+    if (!v.ok || it.error) g.mal.push(it); else if (v.avisos.length) g.avisos.push(it); else { g.limpias.push(it); base.push({...it, estado: 'ok'}); }
   }
-  const resto = cuentaImp().pend - si.length, porTipo = {}; si.forEach(x => porTipo[x.tipo] = (porTipo[x.tipo] || 0) + 1);
-  const d = dialogo({titulo: 'Aprobar juntas', ancho: '640px', cuerpo: si.length ? `
-    <p style="margin-top:0">Vas a aprobar <b>${cuantas(si.length)}</b> sin mirarlas una por una. No tienen avisos ni problemas.</p>
-    <p>${Object.entries(porTipo).map(([k, n]) => pill(k, false) + ' ' + n).join('&nbsp;&nbsp; ')}</p>
-    ${resto ? `<p class="small muted" style="margin-bottom:0">${resto === 1 ? 'La otra tiene un aviso o le falta algo: queda' : `Las otras ${resto} tienen avisos o les falta algo: quedan`} para revisar.</p>` : ''}`
-    : '<p style="margin:0">Todas las que quedan tienen avisos o les falta algo: hay que verlas una por una.</p>',
-    botones: `<button class="btn" id="ijNo">Volver</button>${si.length ? `<button class="btn pri" id="ijSi">Aprobar ${si.length === 1 ? 'esa' : 'las ' + si.length}</button>` : ''}`});
+  const toma = () => I.verAvisos ? g.limpias : g.limpias.concat(g.avisos), n = pend.length;
+  const d = dialogo({titulo: empezo ? `¿${n === 1 ? 'La que queda ya está aprobada' : `Las ${n} que quedan ya están aprobadas`}?` : '¿Estas novedades ya están aprobadas?', ancho: '640px', cuerpo: `
+    <p style="margin-top:0">${empezo ? '' : `«${esc(I.archivo)}» trae <b>${cuantas(n)}</b>. `}${pillsTipo(pend)}</p>
+    <div id="ieOps"></div>
+    ${g.avisos.length ? `<label class="chk" style="margin-top:14px"><input type="checkbox" id="ieAv" ${I.verAvisos ? 'checked' : ''}> <span>Dejar aparte ${g.avisos.length === 1 ? 'la que tiene un aviso' : `las ${g.avisos.length} que tienen avisos`} (por ejemplo, ${g.avisos.length === 1 ? 'repetida o superpuesta' : 'repetidas o superpuestas'}), para verlas antes</span></label>` : ''}
+    ${g.mal.length ? `<p class="small muted" style="margin:12px 0 0">${g.mal.length === 1 ? 'Una tiene datos que no se entienden: la vas a ver igual, para corregirla.' : `${g.mal.length} tienen datos que no se entienden: las vas a ver igual, para corregirlas.`}</p>` : ''}
+    ${S.hayDeriv ? '' : '<div class="msg info" style="margin-top:12px"><span>Para poder derivar a Recursos Humanos falta correr <b>10_derivar_rrhh.sql</b> en Supabase.</span></div>'}`,
+    botones: empezo ? '<button class="btn" id="ieVolver">Volver</button>' : ''});
   _cartelEl = performance.now();
-  $('#ijNo', d).onclick = pintarCartel;
-  const b = $('#ijSi', d); if (b) b.onclick = () => { if (!cartelListo()) return; si.forEach(x => { x.estado = 'ok'; }); I.pos = Math.max(0, I.pos - 1); siguienteImp(); };
+  const dib = () => {
+    const l = toma(), k = l.length, kd = l.filter(x => !x.anulada).length;
+    $('#ieOps', d).innerHTML = impOp('ieOk', 'aprobar', k === n || !k ? 'Sí, ya están aprobadas' : `Sí, aprobar ${k}`, 'Se cargan en la app y cuentan en los saldos.', !k)
+      + impOp('ieRr', 'bandeja', kd === n || !kd ? 'Que las confirme Recursos Humanos' : `Derivar ${kd} a Recursos Humanos`, 'Quedan pendientes y no cuentan hasta que RRHH las confirme.', !kd || !S.hayDeriv)
+      + impOp('ieUna', 'lista', 'Verlas una por una', 'En cada una elegís: aprobar, derivar a RRHH o descartar.');
+    const fin = (lst, est) => { if (!cartelListo()) return; lst.forEach(x => { x.estado = est; x.error = ''; }); I.pos = -1; siguienteImp(); };
+    $('#ieOk', d).onclick = () => fin(toma(), 'ok');
+    $('#ieRr', d).onclick = () => fin(toma().filter(x => !x.anulada), 'rrhh');
+    $('#ieUna', d).onclick = () => { if (cartelListo()) { I.pos = -1; siguienteImp(); } };
+  };
+  dib();
+  const av = $('#ieAv', d); if (av) av.onchange = () => { I.verAvisos = av.checked; dib(); };
+  const vo = $('#ieVolver', d); if (vo) vo.onclick = () => { if (I.items[I.pos]?.estado !== 'pend') I.pos = I.items.findIndex(x => x.estado === 'pend'); pintarCartel(); };
 }
-// Agentes que se crean al cargar: los de las novedades aprobadas y los de la hoja «Agentes»
-function impAgentes() { const I = S.imp, usa = new Set(I.items.filter(x => x.estado === 'ok' && typeof x.ag === 'string').map(x => x.ag.slice(2))); return [...I.nuevos.values()].filter(a => usa.has(a.cod) || (a.deHoja && I.crearAg)); }
-function impBoton() { const k = cuentaImp().ok, a = impAgentes().length; return `Cargar ${[k && cuantas(k), a && cuantas(a, 'agentes nuevos', 'agente nuevo')].filter(Boolean).join(' y ')}`; }
+function pintarCartel() {
+  const I = S.imp; if (I.pos < 0) return cartelFinal();
+  const it = I.items[I.pos], ver = I.items.filter(x => !['carg', 'der'].includes(x.estado)), nro = ver.indexOf(it), c = cuentaImp(), cr = it.crudo;
+  const {d, act} = cartelNovedad(it, {titulo: '¿Está aprobada esta novedad?', nro, total: ver.length, hechas: c.ok + c.rrhh + c.no, estado: it.estado !== 'pend' ? EST_IMP[it.estado] : '',
+    cuenta: [cuantas(c.ok, 'aprobadas', 'aprobada'), c.rrhh && `${c.rrhh} para RRHH`, c.no && cuantas(c.no, 'descartadas', 'descartada'), `${c.pend === 1 ? 'falta' : 'faltan'} ${c.pend}`].filter(Boolean).join(', '),
+    origen: `Fila ${it.de.fila} de la hoja «${esc(it.de.hoja)}». En el archivo dice: ${esc([cr.agente || 'sin agente', cr.tipo || 'sin tipo', (cr.desde || 'sin fecha') + (cr.hasta && cr.hasta !== cr.desde ? ' al ' + cr.hasta : ''), cr.horas].filter(Boolean).join(', '))}.`,
+    juntas: c.pend > 1 ? 'Decidir juntas las que quedan' : '', valida: () => validarImp(it), cambio: () => { it.estado = 'pend'; },
+    botones: `<button class="btn dan" id="iNo">Descartar</button>${S.hayDeriv ? `<button class="btn" id="iRr" data-si ${it.anulada ? 'data-no="1"' : ''}>Derivar a RRHH</button>` : ''}<button class="btn pri" id="iOk" data-si>Aprobar</button>`});
+  const mover = p => { I.pos = I.items.indexOf(ver[nro + p]); pintarCartel(); }, decide = (est, exige) => () => { if (!cartelListo() || (exige && !act().ok)) return; it.estado = est; it.error = ''; siguienteImp(); };
+  $('#iAnt', d).onclick = () => mover(-1); $('#iSig', d).onclick = () => mover(1);
+  const j = $('#iJuntas', d), r = $('#iRr', d); if (j) j.onclick = cartelElegir; if (r) r.onclick = decide('rrhh', true);
+  $('#iNo', d).onclick = decide('no'); $('#iOk', d).onclick = decide('ok', true);
+}
+// Agentes que se crean al guardar: los de las novedades aprobadas o derivadas y los de la hoja «Agentes»
+function impAgentes() { const I = S.imp, usa = new Set(I.items.filter(x => ['ok', 'rrhh'].includes(x.estado) && typeof x.ag === 'string').map(x => x.ag.slice(2))); return [...I.nuevos.values()].filter(a => usa.has(a.cod) || (a.deHoja && I.crearAg)); }
+function impBoton() {
+  const c = cuentaImp(), a = impAgentes().length;
+  return cap([c.ok && `cargar ${cuantas(c.ok)}`, c.rrhh && `derivar ${c.ok ? c.rrhh : cuantas(c.rrhh)} a RRHH`, !c.ok && !c.rrhh && a && `crear ${cuantas(a, 'agentes', 'agente')}`].filter(Boolean).join(' y ') || 'guardar');
+}
 function impNuevosHtml() {
   const I = S.imp, hoja = [...I.nuevos.values()].filter(a => a.deHoja), cre = impAgentes().filter(a => !a.deHoja), nom = l => l.slice(0, 60).map(a => esc(titulo(a.apellido_nombre))).join('; ') + (l.length > 60 ? ` y ${l.length - 60} más` : '');
   return (cre.length ? `<p class="small">Se ${cre.length === 1 ? 'crea' : 'crean'} ${cuantas(cre.length, 'agentes nuevos', 'agente nuevo')}: ${nom(cre)}.</p>` : '')
     + (hoja.length ? `<label class="chk" style="margin:10px 0"><input type="checkbox" id="iCrear" ${I.crearAg ? 'checked' : ''}> <span>Crear ${cuantas(hoja.length, 'agentes nuevos', 'agente nuevo')} de la hoja «Agentes»: ${nom(hoja)}</span></label>` : '');
 }
 function cartelFinal() {
-  const c = cuentaImp(), k = c.ok + impAgentes().length;
-  const d = dialogo({titulo: 'Revisión terminada', ancho: '640px', cuerpo: `
-    <p style="margin-top:0">Aprobaste <b>${cuantas(c.ok)}</b> y descartaste <b>${c.no}</b>. ${c.ok ? 'Falta un paso: tocá «Cargar» para guardarlas en la app.' : 'No hay novedades para cargar.'}</p>
-    ${impNuevosHtml()}<div class="imp-prog small muted"></div>`,
+  const I = S.imp, c = cuentaImp(), k = c.ok + c.rrhh + impAgentes().length, l = e => I.items.filter(x => x.estado === e);
+  const d = dialogo({titulo: k ? 'Último paso' : 'Revisión terminada', ancho: '640px', cuerpo: `
+    ${c.ok ? `<p style="margin-top:0"><b>${cuantas(c.ok)}</b> ${c.ok === 1 ? 'aprobada: se carga' : 'aprobadas: se cargan'} en la app. ${pillsTipo(l('ok'))}</p>` : ''}
+    ${c.rrhh ? `<p style="margin-top:0"><b>${cuantas(c.rrhh)}</b> para Recursos Humanos: ${c.rrhh === 1 ? 'queda pendiente' : 'quedan pendientes'} hasta que ${c.rrhh === 1 ? 'la' : 'las'} confirmen. ${pillsTipo(l('rrhh'))}</p>` : ''}
+    ${c.no ? `<p style="margin-top:0">${cuantas(c.no, 'descartadas', 'descartada')}: no se ${c.no === 1 ? 'guarda' : 'guardan'}.</p>` : ''}${k ? '' : '<p style="margin:0">No hay nada para guardar.</p>'}
+    ${impNuevosHtml()}
+    ${c.rrhh ? `<label class="f" for="iMsg" style="margin-top:14px">Mensaje para Recursos Humanos <span class="muted" style="font-weight:400">(opcional)</span></label><textarea id="iMsg" rows="2" placeholder="Ej.: salieron de los correos de noviembre, falta ver si tienen autorización">${esc(I.mensaje)}</textarea>` : ''}
+    <div class="imp-prog small muted" style="margin-top:8px"></div>`,
     botones: `<button class="btn" data-cerrar>${k ? 'Todavía no' : 'Cerrar'}</button>${k ? `<button class="btn pri" id="iGo">${impBoton()}</button>` : ''}`});
   _cartelEl = performance.now();
-  const ch = $('#iCrear', d); if (ch) ch.onchange = () => { S.imp.crearAg = ch.checked; cartelFinal(); };
-  const g = $('#iGo', d); if (g) { g.onclick = () => { if (cartelListo()) cargarImp(g); }; g.focus(); }
+  const ch = $('#iCrear', d), m = $('#iMsg', d), g = $('#iGo', d);
+  if (ch) ch.onchange = () => { I.crearAg = ch.checked; cartelFinal(); };
+  if (m) m.oninput = () => { I.mensaje = m.value; };
+  if (g) { g.onclick = () => { if (cartelListo()) cargarImp(g); }; g.focus(); }
 }
 async function cargarImp(btn) {
   const I = S.imp; if (!I || I.cargando) return;
   const prog = t => $$('.imp-prog').forEach(e => e.textContent = t), sinRed = e => /Failed to fetch|NetworkError|Load failed/.test(e?.message || '');
-  let ok = 0, mal = 0, nAg = 0, corte = false;
+  let ok = 0, der = 0, mal = 0, nAg = 0, corte = false;
   I.cargando = true; I.res = null;
-  const guardar = filas => S.sb.from('novedades').upsert(filas, {onConflict: 'origen_id', ignoreDuplicates: true});
+  const guardar = filas => S.sb.from('novedades').upsert(filas, {onConflict: 'origen_id', ignoreDuplicates: true}), vuelve = (x, e) => { x.estado = 'pend'; x.error = e; mal++; };
   await conBoton(btn, async () => {
     try {
       const crear = impAgentes();
@@ -3738,13 +3788,13 @@ async function cargarImp(btn) {
       // los agentes ya creados dejan de ser «nuevos» en todo el archivo
       I.items.forEach(x => { for (const o of [x, x.ini]) if (typeof o.ag === 'string' && porCod.has(o.ag.slice(2))) o.ag = porCod.get(o.ag.slice(2)); });
       I.nuevos.forEach((a, cod) => { if (porCod.has(cod)) I.nuevos.delete(cod); });
-      const apr = I.items.filter(x => x.estado === 'ok');
       const fila = x => {
         const t = S.T[x.tipo], K = {ag: 'agente', tipo: 'tipo', desde: 'desde', hasta: 'hasta', horasTxt: 'horas', observacion: 'observacion'};
         const corr = Object.keys(K).filter(k => x[k] !== x.ini[k] && !(k === 'horasTxt' && !t.lleva_horas)).map(k => [K[k], k === 'observacion' ? x.ini[k] : x.crudo[K[k]]]);
-        return {agente_id: x.ag, tipo: x.tipo, desde: x.desde, hasta: x.hasta, horas: impHoras(x, {horas: parseHoras(x.horasTxt)}), observacion: x.observacion.trim() || null, anulada: x.anulada, motivo_anulacion: x.motivo,
+        return {agente_id: x.ag, tipo: x.tipo, desde: x.desde, hasta: x.hasta, horas: impHoras(x), observacion: x.observacion.trim() || null, anulada: x.anulada, motivo_anulacion: x.motivo,
           origen: 'importacion', origen_id: x.origen_id, importado_de: {...x.de, ...(corr.length ? {corregida: Object.fromEntries(corr)} : {})}};
       };
+      const apr = I.items.filter(x => x.estado === 'ok'), rr = I.items.filter(x => x.estado === 'rrhh');
       for (let i = 0; i < apr.length; i += 200) {
         const lote = apr.slice(i, i + 200);
         prog(`Guardando novedades ${i + 1} a ${i + lote.length} de ${apr.length}…`);
@@ -3753,42 +3803,225 @@ async function cargarImp(btn) {
         if (sinRed(error)) throw error;
         for (const x of lote) {   // alguna no entra: se guardan de a una y la que falla vuelve al cartel con el motivo
           const r = await guardar([fila(x)]);
-          if (!r.error) { x.estado = 'carg'; ok++; } else if (sinRed(r.error)) throw r.error; else { x.estado = 'pend'; x.error = traducirError(r.error); mal++; }
+          if (!r.error) { x.estado = 'carg'; ok++; } else if (sinRed(r.error)) throw r.error; else vuelve(x, traducirError(r.error));
         }
       }
+      for (let i = 0; i < rr.length; i += 200) {
+        const lote = rr.slice(i, i + 200);
+        prog(`Derivando a Recursos Humanos ${i + 1} a ${i + lote.length} de ${rr.length}…`);
+        const r = await q(S.sb.rpc('derivar_a_rrhh', {p_filas: lote.map(x => { const {anulada, motivo_anulacion, origen, ...f} = fila(x); return f; }), p_mensaje: I.mensaje.trim() || null}));
+        const f = new Map((r.fallas || []).map(z => [z.origen_id, z.error]));
+        lote.forEach(x => { if (f.has(x.origen_id)) vuelve(x, traducirError(f.get(x.origen_id))); else { x.estado = 'der'; der++; } });
+      }
     } catch (e) { corte = true; throw e; }
-    finally { I.cargando = false; prog(''); if (ok || nAg || mal) { I.res = {ok, nAg, mal}; try { await cargarDatos(); } catch {} } }
+    finally { I.cargando = false; prog(''); if (ok || der || nAg || mal) { I.res = {ok, der, nAg, mal}; try { await cargarDatos(); } catch {} } }
   });
   if (S.imp !== I || !S.me) return;
-  if (ok || nAg) toast(`${ok || !nAg ? `Se ${ok === 1 ? 'cargó' : 'cargaron'} ${cuantas(ok)}` : `Se ${nAg === 1 ? 'creó' : 'crearon'} ${cuantas(nAg, 'agentes', 'agente')}`}`);
+  if (ok || der || nAg) toast(cap(impHecho(I.res)));
   if ($('#iGo') && !corte) $('#dlg').close();
   pintarSide(); pintarImp();
 }
+const impHecho = r => lista([r.ok && `se ${r.ok === 1 ? 'cargó' : 'cargaron'} ${cuantas(r.ok)}`, r.der && `se ${r.der === 1 ? 'derivó' : 'derivaron'} ${r.ok ? r.der : cuantas(r.der)} a Recursos Humanos`, r.nAg && `se ${r.nAg === 1 ? 'creó' : 'crearon'} ${cuantas(r.nAg, 'agentes', 'agente')}`].filter(Boolean)) || 'no se guardó ninguna novedad';
 // Resumen en la pantalla: queda a la vista mientras haya un archivo en revisión
 function pintarImp() {
   const out = $('#iRes'), I = S.imp; if (!out || !I || !S.me) return;
-  const c = cuentaImp(), k = c.ok + impAgentes().length, ver = I.items.filter(x => x.estado !== 'carg'), r = I.res;
+  const c = cuentaImp(), k = c.ok + c.rrhh + impAgentes().length, ver = I.items.filter(x => !['carg', 'der'].includes(x.estado)), r = I.res;
   const kpi = (l, n, col) => `<div class="kpi" ${col ? `style="--c:var(--${col})"` : ''}><div class="l">${l}</div><div class="n">${n}</div></div>`;
-  const orden = {pend: 0, ok: 1, no: 2}, filas = ver.slice().sort((a, b) => orden[a.estado] - orden[b.estado]).slice(0, 300);
-  out.innerHTML = `${r ? `<div class="msg ok" style="margin-bottom:12px"><div>Listo: ${[(r.ok || !r.nAg) && `se ${r.ok === 1 ? 'cargó' : 'cargaron'} ${cuantas(r.ok)}`, r.nAg && `se ${r.nAg === 1 ? 'creó' : 'crearon'} ${cuantas(r.nAg, 'agentes', 'agente')}`].filter(Boolean).join(' y ')}. <a href="#/novedades?orig=importacion">Ver las importadas</a> · <a href="#/saldos">Ver saldos</a></div></div>` : ''}
-    ${r?.mal ? `<div class="msg err" style="margin-bottom:12px"><div>${r.mal === 1 ? 'Una no se pudo guardar y volvió' : `${r.mal} no se pudieron guardar y volvieron`} a «Por aprobar». El motivo está en el cartel.</div></div>` : ''}
-    <h2>2. ${I.items.length ? 'Aprobá las novedades' : 'Revisá el archivo'}</h2>
+  const orden = {pend: 0, ok: 1, rrhh: 2, no: 3}, filas = ver.slice().sort((a, b) => orden[a.estado] - orden[b.estado]).slice(0, 300);
+  const fuera = [I.yaEstaban && `${cuantas(I.yaEstaban)} ya ${I.yaEstaban === 1 ? 'estaba cargada' : 'estaban cargadas'}`, I.esperan && `${I.esperan} ya ${I.esperan === 1 ? 'espera' : 'esperan'} a Recursos Humanos`, I.rechazadas && `${I.rechazadas} ya ${I.rechazadas === 1 ? 'la rechazó' : 'las rechazó'} Recursos Humanos`, I.repetidas && `${cuantas(I.repetidas, 'filas', 'fila')} ${I.repetidas === 1 ? 'está repetida' : 'están repetidas'} en el archivo`].filter(Boolean);
+  out.innerHTML = `${r ? `<div class="msg ${r.ok || r.der || r.nAg ? 'ok' : 'err'}" style="margin-bottom:12px"><div>${r.ok || r.der || r.nAg ? `Listo: ${impHecho(r)}` : cap(impHecho(r))}. ${[r.ok && '<a href="#/novedades?orig=importacion">Ver las importadas</a>', r.der && '<a href="#/derivadas">Ver las derivadas</a>', '<a href="#/saldos">Ver saldos</a>'].filter(Boolean).join(' · ')}</div></div>` : ''}
+    ${r?.mal ? `<div class="msg err" style="margin-bottom:12px"><div>${r.mal === 1 ? 'Una no se pudo guardar y volvió' : `${r.mal} no se pudieron guardar y volvieron`} a «Por decidir». El motivo está en el cartel.</div></div>` : ''}
+    <h2>2. ${I.items.length ? 'Decidí qué hacer con las novedades' : 'Revisá el archivo'}</h2>
     <p class="small muted" style="margin-top:0">${esc(I.archivo)}</p>
-    ${I.items.length ? `<div class="kpis" style="margin-bottom:12px;grid-template-columns:repeat(3,minmax(0,1fr))">${kpi('Por aprobar', c.pend)}${kpi('Aprobadas', c.ok, 'ok')}${kpi('Descartadas', c.no, 'danger')}</div>` : `<div class="msg ok" style="margin-bottom:12px">${I.nuevos.size ? 'No hay novedades nuevas en este archivo.' : 'No hay nada nuevo para importar.'}</div>`}
-    ${I.yaEstaban || I.repetidas ? `<p class="small">${[I.yaEstaban && `${cuantas(I.yaEstaban)} ya ${I.yaEstaban === 1 ? 'estaba importada' : 'estaban importadas'}`, I.repetidas && `${cuantas(I.repetidas, 'filas', 'fila')} ${I.repetidas === 1 ? 'está repetida' : 'están repetidas'} en el archivo`].filter(Boolean).join(' y ')}: no se vuelven a cargar.</p>` : ''}
+    ${I.items.length ? `<div class="kpis" style="margin-bottom:12px;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))">${kpi('Por decidir', c.pend)}${kpi('Aprobadas', c.ok, 'ok')}${S.hayDeriv ? kpi('Para RRHH', c.rrhh, 'warn') : ''}${kpi('Descartadas', c.no, 'danger')}</div>` : `<div class="msg ok" style="margin-bottom:12px">${I.nuevos.size ? 'No hay novedades nuevas en este archivo.' : 'No hay nada nuevo para importar.'}</div>`}
+    ${fuera.length ? `<p class="small">${lista(fuera)}: no se vuelven a cargar.</p>` : ''}
     ${I.errAg.length ? `<details class="msg warn" style="display:block;margin-bottom:12px"><summary>${cuantas(I.errAg.length, 'agentes no se pueden', 'agente no se puede')} importar</summary><ul class="small">${I.errAg.slice(0, 200).map(e => `<li>${esc(e)}</li>`).join('')}</ul></details>` : ''}
     ${impNuevosHtml()}
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${c.pend ? `<button class="btn big pri" id="iSeguir" ${I.cargando ? 'disabled' : ''}>${c.ok || c.no || c.carg ? 'Seguir aprobando' : 'Empezar a aprobar'}</button>` : ''}${k ? `<button class="btn big ${c.pend ? '' : 'pri'}" id="iCargar" ${I.cargando ? 'disabled' : ''}>${impBoton()}</button>` : ''}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${c.pend ? `<button class="btn big pri" id="iSeguir" ${I.cargando ? 'disabled' : ''}>${ver.length < I.items.length || c.pend < ver.length ? 'Seguir decidiendo' : 'Decidir'}</button>` : ''}${k ? `<button class="btn big ${c.pend ? '' : 'pri'}" id="iCargar" ${I.cargando ? 'disabled' : ''}>${impBoton()}</button>` : ''}</div>
     <div class="imp-prog small muted" style="margin-top:10px">${I.cargando ? 'Guardando…' : ''}</div>
     ${ver.length ? `<details style="margin-top:14px"><summary>Ver la lista</summary><div class="tbl-wrap" style="margin-top:10px"><table class="t resp"><thead><tr><th data-label="">Agente</th><th>Tipo</th><th>Fechas</th><th>Estado</th><th data-label=""></th></tr></thead><tbody>${filas.map(x => `
       <tr><td class="cab">${esc(impAgNombre(x.ag) || x.crudo.agente || 'Sin agente')}</td><td>${x.tipo ? pill(x.tipo, false) : '—'}</td><td class="nowrap">${esc(x.desde ? D.fmt(x.desde) + (x.hasta && x.hasta !== x.desde ? ' al ' + D.fmt(x.hasta) : '') : x.crudo.desde || '—')}</td><td>${EST_IMP[x.estado]}</td><td class="acc"><button class="btn sm" data-ver="${I.items.indexOf(x)}">Ver</button></td></tr>`).join('')}</tbody></table></div>${ver.length > 300 ? `<p class="small muted">Se muestran las primeras 300 de ${ver.length}.</p>` : ''}</details>` : ''}`;
   const s = $('#iSeguir', out), g = $('#iCargar', out), ch = $('#iCrear', out);
-  if (s) s.onclick = () => abrirCartel();
-  if (g) g.onclick = () => cargarImp(g);
+  if (s) s.onclick = () => abrirCartel(c.pend > 1 ? 'elegir' : undefined);
+  // con novedades, el último paso se ve siempre en el cartel (ahí está el mensaje para RRHH)
+  if (g) g.onclick = () => { if (c.ok || c.rrhh) { $('#dlg').addEventListener('close', pintarImp, {once: true}); cartelFinal(); } else cargarImp(g); };
   if (ch) ch.onchange = () => { I.crearAg = ch.checked; pintarImp(); };
   $$('[data-ver]', out).forEach(b => b.onclick = () => abrirCartel(+b.dataset.ver));
 }
-addEventListener('beforeunload', e => { if (S.me && (S.imp?.cargando || cuentaImp().ok)) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { const c = cuentaImp(); if (S.me && (S.imp?.cargando || c.ok || c.rrhh)) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- Novedades derivadas a Recursos Humanos ---------- */
+// Lo que se importó sin saber si estaba aprobado. RRHH lo confirma (recién ahí se crea la novedad) o lo rechaza con motivo.
+const derivPend = () => S.derivadas.filter(d => d.estado === 'pendiente');
+const quienCorto = e => String(e || '').split('@')[0];
+const EST_DER = [['pendiente', 'Para confirmar'], ['confirmada', 'Confirmadas'], ['rechazada', 'Rechazadas'], ['todas', 'Todas']];
+function actualizarDeriv(r) {
+  const d = {...[].concat(r)[0]}; d.horas = d.horas == null ? null : +d.horas;
+  const i = S.derivadas.findIndex(x => x.id === d.id); if (i >= 0) S.derivadas[i] = d; else S.derivadas.push(d);
+  return d;
+}
+function bannerDeriv() {
+  const n = derivPend().filter(d => d.derivada_por !== S.me.user_id).length;
+  return n ? `<div class="msg info banner"><div>Hay <b>${cuantas(n, 'novedades importadas', 'novedad importada')}</b> para confirmar si ${n === 1 ? 'está aprobada' : 'están aprobadas'}. <a href="#/derivadas">${n === 1 ? 'Verla' : 'Verlas'}</a></div></div>` : '';
+}
+// Al entrar: si otra persona derivó novedades, sale el cartel
+function avisarDerivadas() {
+  if (!S.me || !puedeCargar() || $('#dlg').open) return;
+  const l = derivPend().filter(d => d.derivada_por !== S.me.user_id); if (!l.length) return;
+  const de = [...new Set(l.map(d => quienCorto(d.derivada_por_email)))], uno = l.length === 1;
+  const d = dialogo({titulo: 'Novedades para confirmar', ancho: '520px', cuerpo: `<p style="margin-top:0"><b>${esc(lista(de))}</b> ${de.length === 1 ? 'importó' : 'importaron'} <b>${cuantas(l.length)}</b> y necesita que Recursos Humanos confirme si ${uno ? 'está aprobada' : 'están aprobadas'}.</p>
+    <p>${pillsTipo(l)}</p><p class="small muted" style="margin-bottom:0">Mientras tanto, no ${uno ? 'cuenta' : 'cuentan'} en los saldos ni en el calendario.</p>`,
+    botones: `<button class="btn" data-cerrar>Después</button><button class="btn pri" id="dvIr">${uno ? 'Revisarla' : 'Revisarlas'}</button>`});
+  $('#dvIr', d).onclick = () => { d.close(); ir('derivadas'); setTimeout(() => abrirConf(derivPend().map(x => x.id)), 60); };
+}
+function vistaDerivadas(params) {
+  const est = params.get('estado') || 'pendiente', st = {txt: params.get('q') || '', area: params.get('area') || '', tipo: params.get('tipo') || ''};
+  const cuenta = k => S.derivadas.filter(d => k === 'todas' || d.estado === k).length, puede = puedeCargar();
+  const detalle = d => d.estado === 'pendiente' ? '' : d.estado === 'confirmada' ? `Confirmada por ${esc(quienCorto(d.resuelta_por_email))} el ${esc(D.stamp(d.resuelta_el))}${d.corregida ? ', con correcciones' : ''}` : `Rechazada por ${esc(quienCorto(d.resuelta_por_email))} el ${esc(D.stamp(d.resuelta_el))}: ${esc(d.motivo_rechazo)}`;
+  return {
+    html: encabezado('Novedades a confirmar', 'Se importaron sin saber si estaban aprobadas. Recursos Humanos las confirma o las rechaza. Hasta que se confirman no cuentan en saldos, topes ni calendario.',
+      `${puede && est === 'pendiente' ? '<button class="btn pri" id="dvRev">Revisar</button>' : ''}<button class="btn" id="expDv">${ICON.descarga}Descargar Excel</button><button class="btn" id="rec">${ICON.reload}Actualizar</button>`) + `
+      <div class="tabs-est">${EST_DER.map(([k, n]) => `<a href="#/derivadas?${new URLSearchParams(Object.entries({estado: k, q: st.txt, area: st.area, tipo: st.tipo}).filter(([, v]) => v))}" class="${est === k ? 'on' : ''}">${n}<b>${cuenta(k)}</b></a>`).join('')}</div>
+      <div class="fbar"><div class="fcampos"><div class="busca"><label class="f" for="dvTxt">Buscar</label><input type="search" id="dvTxt" placeholder="Persona, observación o mensaje" value="${esc(st.txt)}"></div>${selArea('dvArea', st.area)}
+        <div><label class="f" for="dvTipo">Tipo</label><select id="dvTipo"><option value="">Todos</option>${S.tipos.filter(t => S.derivadas.some(d => d.tipo === t.codigo)).map(t => `<option value="${esc(t.codigo)}" ${st.tipo === t.codigo ? 'selected' : ''}>${esc(t.nombre)}</option>`).join('')}</select></div></div>${fpie()}</div>
+      <div id="dvL"></div>`,
+    mount(root) {
+      let vis = [];
+      const filtrar = () => {
+        const qv = norm(st.txt);
+        vis = S.derivadas.filter(d => (est === 'todas' || d.estado === est) && enArea(d.agente_id, st.area) && (!st.tipo || d.tipo === st.tipo) && (!qv || norm([agNombre(d.agente_id), d.tipo, S.T[d.tipo]?.nombre, d.observacion, d.mensaje, d.derivada_por_email].join(' ')).includes(qv)))
+          .sort((a, b) => est === 'pendiente' ? agNombre(a.agente_id).localeCompare(agNombre(b.agente_id)) || a.desde.localeCompare(b.desde) : b.id - a.id);
+        $('#dvL', root).innerHTML = vis.length ? `<div class="tbl-wrap"><table class="t resp"><thead><tr><th data-label="">Agente</th><th>Tipo</th><th>Fechas</th><th>Cantidad</th><th>La derivó</th><th data-label="">Detalle</th>${puede ? '<th data-label=""></th>' : ''}</tr></thead><tbody>${vis.slice(0, 300).map(d => `
+          <tr><td class="cab">${esc(agNombre(d.agente_id))}</td><td>${pill(d.tipo, false)}</td><td class="nowrap">${esc(D.fmt(d.desde))}${d.hasta !== d.desde ? ` al ${esc(D.fmt(d.hasta))}` : ''}</td><td>${esc(cantidadTxt(d))}</td><td class="small" title="${esc(d.derivada_por_email)}">${esc(quienCorto(d.derivada_por_email))}, ${esc(D.stamp(d.derivada_el).split(' ')[0])}</td>
+            <td class="small full">${[detalle(d), d.observacion && esc(d.observacion), d.mensaje && `Mensaje: ${esc(d.mensaje)}`].filter(Boolean).join('<br>')}</td>${puede ? `<td class="acc">${d.estado === 'pendiente' ? `<button class="btn sm" data-rv="${d.id}">Revisar</button>` : d.estado === 'rechazada' ? `<button class="btn sm" data-re="${d.id}">Volver a pendiente</button>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>${vis.length > 300 ? '<p class="small muted">Se muestran las primeras 300.</p>' : ''}`
+          : `<div class="card empty"><b>${est === 'pendiente' ? 'No hay novedades para confirmar' : 'No hay novedades en este grupo'}</b></div>`;
+        pintarPie(root, deTantos(vis.length, cuenta(est), 'novedad', 'novedades') + '.', st.txt || st.area || st.tipo);
+        $$('.tabs-est a', root).forEach(a => { const u = new URLSearchParams(a.hash.split('?')[1]); [['q', st.txt], ['area', st.area], ['tipo', st.tipo]].forEach(([k, v]) => v ? u.set(k, v) : u.delete(k)); a.hash = '#/derivadas?' + u; });
+        urlFiltros('derivadas', {estado: est === 'pendiente' ? '' : est, q: st.txt, area: st.area, tipo: st.tipo});
+        const rv = $('#dvRev', root); if (rv) { rv.classList.toggle('hide', !vis.length); rv.textContent = vis.length === 1 ? 'Revisarla' : `Revisar las ${vis.length}`; }
+        $$('[data-rv]', root).forEach(b => b.onclick = () => abrirConf(vis.map(d => d.id), vis.findIndex(d => d.id === +b.dataset.rv)));
+        $$('[data-re]', root).forEach(b => b.onclick = () => conBoton(b, async () => { actualizarDeriv(await q(S.sb.rpc('resolver_derivada', {p_id: +b.dataset.re, p_accion: 'reabrir'}))); toast('Volvió a «Para confirmar»'); pintar(); }));
+      };
+      $('#dvTxt', root).oninput = e => { st.txt = e.target.value; filtrar(); };
+      const a = $('#dvArea', root), t = $('#dvTipo', root), rv = $('#dvRev', root);
+      if (a) a.onchange = () => { st.area = a.value; filtrar(); };
+      t.onchange = () => { st.tipo = t.value; filtrar(); };
+      $('[data-limpiar]', root).onclick = () => { st.txt = st.area = st.tipo = ''; $('#dvTxt', root).value = ''; t.value = ''; if (a) a.value = ''; filtrar(); };
+      if (rv) rv.onclick = () => abrirConf(vis.map(d => d.id));
+      $('#rec', root).onclick = recargar;
+      $('#expDv', root).onclick = () => descargarXLSX('Novedades derivadas a RRHH.xlsx', [['Derivadas', vis.map(filaDeriv)]]);
+      filtrar();
+    }
+  };
+}
+function filaDeriv(d) {
+  const a = S.A[d.agente_id] || {};
+  return {ID: d.id, CodAgente: a.cod, Agente: a.apellido_nombre, 'Área': a.area_id ? areaTxt(a.area_id) : '', Tipo: d.tipo, 'Nombre del tipo': S.T[d.tipo]?.nombre, Desde: D.fmt(d.desde), Hasta: D.fmt(d.hasta), 'Días': diasContados(d).length, Horas: d.horas ?? '', 'Observación': d.observacion || '',
+    Estado: {pendiente: 'Para confirmar', confirmada: 'Confirmada', rechazada: 'Rechazada'}[d.estado], 'La derivó': d.derivada_por_email || '', 'Derivada el': D.stamp(d.derivada_el), Mensaje: d.mensaje || '', 'La resolvió': d.resuelta_por_email || '', 'Resuelta el': D.stamp(d.resuelta_el), 'Motivo del rechazo': d.motivo_rechazo || '', Novedad: d.novedad_id || '', Archivo: d.importado_de?.archivo || ''};
+}
+// Cartel de RRHH: cada decisión se guarda en el momento
+function abrirConf(ids, pos = 0) {
+  const its = ids.map(id => S.derivadas.find(d => d.id === id)).filter(d => d?.estado === 'pendiente').map(d => {
+    const it = {deriv: d, estado: 'pend', error: '', probs: [], nota: '', toc: {}, ag: d.agente_id, tipo: d.tipo, desde: d.desde, hasta: d.hasta, horas: d.horas, horasTxt: horasATxt(d.horas), observacion: d.observacion || '', anulada: false, origen_id: d.origen_id};
+    it.ini = {ag: it.ag, tipo: it.tipo, desde: it.desde, hasta: it.hasta, horasTxt: it.horasTxt, observacion: it.observacion}; return it; });
+  if (!its.length) return;
+  S.conf = {its, pos: Math.min(Math.max(0, pos), its.length - 1), si: 0, no: 0};
+  $('#dlg').addEventListener('close', () => { const c = S.conf; S.conf = null; if (S.me && c && (c.si || c.no)) { invalidar(); pintar(); } }, {once: true});
+  pintarConf();
+}
+function pintarConf() {
+  const C = S.conf, it = C.its[C.pos], pend = C.its.filter(x => x.estado === 'pend').length;
+  if (!pend) {
+    dialogo({titulo: 'Listo', ancho: '480px', cuerpo: `<p style="margin:0">${[C.si && `Confirmaste ${cuantas(C.si)}: ya ${C.si === 1 ? 'cuenta' : 'cuentan'} en la app.`, C.no && `Rechazaste ${cuantas(C.no)}: no ${C.no === 1 ? 'entra' : 'entran'}.`].filter(Boolean).join(' ') || 'No queda nada para confirmar.'}</p>`, botones: '<button class="btn pri" data-cerrar>Cerrar</button>'});
+    $('#dlg .df .pri').focus(); return;
+  }
+  const d0 = it.deriv, de = d0.importado_de || {};
+  const {d, act} = cartelNovedad(it, {titulo: '¿Está aprobada esta novedad?', nro: C.pos, total: C.its.length, hechas: C.its.length - pend, estado: {si: 'Confirmada', no: 'Rechazada', otra: 'Ya resuelta por otra persona'}[it.estado] || '',
+    cuenta: [C.si && cuantas(C.si, 'confirmadas', 'confirmada'), C.no && cuantas(C.no, 'rechazadas', 'rechazada'), `${pend === 1 ? 'falta' : 'faltan'} ${pend}`].filter(Boolean).join(', '),
+    extra: d0.mensaje ? `<div class="msg info" style="margin-top:10px"><span>Mensaje de ${esc(quienCorto(d0.derivada_por_email))}: ${esc(d0.mensaje)}</span></div>` : '',
+    origen: `Derivada por ${esc(d0.derivada_por_email || '')} (${esc(D.stamp(d0.derivada_el))}).${de.fila ? ` Fila ${esc(de.fila)} de «${esc(de.archivo)}».` : ''}`,
+    juntas: pend > 1 ? 'Confirmar juntas las que quedan' : '', valida: () => validarImp(it, []),
+    botones: it.estado === 'pend' ? '<button class="btn dan" id="cvNo">Rechazar</button><button class="btn pri" id="cvSi" data-si>Confirmar</button>' : '<button class="btn pri" id="cvOtra">Seguir con las que faltan</button>'});
+  if (it.estado !== 'pend') $('.imp-corr', d).classList.add('hide');
+  const mover = p => { C.pos += p; pintarConf(); };
+  $('#iAnt', d).onclick = () => mover(-1); $('#iSig', d).onclick = () => mover(1);
+  const j = $('#iJuntas', d), si = $('#cvSi', d), no = $('#cvNo', d), otra = $('#cvOtra', d);
+  if (j) j.onclick = confJuntas;
+  if (otra) otra.onclick = siguienteConf;
+  if (no) no.onclick = () => { if (cartelListo()) confRechazar(); };
+  if (si) si.onclick = () => {
+    if (!cartelListo() || !act().ok) return;
+    const K = {ag: 'agente_id', tipo: 'tipo', desde: 'desde', hasta: 'hasta', observacion: 'observacion'}, p = {};
+    for (const k in K) if (it[k] !== it.ini[k]) p[K[k]] = it[k] === '' ? null : it[k];
+    if (it.horasTxt !== it.ini.horasTxt || (it.tipo !== it.ini.tipo && !S.T[it.tipo].lleva_horas)) p.horas = impHoras(it);
+    conBoton(si, () => resolverConf(it, 'confirmar', null, Object.keys(p).length ? p : null));
+  };
+}
+function siguienteConf() {
+  const C = S.conf, n = C.its.length;
+  for (let k = 1; k <= n; k++) { const j = (C.pos + k) % n; if (C.its[j].estado === 'pend') { C.pos = j; break; } }
+  pintarConf();
+}
+async function resolverConf(it, accion, motivo, cambios) {
+  const C = S.conf;
+  try {
+    const r = actualizarDeriv(await q(S.sb.rpc('resolver_derivada', {p_id: it.deriv.id, p_accion: accion, p_motivo: motivo, p_cambios: cambios})));
+    it.deriv = r; it.estado = accion === 'confirmar' ? 'si' : 'no'; it.error = ''; C[it.estado]++;
+    if (r.novedad_id) await sumarNovedades([r.novedad_id]);
+  } catch (e) {
+    if (!(await yaResuelta(it))) { it.error = e.message; if (S.conf === C) pintarConf(); return; }
+    toast(e.message, {err: true});
+  }
+  if (S.conf === C) { siguienteConf(); pintarSide(); }
+}
+// ¿La resolvió otra persona mientras el cartel estaba abierto?
+async function yaResuelta(it) {
+  try {
+    const r = await q(S.sb.from('derivadas').select('*').eq('id', it.deriv.id)); if (!r.length || r[0].estado === 'pendiente') return false;
+    it.deriv = actualizarDeriv(r); it.estado = 'otra'; if (it.deriv.novedad_id) await sumarNovedades([it.deriv.novedad_id]); return true;
+  } catch { return false; }
+}
+// Trae las novedades recién creadas, para que los avisos y saldos las cuenten
+async function sumarNovedades(ids) {
+  try {
+    const l = await q(S.sb.from('novedades').select('*').in('id', ids));
+    l.forEach(n => { n.horas = n.horas == null ? null : +n.horas; if (!S.novedades.some(x => x.id === n.id)) S.novedades.push(n); }); _cache = {};
+  } catch (e) { console.warn(e.message); }
+}
+function confRechazar() {
+  const C = S.conf, it = C.its[C.pos];
+  const d = dialogo({titulo: 'Rechazar novedad', ancho: '640px', cuerpo: `<p style="margin-top:0">${pill(it.tipo)} <b>${esc(agNombre(it.ag))}</b>, ${esc(periodoTxt(it))}.</p>
+    <label class="f" for="cvMot">Motivo del rechazo</label><textarea id="cvMot" placeholder="Ej.: no figura la autorización del director"></textarea>
+    <p class="small muted" style="margin-bottom:0">No se carga como novedad. Queda en «Rechazadas» con el motivo, y se puede volver a dejar pendiente.</p>`,
+    botones: '<button class="btn" id="cvVol">Volver</button><button class="btn pri dan" id="cvRe" disabled>Rechazar</button>'});
+  const m = $('#cvMot', d), b = $('#cvRe', d); m.oninput = () => b.disabled = !m.value.trim(); m.focus();
+  $('#cvVol', d).onclick = pintarConf;
+  b.onclick = () => conBoton(b, () => resolverConf(it, 'rechazar', m.value.trim(), null));
+}
+function confJuntas() {
+  const C = S.conf, g = {limpias: [], avisos: [], mal: []}, base = [];
+  for (const it of C.its) {
+    if (it.estado !== 'pend') continue;
+    const cambio = Object.keys(it.ini).some(k => it[k] !== it.ini[k]), v = validarImp(it, base);
+    if (!v.ok || cambio || it.error) g.mal.push(it); else if (v.avisos.length) g.avisos.push(it); else { g.limpias.push(it); base.push({...it, estado: 'ok'}); }
+  }
+  const toma = () => $('#cjAv')?.checked ? g.limpias.concat(g.avisos) : g.limpias;
+  const d = dialogo({titulo: 'Confirmar juntas', ancho: '640px', cuerpo: `<p style="margin-top:0">Vas a confirmar <b id="cjN"></b>. Se cargan en la app y cuentan en los saldos.</p><p id="cjT"></p>
+    ${g.avisos.length ? `<label class="chk"><input type="checkbox" id="cjAv"> <span>Incluir también ${g.avisos.length === 1 ? 'la que tiene un aviso' : `las ${g.avisos.length} que tienen avisos`} (por ejemplo, ${g.avisos.length === 1 ? 'repetida o superpuesta' : 'repetidas o superpuestas'})</span></label>` : ''}
+    ${g.mal.length ? `<p class="small muted" style="margin-bottom:0">${g.mal.length === 1 ? 'Una queda para verla aparte.' : `${g.mal.length} quedan para verlas aparte.`}</p>` : ''}`,
+    botones: '<button class="btn" id="cjNo">Volver</button><button class="btn pri" id="cjSi"></button>'});
+  _cartelEl = performance.now();
+  const dib = () => { const l = toma(); $('#cjN', d).textContent = cuantas(l.length); $('#cjT', d).innerHTML = pillsTipo(l); $('#cjSi', d).textContent = `Confirmar ${l.length}`; $('#cjSi', d).disabled = !l.length; };
+  dib(); if ($('#cjAv', d)) $('#cjAv', d).onchange = dib;
+  $('#cjNo', d).onclick = pintarConf;
+  $('#cjSi', d).onclick = e => { if (!cartelListo()) return; const l = toma(); conBoton(e.currentTarget, async () => {
+    const r = await q(S.sb.rpc('resolver_derivadas', {p_ids: l.map(x => x.deriv.id), p_accion: 'confirmar'})), f = new Map((r.fallas || []).map(z => [z.id, z.error]));
+    l.forEach(x => { if (f.has(x.deriv.id)) x.error = traducirError(f.get(x.deriv.id)); else { x.estado = 'si'; C.si++; } });
+    try { await cargarDatos(); } catch {}
+    l.forEach(x => { if (x.error && S.derivadas.find(z => z.id === x.deriv.id)?.estado !== 'pendiente') { x.estado = 'otra'; x.error = ''; } });
+    if (S.conf === C) { siguienteConf(); pintarSide(); }
+  }); };
+}
 
 /* ---------- Copias de seguridad ---------- */
 const ORIGEN_COPIA = {manual: 'Descargada a mano', automatica: 'Descarga automática en una PC', github: 'Copia de GitHub cada 3 días (cifrada)'};
@@ -3804,6 +4037,7 @@ async function descargarCopiaCompleta(origen = 'manual') {
       ['Guardias fijas', S.fijas.map(f => ({CodAgente: S.A[f.agente_id]?.cod, Agente: agNombre(f.agente_id), Trabaja: DIAS_SEM[f.dia_guardia], 'Se devuelve': lista(f.dias_devuelve.map(d => DIAS_SEM[d])), Activo: f.activo ? 'Sí' : 'No'}))]] : []),
     ...(S.hayCupos ? [['Vacaciones', [...S.cupos.values()].filter(c => c.dias != null).map(c => { const e = estadoCupo(c.agente_id, S.T[c.tipo], c.anio); return {CodAgente: S.A[c.agente_id]?.cod, Agente: agNombre(c.agente_id), Tipo: c.tipo, Año: c.anio, Total: c.dias, Usados: e.usados, 'En trámite': e.tramite, Quedan: e.queda}; })]] : []),
     ...(S.vacPer.length ? [['Vacaciones por período', S.vacPer.flatMap(p => S.agentes.filter(a => a.activo).map(a => { const x = vacDe(p, a.id), r = vacReparto(p, x); return {Período: p.nombre, Desde: D.fmt(p.desde), Hasta: D.fmt(p.hasta), CodAgente: a.cod, Agente: a.apellido_nombre, Situación: cap(vacTxt(p, x)), 'Se toma': r.fijos, 'Para elegir': r.elegir}; }))]] : []),
+    ...(S.derivadas.length ? [['Derivadas a RRHH', S.derivadas.map(filaDeriv)]] : []),
     ['Agentes', S.agentes.map(a => ({CodAgente: a.cod, 'Apellido y nombre': a.apellido_nombre, Legajo: a.legajo || '', Activo: a.activo ? 'Sí' : 'No', Email: a.email || '', 'Área': a.area_id ? areaTxt(a.area_id) : ''}))],
     ...anios.map(y => [`Saldos ${y}`, filasSaldos(y).map(x => ({CodAgente: x.a.cod, Agente: x.a.apellido_nombre, 'Saldo de horas': +x.saldo.toFixed(2), ...Object.fromEntries(Object.entries(x.vals).map(([k, v]) => [k, +(+v).toFixed(2)]))}))]),
     ['Tipos', S.tipos.map(t => ({...t}))],
@@ -4178,13 +4412,14 @@ function diffHTML(r) {
   }
   if (r.tabla === 'adjuntos' && c.nombre) { const nv = S.novedades.find(x => x.id === +c.novedad_id); return `<div>Certificado «${esc(c.nombre)}»${nv ? ` de ${esc(agNombre(nv.agente_id))}, ${esc(D.fmt(nv.desde))}` : ''}</div>`; }
   if (r.tabla === 'solicitudes' && c.tipo) return `<div>Pidió ${pill(c.tipo, false)} ${esc(agNombre(c.agente_id))}, ${esc(D.fmt(c.desde))}${c.hasta !== c.desde ? ' al ' + esc(D.fmt(c.hasta)) : ''}${c.horas != null ? ', ' + esc(fmtH(+c.horas)) : ''} (${esc(EST[c.estado]?.[1] || c.estado)})</div>`;
+  if (r.tabla === 'derivadas' && c.origen_id) return `<div>Derivó a RRHH ${pill(c.tipo, false)} ${esc(agNombre(c.agente_id))}, ${esc(D.fmt(c.desde))}${c.hasta !== c.desde ? ' al ' + esc(D.fmt(c.hasta)) : ''}${c.horas != null ? ', ' + esc(fmtH(+c.horas)) : ''}</div>`;
   if (r.tabla === 'novedades' && c.tipo) return `<div>${pill(c.tipo, false)} ${esc(agNombre(c.agente_id))}, ${esc(D.fmt(c.desde))}${c.hasta !== c.desde ? ' al ' + esc(D.fmt(c.hasta)) : ''}${c.horas != null ? ', ' + esc(fmtH(+c.horas)) : ''}</div>`;
   return `<div class="muted">${esc(Object.entries(c).filter(([k]) => CAMPOS[k]).map(([k, v]) => `${CAMPOS[k]}: ${valCampo(k, v)}`).join(', ') || JSON.stringify(c).slice(0, 200))}</div>`;
 }
 ADMIN.registro = () => ({
   html: encabezado('Registro de cambios', 'Todo lo que se cargó, editó, anuló o restauró, con quién lo hizo y cuándo. Nadie puede modificar ni borrar este registro, tampoco el administrador.') + `
     <div class="row" style="margin-bottom:12px"><div style="flex:0 1 320px"><input type="search" id="rTxt" placeholder="Filtrar por usuario, acción, agente…"></div>
-      <div style="flex:0 0 auto"><select id="rTab" style="width:auto"><option value="">Todas las tablas</option><option value="novedades">Novedades</option><option value="agentes">Agentes</option><option value="operadores">Operadores</option><option value="tipos">Tipos</option><option value="feriados">Feriados</option><option value="adjuntos">Certificados</option><option value="solicitudes">Solicitudes</option><option value="areas">Áreas</option><option value="aprobadores">Aprobadores</option><option value="reglas">Reglas</option><option value="cupos">Totales de vacaciones</option><option value="vac_agentes">Quién cubre vacaciones</option><option value="vac_periodos">Períodos de vacaciones</option><option value="guardias_fijas">Guardias fijas</option><option value="compensaciones">Compensaciones</option><option value="anios_cerrados">Cierres</option></select></div></div>
+      <div style="flex:0 0 auto"><select id="rTab" style="width:auto"><option value="">Todas las tablas</option><option value="novedades">Novedades</option><option value="agentes">Agentes</option><option value="operadores">Operadores</option><option value="tipos">Tipos</option><option value="feriados">Feriados</option><option value="adjuntos">Certificados</option><option value="solicitudes">Solicitudes</option><option value="derivadas">Derivadas a RRHH</option><option value="areas">Áreas</option><option value="aprobadores">Aprobadores</option><option value="reglas">Reglas</option><option value="cupos">Totales de vacaciones</option><option value="vac_agentes">Quién cubre vacaciones</option><option value="vac_periodos">Períodos de vacaciones</option><option value="guardias_fijas">Guardias fijas</option><option value="compensaciones">Compensaciones</option><option value="anios_cerrados">Cierres</option></select></div></div>
     <div id="rL"><div class="spinner"></div></div>`,
   async mount(root) {
     let filas = [];
@@ -4395,7 +4630,7 @@ async function arrancar() {
     latir();
     await cargarDatos(pedido);
     $('#login').classList.add('hide'); $('#boot').classList.add('hide'); $('#app').classList.remove('hide');
-    pintar();
+    pintar(); avisarDerivadas();
     setTimeout(copiaAutomatica, 1500);
     setTimeout(() => cargarXLSX().catch(() => {}), 2500);   // queda lista sin demorar la entrada
   } catch (e) {
