@@ -228,6 +228,12 @@ dialog .dh{display:flex;justify-content:space-between;align-items:center;padding
 dialog .dh h2{margin:0;font-size:18px}
 dialog .db{padding:18px 20px;max-height:72vh;overflow:auto}
 dialog .df{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line);background:#f8fafc;border-radius:0 0 12px 12px}
+/* cartel de aprobación de lo importado */
+.imp-av{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.imp-corr{border-top:1px solid var(--line);padding-top:10px}.imp-corr summary{cursor:pointer;color:var(--accent);font-weight:500}
+.imp-corr select,.imp-corr textarea{width:100%}
+.imp-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}.imp-nav .link{margin-left:auto;font-size:13.5px}
+dialog .db:focus{outline:none}
 .x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--ink3);padding:4px 8px}
 #toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:100}
 .toast{background:var(--ink);color:#fff;padding:11px 14px;border-radius:var(--r);display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px #0004;max-width:420px;font-size:14px;animation:tin .18s ease-out}
@@ -1273,7 +1279,7 @@ function validarNovedad(F) {
     else {
       const yd = +F.desde.slice(0, 4), yh = +F.hasta.slice(0, 4), yo = new Date().getFullYear();
       if (yd !== yh) errores.push(`El período pasa de ${yd} a ${yh}. Cargalo en dos novedades: una hasta el 31/12/${yd} y otra desde el 01/01/${yh}.`);
-      if (Math.abs(yd - yo) > 1) errores.push(`El año ${yd} está fuera del rango permitido (${yo - 1} a ${yo + 1}). Revisá la fecha.`);
+      if (Math.abs(yd - yo) > 1) F.importado ? avisos.push(`Es del año ${yd}. Revisá que la fecha esté bien.`) : errores.push(`El año ${yd} está fuera del rango permitido (${yo - 1} a ${yo + 1}). Revisá la fecha.`);
       if (anioCerrado(yd)) errores.push(`El año ${yd} está cerrado: no acepta cargas ni cambios.`);
       if (F.editId) { const o = S.novedades.find(n => n.id === F.editId); if (o && anioCerrado(o.anio)) errores.push(`Esta novedad es de ${o.anio}, que está cerrado.`); }
       if (t && !errores.length) {
@@ -1281,7 +1287,7 @@ function validarNovedad(F) {
         diasCorridos = D.rango(F.desde, F.hasta).length;
         dias = diasContados(n).length;
         if (diasCorridos > 400) errores.push('El período es demasiado largo. Revisá las fechas.');
-        if (t.solo_habiles && dias === 0) errores.push('El período no tiene días hábiles (solo fines de semana o feriados).');
+        if (t.solo_habiles && dias === 0) (F.importado ? avisos : errores).push('El período no tiene días hábiles (solo fines de semana o feriados).');
       }
     }
   }
@@ -3458,22 +3464,35 @@ function editarAgente(id) {
    ===================================================================== */
 
 /* ---------- Importar ---------- */
+// Todo lo que trae un archivo pasa por el cartel de aprobación: nada se guarda hasta aprobarlo y tocar «Cargar».
+// La revisión queda en S.imp (en memoria): sigue ahí si se cierra el cartel, se cambia de pantalla o vence la sesión.
 ADMIN.importar = () => ({
-  html: encabezado('Importar datos', 'Trae agentes y novedades desde la planilla de Google (descargada como Excel), desde un CSV o desde una copia de seguridad de esta app. Si importás el mismo archivo dos veces, no se duplica nada.') + `
+  html: encabezado('Importar datos', 'Trae novedades y agentes desde un Excel, un CSV o una copia de seguridad de esta app. Antes de guardar, un cartel te muestra cada novedad para que la apruebes, la corrijas o la descartes. Lo que no aprobás no entra.') + `
     <div class="grid2"><div class="card">
       <h2>1. Elegí el archivo</h2>
       <ol class="steps small" style="margin-bottom:14px">
-        <li>En la planilla v2 de Google: Archivo, Descargar, Microsoft Excel (.xlsx).</li>
-        <li>Elegí ese archivo acá. Se leen las hojas «Agentes» y «Novedades» (y «Novedades AAAA» si hay años cerrados).</li>
-        <li>Revisá el resumen y tocá «Importar».</li></ol>
+        <li>Elegí el Excel. Se leen las hojas «Novedades» (también «Novedades AAAA») y «Agentes».</li>
+        <li>Se abre el cartel: aprobá, corregí o descartá cada novedad.</li>
+        <li>Al terminar, tocá «Cargar». Recién ahí se guardan las aprobadas.</li></ol>
       <input type="file" id="iFile" accept=".xlsx,.xls,.csv">
       <div id="iRes" style="margin-top:16px"></div>
     </div>
     <div class="card"><h2>Columnas que se reconocen</h2>
       <p class="small" style="margin-top:0"><b>Agentes:</b> CodAgente, Apellido y nombre, Legajo, Activo.</p>
-      <p class="small"><b>Novedades:</b> ID, CodAgente, Agente, Tipo (EP, EC, A43, HP, HC, V, AJ), Desde, Hasta, Horas o Minutos, Observación, Anulada, Motivo anulación, Cargado por, Cargado el.</p>
-      <p class="small muted">Si falta CodAgente, se busca por apellido y nombre. Las fechas pueden venir como fecha de Excel, 31/12/2026 o 2026-12-31. Las horas aceptan coma decimal. Quién y cuándo cargó cada novedad en la planilla queda guardado junto a la novedad importada.</p></div></div>`,
-  mount(root) { $('#iFile', root).onchange = e => leerImportacion(e.target.files[0], $('#iRes', root)); }
+      <p class="small"><b>Novedades:</b> ID, CodAgente, Agente, Tipo (${S.tipos.filter(t => t.activo).map(t => esc(t.codigo)).join(', ')}), Desde, Hasta, Horas o Minutos, Observación, Anulada, Motivo anulación, Cargado por, Cargado el.</p>
+      <p class="small muted">Si falta CodAgente, se busca por apellido y nombre. Las fechas pueden venir como fecha de Excel, 31/12/2026 o 2026-12-31. Las horas aceptan coma decimal. Si importás el mismo archivo dos veces, lo que ya se cargó no vuelve a aparecer. Quién y cuándo cargó cada novedad en la planilla queda guardado junto a la novedad importada.</p></div></div>`,
+  mount(root) {
+    if (S.imp && S.imp.usuario !== S.me.user_id) S.imp = null;
+    const inp = $('#iFile', root);
+    inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      if (S.imp?.cargando) { inp.value = ''; toast('Esperá a que termine de guardar.', {err: true}); return; }
+      const c = cuentaImp();
+      if (c.ok && !(await confirmar('¿Cambiar de archivo?', `Aprobaste ${c.ok} ${c.ok === 1 ? 'novedad' : 'novedades'} de «${esc(S.imp.archivo)}» y todavía no ${c.ok === 1 ? 'la cargaste' : 'las cargaste'}. Si abrís otro archivo, esa revisión se pierde.`, {si: 'Abrir el otro archivo', peligro: true}))) { inp.value = ''; return; }
+      await leerImportacion(f, $('#iRes', root)); inp.value = '';
+    };
+    pintarImp();
+  }
 });
 const H = s => norm(s).replace(/[^a-z0-9]/g, '');
 function col(row, ...nombres) { for (const k of Object.keys(row)) if (nombres.includes(H(k))) { const v = row[k]; if (v !== '' && v != null) return v; } return ''; }
@@ -3486,6 +3505,8 @@ function fechaImp(v) {
   m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
   return null;
 }
+// Como fechaImp, pero rechaza las que no existen (31/02, mes 13)
+const fechaOk = v => { const f = fechaImp(v); if (!f) return null; try { return D.iso(D.parse(f)) === f ? f : null; } catch { return null; } };
 const verdadero = v => v === true || ['true', 'verdadero', 'si', 'sí', 'x', '1', 'anulada'].includes(norm(v));
 function numImp(v) { if (v === '' || v == null) return null; if (typeof v === 'number') return v; const n = parseFloat(String(v).replace(/\./g, (m, i, s) => s.includes(',') ? '' : '.').replace(',', '.')); return isNaN(n) ? NaN : n; }
 function tipoImp(v) {
@@ -3497,8 +3518,10 @@ function tipoImp(v) {
   const n = norm(s); const t = S.tipos.find(t => norm(t.nombre) === n); return t?.codigo || null;
 }
 const nombreImp = s => norm(s).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ');   // sin importar comas ni orden
+const horasATxt = h => h == null ? '' : String(Math.round(h * 100) / 100).replace('.', ',');
 async function leerImportacion(file, out) {
   if (!file) return;
+  S.imp = null;
   out.innerHTML = '<div class="spinner"></div>';
   try {
     await cargarXLSX();
@@ -3506,80 +3529,266 @@ async function leerImportacion(file, out) {
     const hojas = wb.SheetNames.map(n => ({n, filas: XLSX.utils.sheet_to_json(wb.Sheets[n], {raw: true, defval: ''})}));
     const esNov = h => H(h.n).startsWith('novedades') || (h.filas[0] && Object.keys(h.filas[0]).some(k => H(k) === 'desde'));
     const esAg = h => !esNov(h) && (H(h.n).startsWith('agentes') || (h.filas[0] && Object.keys(h.filas[0]).some(k => ['apellidoynombre', 'codagente'].includes(H(k)))));
-    const agRows = hojas.filter(esAg).flatMap(h => h.filas), novRows = hojas.filter(esNov).flatMap(h => h.filas.map(f => ({...f, __hoja: h.n})));
-    const errores = [];
+    const agRows = hojas.filter(esAg).flatMap(h => h.filas);
+    const novRows = hojas.filter(esNov).flatMap(h => h.filas.map((f, i) => ({...f, __hoja: h.n, __fila: (f.__rowNum__ ?? i + 1) + 1})));
     // agentes
-    const agentesNuevos = new Map();
-    const existe = cod => S.agentes.some(a => a.cod === cod);
+    const nuevos = new Map(), errAg = [], porCod = new Map(S.agentes.map(a => [a.cod, a])), porNombre = new Map();
+    const sumarNombre = (nom, ref) => { const k = nombreImp(nom); (porNombre.get(k) || porNombre.set(k, []).get(k)).push(ref); };
+    S.agentes.forEach(a => sumarNombre(a.apellido_nombre, a.id));
     for (const r of agRows) {
       const cod = String(col(r, 'codagente', 'cod', 'codigo', 'codigoagente')).trim(), nom = String(col(r, 'apellidoynombre', 'agente', 'nombre', 'apellidoynombres')).trim();
       if (!cod && !nom) continue;
-      if (!cod || !nom) { errores.push(`Agente sin código o sin nombre: «${cod || nom}».`); continue; }
-      if (!existe(cod) && !agentesNuevos.has(cod)) agentesNuevos.set(cod, {cod, apellido_nombre: nom.replace(/\s+/g, ' '), legajo: String(col(r, 'legajo')).trim() || null, activo: col(r, 'activo') === '' ? true : verdadero(col(r, 'activo'))});
+      if (!cod || !nom) { errAg.push(`Agente sin código o sin nombre: «${cod || nom}».`); continue; }
+      if (porCod.has(cod) || nuevos.has(cod)) continue;
+      nuevos.set(cod, {cod, apellido_nombre: nom.replace(/\s+/g, ' '), legajo: String(col(r, 'legajo')).trim() || null, activo: col(r, 'activo') === '' ? true : verdadero(col(r, 'activo')), deHoja: true});
+      sumarNombre(nom, 'n:' + cod);
     }
-    // novedades
-    const novs = [];
-    novRows.forEach((r, i) => {
-      const fila = `${r.__hoja}, fila ${i + 2}`;
-      let cod = String(col(r, 'codagente', 'cod', 'codigoagente')).trim();
-      const nom = String(col(r, 'agente', 'apellidoynombre')).trim();
-      const tipo = tipoImp(col(r, 'tipo', 'codigo', 'codtipo'));
-      const desde = fechaImp(col(r, 'desde', 'fechadesde', 'fecha')), hasta = fechaImp(col(r, 'hasta', 'fechahasta')) || desde;
-      if (!cod && !tipo && !desde) return; // fila vacía
-      if (!cod && nom) { const k = nombreImp(nom), m = S.agentes.filter(a => nombreImp(a.apellido_nombre) === k); if (m.length === 1) cod = m[0].cod; else return errores.push(`${fila}: «${nom}» ${m.length ? 'coincide con más de un agente' : 'no coincide con ningún agente'}.`); }
-      if (!cod) return errores.push(`${fila}: falta el agente.`);
-      if (!existe(cod) && !agentesNuevos.has(cod)) { if (nom) agentesNuevos.set(cod, {cod, apellido_nombre: nom, legajo: null, activo: true}); else return errores.push(`${fila}: el agente ${cod} no existe.`); }
-      if (!tipo) return errores.push(`${fila}: tipo «${col(r, 'tipo')}» no reconocido.`);
-      if (!desde) return errores.push(`${fila}: fecha «desde» no válida.`);
-      if (hasta < desde) return errores.push(`${fila}: «hasta» es anterior a «desde».`);
-      if (desde.slice(0, 4) !== hasta.slice(0, 4)) return errores.push(`${fila}: el período cruza de año; partilo en dos en la planilla.`);
-      let horas = numImp(col(r, 'horas'));
-      if (horas == null) { const min = numImp(col(r, 'minutos')); if (min != null && !isNaN(min)) horas = Math.round(min / 60 * 100) / 100; }
-      if (Number.isNaN(horas)) return errores.push(`${fila}: horas no válidas.`);
-      if (S.T[tipo].lleva_horas && horas == null) return errores.push(`${fila}: ${tipo} necesita horas.`);
-      if (!S.T[tipo].lleva_horas) horas = null;
-      if (horas != null && horas < 0 && S.T[tipo].efecto !== 'ajuste') return errores.push(`${fila}: horas negativas.`);
-      if (anioCerrado(+desde.slice(0, 4))) return errores.push(`${fila}: el año ${desde.slice(0, 4)} está cerrado.`);
-      const anulada = verdadero(col(r, 'anulada'));
-      const idOrig = String(col(r, 'id')).trim();
-      novs.push({cod, tipo, desde, hasta, horas, observacion: String(col(r, 'observacion', 'obs', 'observaciones')).trim() || null,
-        anulada, motivo_anulacion: anulada ? (String(col(r, 'motivoanulacion', 'motivo')).trim() || 'Anulada en la planilla de origen') : null,
-        origen: 'importacion', origen_id: ['imp', cod, tipo, desde, hasta, horas ?? '', idOrig].join('|'),
-        importado_de: {archivo: file.name, hoja: r.__hoja, id: idOrig || null, cargado_por: String(col(r, 'cargadopor')).trim() || null, cargado_el: String(col(r, 'cargadoel')).trim() || null}});
-    });
-    const ya = new Set(S.novedades.map(n => n.origen_id).filter(Boolean));
-    const nuevas = novs.filter(n => !ya.has(n.origen_id));
-    const porTipo = {}; nuevas.forEach(n => porTipo[n.tipo] = (porTipo[n.tipo] || 0) + 1);
-    out.innerHTML = `<h2>2. Revisá antes de importar</h2>
-      <div class="kpis" style="margin-bottom:12px"><div class="kpi"><div class="l">Agentes nuevos</div><div class="n">${agentesNuevos.size}</div></div>
-        <div class="kpi"><div class="l">Novedades nuevas</div><div class="n">${nuevas.length}</div><div class="s">${novs.length - nuevas.length} ya estaban importadas</div></div>
-        <div class="kpi" style="--c:var(--danger)"><div class="l">Filas con problemas</div><div class="n">${errores.length}</div></div></div>
-      <p class="small">${Object.entries(porTipo).map(([k, v]) => pill(k, false) + ' ' + v).join('&nbsp;&nbsp; ') || ''}</p>
-      ${errores.length ? `<details class="msg warn" style="display:block"><summary>Ver ${errores.length} filas que no se van a importar</summary><ul class="small">${errores.slice(0, 200).map(e => `<li>${esc(e)}</li>`).join('')}</ul></details>` : ''}
-      ${agentesNuevos.size || nuevas.length ? `<button class="btn pri big" id="iGo" style="margin-top:14px">Importar ${agentesNuevos.size ? agentesNuevos.size + ' agentes y ' : ''}${nuevas.length} novedades</button>` : '<div class="msg ok" style="margin-top:12px">No hay nada nuevo para importar.</div>'}
-      <div id="iProg" class="small muted" style="margin-top:10px"></div>`;
-    const go = $('#iGo', out);
-    if (go) go.onclick = () => conBoton(go, async () => {
-      const prog = $('#iProg', out);
-      if (agentesNuevos.size) { prog.textContent = 'Guardando agentes…'; await q(S.sb.from('agentes').upsert([...agentesNuevos.values()], {onConflict: 'cod', ignoreDuplicates: true}).select()); }
-      const agentes = await traerTodo('agentes', 'apellido_nombre'); const porCod = new Map(agentes.map(a => [a.cod, a.id]));
-      const filas = nuevas.map(({cod, ...n}) => ({...n, agente_id: porCod.get(cod)}));
-      let ok = 0; const fallas = [];
-      for (let i = 0; i < filas.length; i += 200) {
-        const lote = filas.slice(i, i + 200);
-        prog.textContent = `Guardando novedades ${i + 1} a ${i + lote.length} de ${filas.length}…`;
-        const {error} = await S.sb.from('novedades').upsert(lote, {onConflict: 'origen_id', ignoreDuplicates: true});
-        if (!error) { ok += lote.length; continue; }
-        for (const f of lote) { const r = await S.sb.from('novedades').upsert([f], {onConflict: 'origen_id', ignoreDuplicates: true}); if (r.error) fallas.push(`${f.importado_de.hoja} ${agentes.find(a => a.id === f.agente_id)?.apellido_nombre} ${D.fmt(f.desde)}: ${traducirError(r.error)}`); else ok++; }
-      }
-      await cargarDatos();
-      out.innerHTML = `<div class="msg ok">Importación terminada: ${agentesNuevos.size} agentes y ${ok} novedades.</div>` +
-        (fallas.length ? `<div class="msg err"><div>No se pudieron importar ${fallas.length}:<ul class="small">${fallas.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div></div>` : '') +
-        `<p><a href="#/saldos">Comparar saldos con la planilla</a></p>`;
-      pintarSide();
-    });
+    // novedades: las filas con problemas también van al cartel, para corregirlas ahí
+    const items = [], ya = new Set(S.novedades.map(n => n.origen_id).filter(Boolean)), vistos = new Set();
+    let yaEstaban = 0, repetidas = 0;
+    for (const r of novRows) {
+      const cod = String(col(r, 'codagente', 'cod', 'codigoagente')).trim(), nom = String(col(r, 'agente', 'apellidoynombre')).trim();
+      const cTipo = col(r, 'tipo', 'codigo', 'codtipo'), cDesde = col(r, 'desde', 'fechadesde', 'fecha'), cHasta = col(r, 'hasta', 'fechahasta'), cHoras = col(r, 'horas'), cMin = col(r, 'minutos');
+      if (!cod && cTipo === '' && cDesde === '') continue;   // fila vacía
+      const probs = [], mal = (c, t) => probs.push({c, t});
+      // agente: por código; si el código no existe, por nombre
+      let ag = null, nota = '';
+      const iguales = nom ? porNombre.get(nombreImp(nom)) || [] : [];
+      if (cod && porCod.has(cod)) {
+        const a = porCod.get(cod), x = nombreImp(nom).split(' ').filter(Boolean), y = nombreImp(a.apellido_nombre).split(' ');
+        ag = a.id;
+        if (x.length && !x.every(p => y.includes(p)) && !y.every(p => x.includes(p))) nota = `En el archivo dice «${nom}», pero el código ${cod} es de ${titulo(a.apellido_nombre)}.`;
+      } else if (cod && nuevos.has(cod)) ag = 'n:' + cod;
+      else if (iguales.length === 1) { ag = iguales[0]; if (cod) nota = `El código ${cod} no existe en la app: se tomó el agente por el nombre.`; }
+      else if (cod && nom && !iguales.length) { nuevos.set(cod, {cod, apellido_nombre: nom.replace(/\s+/g, ' '), legajo: null, activo: true}); ag = 'n:' + cod; sumarNombre(nom, ag); }
+      else mal('ag', nom ? (iguales.length ? `«${nom}» coincide con más de un agente. Elegí cuál es.` : `«${nom}» no coincide con ningún agente. Elegí a quién corresponde.`) : cod ? `El agente ${cod} no existe en la app. Elegí a quién corresponde.` : 'Falta el agente.');
+      const tipo = tipoImp(cTipo); if (!tipo) mal('tipo', cTipo === '' ? 'Falta el tipo de novedad.' : `El tipo «${cTipo}» no existe en la app. Elegí cuál es.`);
+      const desde = fechaOk(cDesde); if (!desde) mal('desde', cDesde === '' ? 'Falta la fecha «desde».' : `La fecha «desde» no se entiende: «${cDesde}».`);
+      const hasta = cHasta === '' ? desde : fechaOk(cHasta); if (!hasta && cHasta !== '') mal('hasta', `La fecha «hasta» no se entiende: «${cHasta}».`);
+      let horas = numImp(cHoras), minutos = null;
+      if (horas == null) { minutos = numImp(cMin); if (minutos != null && !isNaN(minutos)) horas = Math.round(minutos / 60 * 100) / 100; }
+      if (Number.isNaN(horas) || Number.isNaN(minutos)) { horas = null; mal('horas', `Las horas no se entienden: «${cHoras !== '' ? cHoras : cMin}».`); }
+      const anulada = verdadero(col(r, 'anulada')), idOrig = String(col(r, 'id')).trim();
+      const codFinal = cod || (typeof ag === 'string' ? ag.slice(2) : S.A[ag]?.cod);
+      const origen_id = (probs.length || nota ? ['imp?', cod || nom, cTipo, cDesde, cHasta, cHoras !== '' ? cHoras : cMin, idOrig] : ['imp', codFinal, tipo, desde, hasta, (S.T[tipo].lleva_horas ? horas : null) ?? '', idOrig]).join('|');
+      if (ya.has(origen_id)) { yaEstaban++; continue; }
+      if (vistos.has(origen_id)) { repetidas++; continue; }
+      vistos.add(origen_id);
+      const f = v => fechaOk(v) ? D.fmt(fechaOk(v)) : String(v), it = {estado: 'pend', error: '', probs, nota, toc: {}, ag, tipo, desde, hasta, horas, horasTxt: horasATxt(horas),
+        observacion: String(col(r, 'observacion', 'obs', 'observaciones')).trim(), anulada, motivo: anulada ? String(col(r, 'motivoanulacion', 'motivo')).trim() || 'Anulada en la planilla de origen' : null, origen_id,
+        crudo: {agente: nom || cod, tipo: String(cTipo), desde: f(cDesde), hasta: f(cHasta), horas: cHoras !== '' ? String(cHoras).replace('.', ',') + ' h' : cMin !== '' ? cMin + ' min' : ''},
+        de: {archivo: file.name, hoja: r.__hoja, fila: r.__fila, id: idOrig || null, cargado_por: String(col(r, 'cargadopor')).trim() || null, cargado_el: String(col(r, 'cargadoel')).trim() || null}};
+      it.ini = {ag: it.ag, tipo: it.tipo, desde: it.desde, hasta: it.hasta, horasTxt: it.horasTxt, observacion: it.observacion};
+      items.push(it);
+    }
+    S.imp = {usuario: S.me.user_id, archivo: file.name, items, nuevos, errAg, yaEstaban, repetidas, pos: 0, crearAg: true, cargando: false, res: null};
+    pintarImp();
+    if (items.length) abrirCartel();
   } catch (e) { console.error(e); out.innerHTML = `<div class="msg err">No se pudo leer el archivo: ${esc(e.message)}</div>`; }
 }
+
+/* ---------- Cartel de aprobación de lo importado ---------- */
+const EST_IMP = {pend: 'Por aprobar', ok: 'Aprobada', no: 'Descartada', carg: 'Cargada'};
+const cuantas = (k, f = 'novedades', s = 'novedad') => `${k} ${k === 1 ? s : f}`;
+function cuentaImp() { const c = {pend: 0, ok: 0, no: 0, carg: 0}; (S.imp?.items || []).forEach(x => c[x.estado]++); return c; }
+const impNuevo = ag => typeof ag === 'string' ? S.imp.nuevos.get(ag.slice(2)) : null;
+const impAgNombre = ag => ag == null ? '' : impNuevo(ag) ? titulo(impNuevo(ag).apellido_nombre) : agNombre(ag);
+const impHoras = (it, v) => S.T[it.tipo]?.lleva_horas ? (it.horasTxt === it.ini.horasTxt ? it.horas : v.horas) : null;
+// Horas que corresponden por los días del período (EP y EC: 6 por día hábil)
+function impSugerida(it) {
+  const t = S.T[it.tipo]; if (!t?.lleva_horas || !t.horas_por_dia || !it.desde || !it.hasta || it.hasta < it.desde || it.desde.slice(0, 4) !== it.hasta.slice(0, 4)) return null;
+  return diasContados(it).length * t.horas_por_dia || null;
+}
+// Valida como la carga a mano, contando además lo ya aprobado de este archivo
+function validarImp(it, items = S.imp.items) {
+  const nov0 = S.novedades, A0 = S.A, c0 = _cache, nuevo = impNuevo(it.ag), t = S.T[it.tipo];
+  try {
+    if (nuevo) S.A = {...A0, [it.ag]: {id: it.ag, ...nuevo}};
+    S.novedades = nov0.filter(n => n.agente_id === it.ag).concat(items.filter(o => o.estado === 'ok' && o.ag === it.ag && o.origen_id !== it.origen_id && !o.anulada)
+      .map(o => ({id: 'imp', agente_id: o.ag, tipo: o.tipo, desde: o.desde, hasta: o.hasta, horas: S.T[o.tipo]?.lleva_horas ? parseHoras(o.horasTxt) : null, anio: +o.desde.slice(0, 4), anulada: false, deArchivo: true})));
+    _cache = {};
+    const v = validarNovedad({agente_id: it.ag, tipo: it.tipo, desde: it.desde, hasta: it.hasta, horasTxt: it.horasTxt, importado: true});
+    const probs = it.probs.filter(p => !it.toc[p.c] && !(p.c === 'horas' && t && !t.lleva_horas));
+    const faltan = probs.length ? [] : [!it.desde && 'Falta la fecha «desde».', it.desde && !it.hasta && 'Falta la fecha «hasta».'].filter(Boolean);
+    v.errores = [...probs.map(p => esc(p.t)), ...v.errores, ...(probs.length ? [] : [...v.pendientes, ...faltan])];
+    v.ok = v.ok && !probs.length;
+    const h = t?.lleva_horas ? v.horas : null;
+    const igual = v.ok && S.novedades.find(n => !n.anulada && n.tipo === it.tipo && n.desde === it.desde && n.hasta === it.hasta && (n.horas == null || h == null ? n.horas == h : Math.abs(n.horas - h) < 0.005));
+    if (igual) v.avisos = [`<span><b>Ya hay una igual</b> ${igual.deArchivo ? 'aprobada en este mismo archivo' : 'cargada en la app'}: mismo agente, tipo, fechas${h == null ? '' : ' y horas'}. Si es la misma, descartala.</span>`, ...v.avisos.filter(a => a !== `Se superpone con ${esc(t.nombre)} del ${periodoTxt(igual)}.`)];
+    if (it.nota && it.ag === it.ini.ag) v.avisos.unshift(esc(it.nota));
+    if (nuevo && !nuevo.deHoja) v.avisos.unshift(`<span><b>${esc(titulo(nuevo.apellido_nombre))}</b> no está en la app: al cargar se crea como agente nuevo, con el código ${esc(nuevo.cod)}. Si ya existe con otro nombre, elegilo en «Corregir».</span>`);
+    if (it.anulada) v.avisos = [];
+    return v;
+  } finally { S.novedades = nov0; S.A = A0; _cache = c0; }
+}
+let _cartelEl = 0;
+const cartelListo = () => performance.now() - _cartelEl > 350;   // un doble clic no aprueba también la siguiente
+function abrirCartel(pos) {
+  const I = S.imp; if (!I || I.cargando) return;
+  I.pos = pos ?? I.items.findIndex(x => x.estado === 'pend');
+  pintarCartel();
+  $('#dlg').addEventListener('close', pintarImp, {once: true});
+}
+function siguienteImp() {
+  const I = S.imp, n = I.items.length;
+  for (let k = 1; k <= n; k++) { const j = (I.pos + k) % n; if (I.items[j].estado === 'pend') { I.pos = j; return pintarCartel(); } }
+  I.pos = -1; pintarCartel();
+}
+function pintarCartel() {
+  const I = S.imp; if (I.pos < 0) return cartelFinal();
+  const it = I.items[I.pos], ver = I.items.filter(x => x.estado !== 'carg'), nro = ver.indexOf(it), c = cuentaImp(), hechas = c.ok + c.no;
+  const toks = nombreImp(it.crudo.agente).split(' ').filter(x => x.length > 2), op = a => `<option value="${a.id}" ${it.ag === a.id ? 'selected' : ''}>${esc(titulo(a.apellido_nombre))} (${esc(a.cod)})</option>`;
+  const activos = S.agentes.filter(a => a.activo || a.id === it.ag), parec = it.ini.ag == null || impNuevo(it.ini.ag) ? activos.filter(a => { const y = nombreImp(a.apellido_nombre).split(' '); return toks.some(x => y.some(z => z.slice(0, 4) === x.slice(0, 4))); }) : [];
+  const n0 = impNuevo(it.ini.ag), cr = it.crudo;
+  const d = dialogo({titulo: '¿Aprobás esta novedad?', ancho: '640px', cuerpo: `
+    <div class="imp-av"><span>Novedad <b>${nro + 1}</b> de ${ver.length}${it.estado !== 'pend' ? ` · <b>${EST_IMP[it.estado]}</b>` : ''}</span><span>${cuantas(c.ok, 'aprobadas', 'aprobada')}, ${cuantas(c.no, 'descartadas', 'descartada')}, ${c.pend === 1 ? 'falta' : 'faltan'} ${c.pend}</span></div>
+    <div class="bar" style="margin:0 0 16px"><div style="width:${Math.round(hechas / ver.length * 100)}%"></div></div>
+    <div id="iPv" class="preview"></div>
+    <div id="iAv" style="margin-top:10px"></div>
+    <p class="small muted" style="margin:12px 0">Fila ${it.de.fila} de la hoja «${esc(it.de.hoja)}». En el archivo dice: ${esc([cr.agente || 'sin agente', cr.tipo || 'sin tipo', (cr.desde || 'sin fecha') + (cr.hasta && cr.hasta !== cr.desde ? ' al ' + cr.hasta : ''), cr.horas].filter(Boolean).join(', '))}.</p>
+    <details class="imp-corr"><summary>Corregir</summary>
+      <div class="row" style="margin:12px 0">
+        <div style="flex:2 1 240px"><label class="f" for="iAg">Agente</label><select id="iAg"><option value="">Elegí el agente…</option>${n0 ? `<option value="${esc(it.ini.ag)}" ${it.ag === it.ini.ag ? 'selected' : ''}>Crear: ${esc(titulo(n0.apellido_nombre))} (${esc(n0.cod)})</option>` : ''}${parec.length ? `<optgroup label="Parecidos">${parec.map(op).join('')}</optgroup><optgroup label="Todos">${activos.filter(a => !parec.includes(a)).map(op).join('')}</optgroup>` : activos.map(op).join('')}</select></div>
+        <div><label class="f" for="iTipo">Tipo</label><select id="iTipo"><option value="">Elegí el tipo…</option>${S.tipos.filter(t => t.activo || t.codigo === it.tipo).map(t => `<option value="${esc(t.codigo)}" ${it.tipo === t.codigo ? 'selected' : ''}>${esc(t.codigo)} · ${esc(t.nombre)}</option>`).join('')}</select></div></div>
+      <div class="row" style="margin-bottom:12px">
+        <div><label class="f" for="iDesde">Desde</label><input type="date" id="iDesde" value="${esc(it.desde || '')}"></div>
+        <div><label class="f" for="iHasta">Hasta</label><input type="date" id="iHasta" value="${esc(it.hasta || '')}"></div>
+        <div id="iHorasBox"><label class="f" for="iHoras">Horas</label><input type="text" id="iHoras" inputmode="decimal" value="${esc(it.horasTxt)}"><div class="hint" id="iHint"></div></div></div>
+      <label class="f" for="iObs">Observación</label><textarea id="iObs" rows="2">${esc(it.observacion)}</textarea></details>
+    <div class="imp-nav"><button class="btn sm" id="iAnt" ${nro ? '' : 'disabled'}>Anterior</button><button class="btn sm" id="iSig" ${nro < ver.length - 1 ? '' : 'disabled'}>Siguiente</button>${c.pend > 1 ? '<button class="btn link" id="iJuntas">Aprobar juntas las que no tienen avisos</button>' : ''}</div>`,
+    botones: '<button class="btn dan" id="iNo">Descartar</button><button class="btn pri" id="iOk">Aprobar</button>'});
+  _cartelEl = performance.now();
+  const act = () => {
+    const v = validarImp(it), t = S.T[it.tipo], sug = impSugerida(it);
+    $('#iPv', d).innerHTML = (t ? `<div style="margin-bottom:6px">${pill(t.codigo, false)}</div>` : '') + (v.ok || v.resumen ? v.resumen : `<b>${esc(impAgNombre(it.ag) || it.crudo.agente || 'Sin agente')}</b>: faltan datos para poder cargarla.`)
+      + (it.observacion ? `<div class="small" style="margin-top:6px">Observación: ${esc(it.observacion)}</div>` : '') + (it.anulada ? `<div class="small" style="margin-top:6px">En el archivo figura anulada (${esc(it.motivo)}). Entra anulada: no cuenta en los saldos.</div>` : '');
+    $('#iAv', d).innerHTML = (it.error ? `<div class="msg err"><span>La base no la aceptó: ${esc(it.error)}</span></div>` : '') + v.errores.map(x => `<div class="msg err">${x}</div>`).join('') + v.avisos.map(x => `<div class="msg warn">${x}</div>`).join('');
+    $('#iHorasBox', d).classList.toggle('hide', !!t && !t.lleva_horas);
+    $('#iHint', d).innerHTML = sug != null && parseHoras(it.horasTxt) !== sug ? `Por los días serían ${esc(fmtH(sug))}. <button type="button" class="btn link" id="iUsar">Usar</button>` : '';
+    const u = $('#iUsar', d); if (u) u.onclick = () => { it.horasTxt = $('#iHoras', d).value = horasATxt(sug); cambio('horas'); };
+    $('#iOk', d).disabled = !v.ok; return v;
+  };
+  const cambio = c => { it.toc[c] = true; it.error = ''; if (it.estado !== 'pend') { it.estado = 'pend'; } act(); };
+  // al cambiar fechas o tipo, las horas acompañan si eran las que correspondían por los días
+  const conHoras = (c, fn) => { const s0 = impSugerida(it), seguia = s0 != null && parseHoras(it.horasTxt) === s0; fn(); const s1 = impSugerida(it); if (seguia && s1 != null) it.horasTxt = $('#iHoras', d).value = horasATxt(s1); cambio(c); };
+  $('#iAg', d).onchange = e => { const v = e.target.value; it.ag = !v ? null : v.startsWith('n:') ? v : +v; cambio('ag'); };
+  $('#iTipo', d).onchange = e => conHoras('tipo', () => { it.tipo = e.target.value || null; });
+  $('#iDesde', d).onchange = e => conHoras('desde', () => { const uno = it.hasta && it.hasta === it.desde; it.desde = e.target.value || null; if (it.desde && (uno || !it.hasta) && !(it.probs.some(p => p.c === 'hasta') && !it.toc.hasta)) it.hasta = $('#iHasta', d).value = it.desde; });
+  $('#iHasta', d).onchange = e => conHoras('hasta', () => { it.hasta = e.target.value || null; });
+  $('#iHoras', d).oninput = e => { it.horasTxt = e.target.value; cambio('horas'); };
+  $('#iObs', d).oninput = e => { it.observacion = e.target.value; cambio('obs'); };
+  const ir_ = p => { I.pos = I.items.indexOf(ver[nro + p]); pintarCartel(); };
+  $('#iAnt', d).onclick = () => ir_(-1); $('#iSig', d).onclick = () => ir_(1);
+  const j = $('#iJuntas', d); if (j) j.onclick = cartelJuntas;
+  $('#iNo', d).onclick = () => { if (!cartelListo()) return; it.estado = 'no'; it.error = ''; siguienteImp(); };
+  $('#iOk', d).onclick = () => { if (!cartelListo() || !act().ok) return; it.estado = 'ok'; it.error = ''; siguienteImp(); };
+  const v = act();
+  $('.imp-corr', d).open = !v.ok;
+  // con avisos o problemas, el foco no queda en «Aprobar»: así no se aprueba de corrido con Enter
+  const db = $('.db', d); db.tabIndex = -1; (v.ok && !v.avisos.length && !it.error ? $('#iOk', d) : db).focus(); db.scrollTop = 0;
+}
+// Aprobar de una vez las que no tienen avisos ni problemas (pide confirmación)
+function cartelJuntas() {
+  const I = S.imp, base = I.items.filter(x => x.estado === 'ok'), si = [];
+  for (const it of I.items) {
+    if (it.estado !== 'pend' || it.error) continue;
+    const v = validarImp(it, base);
+    if (v.ok && !v.avisos.length) { si.push(it); base.push({...it, estado: 'ok'}); }
+  }
+  const resto = cuentaImp().pend - si.length, porTipo = {}; si.forEach(x => porTipo[x.tipo] = (porTipo[x.tipo] || 0) + 1);
+  const d = dialogo({titulo: 'Aprobar juntas', ancho: '640px', cuerpo: si.length ? `
+    <p style="margin-top:0">Vas a aprobar <b>${cuantas(si.length)}</b> sin mirarlas una por una. No tienen avisos ni problemas.</p>
+    <p>${Object.entries(porTipo).map(([k, n]) => pill(k, false) + ' ' + n).join('&nbsp;&nbsp; ')}</p>
+    ${resto ? `<p class="small muted" style="margin-bottom:0">${resto === 1 ? 'La otra tiene un aviso o le falta algo: queda' : `Las otras ${resto} tienen avisos o les falta algo: quedan`} para revisar.</p>` : ''}`
+    : '<p style="margin:0">Todas las que quedan tienen avisos o les falta algo: hay que verlas una por una.</p>',
+    botones: `<button class="btn" id="ijNo">Volver</button>${si.length ? `<button class="btn pri" id="ijSi">Aprobar ${si.length === 1 ? 'esa' : 'las ' + si.length}</button>` : ''}`});
+  _cartelEl = performance.now();
+  $('#ijNo', d).onclick = pintarCartel;
+  const b = $('#ijSi', d); if (b) b.onclick = () => { if (!cartelListo()) return; si.forEach(x => { x.estado = 'ok'; }); I.pos = Math.max(0, I.pos - 1); siguienteImp(); };
+}
+// Agentes que se crean al cargar: los de las novedades aprobadas y los de la hoja «Agentes»
+function impAgentes() { const I = S.imp, usa = new Set(I.items.filter(x => x.estado === 'ok' && typeof x.ag === 'string').map(x => x.ag.slice(2))); return [...I.nuevos.values()].filter(a => usa.has(a.cod) || (a.deHoja && I.crearAg)); }
+function impBoton() { const k = cuentaImp().ok, a = impAgentes().length; return `Cargar ${[k && cuantas(k), a && cuantas(a, 'agentes nuevos', 'agente nuevo')].filter(Boolean).join(' y ')}`; }
+function impNuevosHtml() {
+  const I = S.imp, hoja = [...I.nuevos.values()].filter(a => a.deHoja), cre = impAgentes().filter(a => !a.deHoja), nom = l => l.slice(0, 60).map(a => esc(titulo(a.apellido_nombre))).join('; ') + (l.length > 60 ? ` y ${l.length - 60} más` : '');
+  return (cre.length ? `<p class="small">Se ${cre.length === 1 ? 'crea' : 'crean'} ${cuantas(cre.length, 'agentes nuevos', 'agente nuevo')}: ${nom(cre)}.</p>` : '')
+    + (hoja.length ? `<label class="chk" style="margin:10px 0"><input type="checkbox" id="iCrear" ${I.crearAg ? 'checked' : ''}> <span>Crear ${cuantas(hoja.length, 'agentes nuevos', 'agente nuevo')} de la hoja «Agentes»: ${nom(hoja)}</span></label>` : '');
+}
+function cartelFinal() {
+  const c = cuentaImp(), k = c.ok + impAgentes().length;
+  const d = dialogo({titulo: 'Revisión terminada', ancho: '640px', cuerpo: `
+    <p style="margin-top:0">Aprobaste <b>${cuantas(c.ok)}</b> y descartaste <b>${c.no}</b>. ${c.ok ? 'Falta un paso: tocá «Cargar» para guardarlas en la app.' : 'No hay novedades para cargar.'}</p>
+    ${impNuevosHtml()}<div class="imp-prog small muted"></div>`,
+    botones: `<button class="btn" data-cerrar>${k ? 'Todavía no' : 'Cerrar'}</button>${k ? `<button class="btn pri" id="iGo">${impBoton()}</button>` : ''}`});
+  _cartelEl = performance.now();
+  const ch = $('#iCrear', d); if (ch) ch.onchange = () => { S.imp.crearAg = ch.checked; cartelFinal(); };
+  const g = $('#iGo', d); if (g) { g.onclick = () => { if (cartelListo()) cargarImp(g); }; g.focus(); }
+}
+async function cargarImp(btn) {
+  const I = S.imp; if (!I || I.cargando) return;
+  const prog = t => $$('.imp-prog').forEach(e => e.textContent = t), sinRed = e => /Failed to fetch|NetworkError|Load failed/.test(e?.message || '');
+  let ok = 0, mal = 0, nAg = 0, corte = false;
+  I.cargando = true; I.res = null;
+  const guardar = filas => S.sb.from('novedades').upsert(filas, {onConflict: 'origen_id', ignoreDuplicates: true});
+  await conBoton(btn, async () => {
+    try {
+      const crear = impAgentes();
+      if (crear.length) { prog('Guardando agentes…'); nAg = (await q(S.sb.from('agentes').upsert(crear.map(({deHoja, ...a}) => a), {onConflict: 'cod', ignoreDuplicates: true}).select())).length; }
+      const porCod = new Map((await traerTodo('agentes', 'apellido_nombre')).map(a => [a.cod, a.id]));
+      // los agentes ya creados dejan de ser «nuevos» en todo el archivo
+      I.items.forEach(x => { for (const o of [x, x.ini]) if (typeof o.ag === 'string' && porCod.has(o.ag.slice(2))) o.ag = porCod.get(o.ag.slice(2)); });
+      I.nuevos.forEach((a, cod) => { if (porCod.has(cod)) I.nuevos.delete(cod); });
+      const apr = I.items.filter(x => x.estado === 'ok');
+      const fila = x => {
+        const t = S.T[x.tipo], K = {ag: 'agente', tipo: 'tipo', desde: 'desde', hasta: 'hasta', horasTxt: 'horas', observacion: 'observacion'};
+        const corr = Object.keys(K).filter(k => x[k] !== x.ini[k] && !(k === 'horasTxt' && !t.lleva_horas)).map(k => [K[k], k === 'observacion' ? x.ini[k] : x.crudo[K[k]]]);
+        return {agente_id: x.ag, tipo: x.tipo, desde: x.desde, hasta: x.hasta, horas: impHoras(x, {horas: parseHoras(x.horasTxt)}), observacion: x.observacion.trim() || null, anulada: x.anulada, motivo_anulacion: x.motivo,
+          origen: 'importacion', origen_id: x.origen_id, importado_de: {...x.de, ...(corr.length ? {corregida: Object.fromEntries(corr)} : {})}};
+      };
+      for (let i = 0; i < apr.length; i += 200) {
+        const lote = apr.slice(i, i + 200);
+        prog(`Guardando novedades ${i + 1} a ${i + lote.length} de ${apr.length}…`);
+        const {error} = await guardar(lote.map(fila));
+        if (!error) { lote.forEach(x => { x.estado = 'carg'; }); ok += lote.length; continue; }
+        if (sinRed(error)) throw error;
+        for (const x of lote) {   // alguna no entra: se guardan de a una y la que falla vuelve al cartel con el motivo
+          const r = await guardar([fila(x)]);
+          if (!r.error) { x.estado = 'carg'; ok++; } else if (sinRed(r.error)) throw r.error; else { x.estado = 'pend'; x.error = traducirError(r.error); mal++; }
+        }
+      }
+    } catch (e) { corte = true; throw e; }
+    finally { I.cargando = false; prog(''); if (ok || nAg || mal) { I.res = {ok, nAg, mal}; try { await cargarDatos(); } catch {} } }
+  });
+  if (S.imp !== I || !S.me) return;
+  if (ok || nAg) toast(`${ok || !nAg ? `Se ${ok === 1 ? 'cargó' : 'cargaron'} ${cuantas(ok)}` : `Se ${nAg === 1 ? 'creó' : 'crearon'} ${cuantas(nAg, 'agentes', 'agente')}`}`);
+  if ($('#iGo') && !corte) $('#dlg').close();
+  pintarSide(); pintarImp();
+}
+// Resumen en la pantalla: queda a la vista mientras haya un archivo en revisión
+function pintarImp() {
+  const out = $('#iRes'), I = S.imp; if (!out || !I || !S.me) return;
+  const c = cuentaImp(), k = c.ok + impAgentes().length, ver = I.items.filter(x => x.estado !== 'carg'), r = I.res;
+  const kpi = (l, n, col) => `<div class="kpi" ${col ? `style="--c:var(--${col})"` : ''}><div class="l">${l}</div><div class="n">${n}</div></div>`;
+  const orden = {pend: 0, ok: 1, no: 2}, filas = ver.slice().sort((a, b) => orden[a.estado] - orden[b.estado]).slice(0, 300);
+  out.innerHTML = `${r ? `<div class="msg ok" style="margin-bottom:12px"><div>Listo: ${[(r.ok || !r.nAg) && `se ${r.ok === 1 ? 'cargó' : 'cargaron'} ${cuantas(r.ok)}`, r.nAg && `se ${r.nAg === 1 ? 'creó' : 'crearon'} ${cuantas(r.nAg, 'agentes', 'agente')}`].filter(Boolean).join(' y ')}. <a href="#/novedades?orig=importacion">Ver las importadas</a> · <a href="#/saldos">Ver saldos</a></div></div>` : ''}
+    ${r?.mal ? `<div class="msg err" style="margin-bottom:12px"><div>${r.mal === 1 ? 'Una no se pudo guardar y volvió' : `${r.mal} no se pudieron guardar y volvieron`} a «Por aprobar». El motivo está en el cartel.</div></div>` : ''}
+    <h2>2. ${I.items.length ? 'Aprobá las novedades' : 'Revisá el archivo'}</h2>
+    <p class="small muted" style="margin-top:0">${esc(I.archivo)}</p>
+    ${I.items.length ? `<div class="kpis" style="margin-bottom:12px;grid-template-columns:repeat(3,minmax(0,1fr))">${kpi('Por aprobar', c.pend)}${kpi('Aprobadas', c.ok, 'ok')}${kpi('Descartadas', c.no, 'danger')}</div>` : `<div class="msg ok" style="margin-bottom:12px">${I.nuevos.size ? 'No hay novedades nuevas en este archivo.' : 'No hay nada nuevo para importar.'}</div>`}
+    ${I.yaEstaban || I.repetidas ? `<p class="small">${[I.yaEstaban && `${cuantas(I.yaEstaban)} ya ${I.yaEstaban === 1 ? 'estaba importada' : 'estaban importadas'}`, I.repetidas && `${cuantas(I.repetidas, 'filas', 'fila')} ${I.repetidas === 1 ? 'está repetida' : 'están repetidas'} en el archivo`].filter(Boolean).join(' y ')}: no se vuelven a cargar.</p>` : ''}
+    ${I.errAg.length ? `<details class="msg warn" style="display:block;margin-bottom:12px"><summary>${cuantas(I.errAg.length, 'agentes no se pueden', 'agente no se puede')} importar</summary><ul class="small">${I.errAg.slice(0, 200).map(e => `<li>${esc(e)}</li>`).join('')}</ul></details>` : ''}
+    ${impNuevosHtml()}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${c.pend ? `<button class="btn big pri" id="iSeguir" ${I.cargando ? 'disabled' : ''}>${c.ok || c.no || c.carg ? 'Seguir aprobando' : 'Empezar a aprobar'}</button>` : ''}${k ? `<button class="btn big ${c.pend ? '' : 'pri'}" id="iCargar" ${I.cargando ? 'disabled' : ''}>${impBoton()}</button>` : ''}</div>
+    <div class="imp-prog small muted" style="margin-top:10px">${I.cargando ? 'Guardando…' : ''}</div>
+    ${ver.length ? `<details style="margin-top:14px"><summary>Ver la lista</summary><div class="tbl-wrap" style="margin-top:10px"><table class="t resp"><thead><tr><th data-label="">Agente</th><th>Tipo</th><th>Fechas</th><th>Estado</th><th data-label=""></th></tr></thead><tbody>${filas.map(x => `
+      <tr><td class="cab">${esc(impAgNombre(x.ag) || x.crudo.agente || 'Sin agente')}</td><td>${x.tipo ? pill(x.tipo, false) : '—'}</td><td class="nowrap">${esc(x.desde ? D.fmt(x.desde) + (x.hasta && x.hasta !== x.desde ? ' al ' + D.fmt(x.hasta) : '') : x.crudo.desde || '—')}</td><td>${EST_IMP[x.estado]}</td><td class="acc"><button class="btn sm" data-ver="${I.items.indexOf(x)}">Ver</button></td></tr>`).join('')}</tbody></table></div>${ver.length > 300 ? `<p class="small muted">Se muestran las primeras 300 de ${ver.length}.</p>` : ''}</details>` : ''}`;
+  const s = $('#iSeguir', out), g = $('#iCargar', out), ch = $('#iCrear', out);
+  if (s) s.onclick = () => abrirCartel();
+  if (g) g.onclick = () => cargarImp(g);
+  if (ch) ch.onchange = () => { I.crearAg = ch.checked; pintarImp(); };
+  $$('[data-ver]', out).forEach(b => b.onclick = () => abrirCartel(+b.dataset.ver));
+}
+addEventListener('beforeunload', e => { if (S.me && (S.imp?.cargando || cuentaImp().ok)) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- Copias de seguridad ---------- */
 const ORIGEN_COPIA = {manual: 'Descargada a mano', automatica: 'Descarga automática en una PC', github: 'Copia de GitHub cada 3 días (cifrada)'};
